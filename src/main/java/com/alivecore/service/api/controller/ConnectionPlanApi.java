@@ -28,5 +28,4 @@ public class ConnectionPlanApi {
             return connectionPlanService.findAll();
         }
     }
-
 }
