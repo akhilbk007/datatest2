@@ -21,20 +21,16 @@ public class WebhookApi {
     PatientConnectionService patientConnectionService;
 
     @PostMapping("/")
-    public String callWebhhook(@RequestBody Map<String, Object> request) {
+    public void callWebhhook(@RequestBody Map<String, Object> request) {
 
         if (request.containsKey("customParticipantId")) {
             if (request.containsValue("participantConnected")) {
                 patientConnectionService.savePatientConnection();
-                return "Connected";
             } else if (request.containsValue("participantDisconnected")) {
                 logger.info("Participant Disconnected");
-                return "Disconnected";
             }
         } else if (request.containsKey("recordingId")) {
             logger.info("New Recording");
-            return "New Recording";
         }
-        return "Other";
     }
 }

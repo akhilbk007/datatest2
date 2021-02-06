@@ -1,4 +1,4 @@
-package com.alivecore.service.data.service;
+package com.alivecore.service.data.dto;
 
 public class PatientDto {
 

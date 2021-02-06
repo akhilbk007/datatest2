@@ -2,16 +2,14 @@ package com.alivecore.service.data.db.model;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "connection_plan")
+@Table(name = "patient_connection")
 public class PatientConnection {
 
     @Id
@@ -30,9 +28,8 @@ public class PatientConnection {
     @Column(name = "ecg_left")
     private int ecgLeft;
 
-    @ManyToOne(targetEntity = ConnectionPlan.class, optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "region_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
-    long planId;
+    @ManyToOne
+    ConnectionPlan plan;
 
     @Column(name = "is_active")
     boolean isActive;
@@ -80,12 +77,12 @@ public class PatientConnection {
         this.ecgLeft = ecgLeft;
     }
 
-    public long getPlanId() {
-        return planId;
+    public ConnectionPlan getPlan() {
+        return plan;
     }
 
-    public void setPlanId(long planId) {
-        this.planId = planId;
+    public void setPlan(ConnectionPlan plan) {
+        this.plan = plan;
     }
 
     public boolean isActive() {
@@ -104,7 +101,7 @@ public class PatientConnection {
             ", startDate=" + startDate +
             ", ecgConsumed=" + ecgConsumed +
             ", ecgLeft=" + ecgLeft +
-            ", planId=" + planId +
+            ", plan=" + plan +
             ", isActive=" + isActive +
             '}';
     }

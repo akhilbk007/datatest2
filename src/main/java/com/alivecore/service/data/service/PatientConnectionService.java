@@ -1,7 +1,9 @@
 package com.alivecore.service.data.service;
 
+import com.alivecore.service.data.db.model.ConnectionPlan;
 import com.alivecore.service.data.db.model.PatientConnection;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
+import com.alivecore.service.data.dto.PatientDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +32,17 @@ public class PatientConnectionService {
         patientConnection.setStartDate(1612505608787L);
         patientConnection.setEcgConsumed(0);
         patientConnection.setEcgLeft(10);
-        patientConnection.setPlanId(1L);
+        ConnectionPlan connectionPlan = new ConnectionPlan();
+        connectionPlan.setId(1L);
+        connectionPlan.setMaxDays("30");
+        connectionPlan.setMaxEcg("30");
+        connectionPlan.setConnectionCode("C-01");
+        connectionPlan.setDescription("test");
+        patientConnection.setPlan(connectionPlan);
         patientConnection.setActive(Boolean.TRUE);
 
         patientConnectionRepo.save(patientConnection);
-        logger.info("Done");
+        logger.info("Saved");
     }
 
 }
