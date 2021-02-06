@@ -21,6 +21,12 @@ public class EcgHistory {
 
     public EcgHistory() {
     }
+    public EcgHistory(Long id, String patientId, long timestamp, String deviceSerial) {
+        this.id = id;
+        this.patientId = patientId;
+        this.timestamp = timestamp;
+        this.deviceSerial = deviceSerial;
+    }
 
     public Long getId() {
         return id;
@@ -53,6 +59,8 @@ public class EcgHistory {
     public void setDeviceSerial(String deviceSerial) {
         this.deviceSerial = deviceSerial;
     }
+
+
 
     @Override
     public String toString() {
