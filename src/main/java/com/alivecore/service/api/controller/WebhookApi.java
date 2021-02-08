@@ -43,7 +43,7 @@ public class WebhookApi {
         } else if (request.containsKey("recordingId")) {
             logger.info("New Recording");
             String patientId = (String) request.get("patientId");
-        EcgHistory ecgHistory = ecgHistoryService.findNewRecording(patientId);
+        EcgHistory ecgHistory = ecgHistoryService.saveEcgHistory(patientId);
             logger.info(ecgHistory.toString());
         }
         return "Other";

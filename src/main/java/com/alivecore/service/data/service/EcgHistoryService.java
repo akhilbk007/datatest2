@@ -3,9 +3,13 @@ package com.alivecore.service.data.service;
 import com.alivecore.service.api.entity.Patient;
 import com.alivecore.service.data.db.dto.Ecg;
 import com.alivecore.service.data.db.model.EcgHistory;
+import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.PatientConnection;
+import com.alivecore.service.data.db.model.SmsTemplate;
 import com.alivecore.service.data.db.repo.EcgHistoryRepo;
+import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
+import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +32,11 @@ public class EcgHistoryService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    private EmailTemplateRepo emailTemplateRepo;
+
+    @Autowired
+    private SmsTemplateRepo smsTemplateRepo;
+
     @Autowired
     private WebClient.Builder webClientBuilder;
 
@@ -36,24 +45,22 @@ public class EcgHistoryService {
     }
 
 
-    public EcgHistory findNewRecording(String patientId) {
+    public EcgHistory saveEcgHistory(String patientId) {
 
-       Optional<PatientConnection> OptionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
-        if(OptionalPatientConnection.isPresent())
-        {
-            PatientConnection patientConnection =   OptionalPatientConnection.get();
-            patientConnection.setEcgConsumed(1);
+        Optional<PatientConnection> optionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
+        if (optionalPatientConnection.isPresent()) {
+            PatientConnection patientConnection = optionalPatientConnection.get();
+            int ecg_consumed = patientConnection.getEcgConsumed() + 1;
+            int ecg_left = patientConnection.getEcgLeft()-1;
+            patientConnection.setEcgConsumed(ecg_consumed);
+            patientConnection.setEcgConsumed(ecg_left);
             patientConnectionRepo.save(patientConnection);
-        }
-        else
-        {
+        } else {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "PatientId not found");
         }
 
-       Ecg ecg = null;
-        String id = "dfds43445";
-        ecg.setId(id);
+        Ecg ecg = null;
         ecg.setPatientId(patientId);
         ecg.setDuration(3000);
         ecg.setHeartRate(60);
@@ -62,24 +69,46 @@ public class EcgHistoryService {
         ecg.setData("raw");
         ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
 
-
-         /*   Ecg ecg = webClientBuilder.build()
-                .get()
-                .uri("https://api-staging.kardia.com/v1/recordings/" + ecg.getId())
-                .retrieve()
-                .bodyToMono(Ecg.class)
-                .block();
-                return new EcgHistory(ecg.getId(),ecg.getPatientID(),ecg.getRecordedAt(),"dev6123")
-*/
-
-       EcgHistory ecg_History = new EcgHistory();
+        EcgHistory ecg_History = new EcgHistory();
         ecg_History.setDeviceSerial("Device612");
         ecg_History.setTimestamp(20200502);
         ecg_History.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecg_History);
+       // return ecg_History;
+
+        EmailTemplate emailTemplate = new EmailTemplate();
+        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
+        String emailtemplate = emailTemplate.getTemplate();
+
+        SmsTemplate smsTemplate = new SmsTemplate();
+        SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
+        String smstemplate = smsTemplate.getTemplate();
+
+
+
+        EcgHistoryService ecgHistoryService = null;
+
+        ecgHistoryService.newRecordingEmailNotification();
+
+        ecgHistoryService.newRecordingSMSNotification();
+
         return ecg_History;
 
+    }
 
+    private void newRecordingSMSNotification() {
+    }
+
+    private void newRecordingEmailNotification() {
     }
 }
+
+   /*   Ecg ecg = webClientBuilder.build()
+                .get()
+                .uri("https://api-staging.kardia.com/v1/recordings/" + ecg.getId())
+                .retrieve()
+                .bodyToMono(Ecg.class)
+                .block();
+                return new EcgHistory(ecg.getPatientID(),ecg.getRecordedAt(),"dev6123")
+*/

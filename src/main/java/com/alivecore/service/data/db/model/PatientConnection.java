@@ -26,6 +26,9 @@ public class PatientConnection {
     @JoinColumn(name = "region_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
     long planId;
 
+   /* @ManyToOne
+    ConnectionPlan plan;*/
+
     @Column(name = "is_active")
     boolean isActive;
 
@@ -72,13 +75,13 @@ public class PatientConnection {
         this.ecgLeft = ecgLeft;
     }
 
-    public long getPlanId() {
+    /*public long getPlanId() {
         return planId;
     }
 
     public void setPlanId(long planId) {
         this.planId = planId;
-    }
+    }*/
 
     public boolean isActive() {
         return isActive;
@@ -88,7 +91,9 @@ public class PatientConnection {
         isActive = active;
     }
 
-    @Override
+
+
+     @Override
     public String toString() {
         return "PatientConnection{" +
             "id=" + id +
@@ -100,6 +105,8 @@ public class PatientConnection {
             ", isActive=" + isActive +
             '}';
     }
+
+
 }
 
 
