@@ -30,10 +30,10 @@ public class PatientConnectionService {
         return patientConnectionRepo.findAll();
     }
 
-    public void savePatientConnection() {
+    public void savePatientConnection(String patientId) {
 
         //TODO Replace hard coded data with webclient call to Alivecor's get patient API
-        PatientDto patientDto = new PatientDto("P-01", "MR01", "01-01-1998",
+        PatientDto patientDto = new PatientDto(patientId, "MR01", "01-01-1998",
             "test@gmail.com", "Test", "Patient", 0);
 
         PatientConnection patientConnection = new PatientConnection();
@@ -49,7 +49,7 @@ public class PatientConnectionService {
         patientConnection.setActive(Boolean.TRUE);
 
         patientConnectionRepo.save(patientConnection);
-        logger.info("Saved");
+        logger.info("Saved " + patientId);
     }
 
 }
