@@ -21,12 +21,7 @@ public class EcgHistory {
 
     public EcgHistory() {
     }
-    public EcgHistory( String patientId, long timestamp, String deviceSerial) {
 
-        this.patientId = patientId;
-        this.timestamp = timestamp;
-        this.deviceSerial = deviceSerial;
-    }
 
     public Long getId() {
         return id;

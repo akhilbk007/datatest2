@@ -24,14 +24,6 @@ public class ConnectionPlan {
     public ConnectionPlan() {
     }
 
-    public ConnectionPlan(Long id, String connectionCode, String maxEcg, String maxDays, String description) {
-        this.id = id;
-        this.connectionCode = connectionCode;
-        this.maxEcg = maxEcg;
-        this.maxDays = maxDays;
-        this.description = description;
-    }
-
     public Long getId() {
         return id;
     }

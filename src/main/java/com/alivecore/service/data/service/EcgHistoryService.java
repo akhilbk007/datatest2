@@ -1,6 +1,5 @@
 package com.alivecore.service.data.service;
 
-import com.alivecore.service.api.entity.Patient;
 import com.alivecore.service.data.db.dto.Ecg;
 import com.alivecore.service.data.db.model.EcgHistory;
 import com.alivecore.service.data.db.model.EmailTemplate;
@@ -55,12 +54,12 @@ public class EcgHistoryService {
             patientConnection.setEcgConsumed(ecg_consumed);
             patientConnection.setEcgConsumed(ecg_left);
             patientConnectionRepo.save(patientConnection);
-        } else {
+        } /*else {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "PatientId not found");
-        }
+        }*/
 
-        Ecg ecg = null;
+        Ecg ecg = new Ecg();
         ecg.setPatientId(patientId);
         ecg.setDuration(3000);
         ecg.setHeartRate(60);
@@ -77,21 +76,21 @@ public class EcgHistoryService {
         ecgHistoryRepo.save(ecg_History);
        // return ecg_History;
 
-        EmailTemplate emailTemplate = new EmailTemplate();
+        /*EmailTemplate emailTemplate = new EmailTemplate();
         EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
         String emailtemplate = emailTemplate.getTemplate();
 
         SmsTemplate smsTemplate = new SmsTemplate();
         SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();
+        String smstemplate = smsTemplate.getTemplate();*/
 
 
 
-        EcgHistoryService ecgHistoryService = null;
+      /*  EcgHistoryService ecgHistoryService = null;
 
         ecgHistoryService.newRecordingEmailNotification();
 
-        ecgHistoryService.newRecordingSMSNotification();
+        ecgHistoryService.newRecordingSMSNotification();*/
 
         return ecg_History;
 
