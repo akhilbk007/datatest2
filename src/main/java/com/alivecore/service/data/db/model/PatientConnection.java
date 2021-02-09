@@ -2,9 +2,11 @@ package com.alivecore.service.data.db.model;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
@@ -27,6 +29,10 @@ public class PatientConnection {
 
     @Column(name = "ecg_left")
     private int ecgLeft;
+
+//    @ManyToOne(targetEntity = ConnectionPlan.class, optional = false, fetch = FetchType.EAGER)
+//    @JoinColumn(name = "region_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
+//    long planId;
 
     @ManyToOne
     ConnectionPlan plan;

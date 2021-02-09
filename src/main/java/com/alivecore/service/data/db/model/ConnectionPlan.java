@@ -1,6 +1,10 @@
 package com.alivecore.service.data.db.model;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 @Entity
 @Table(name = "connection_plan")
@@ -13,10 +17,10 @@ public class ConnectionPlan {
     private String connectionCode;
 
     @Column(name = "max_ecg")
-    private String maxEcg;
+    private Integer maxEcg;
 
     @Column(name = "max_days")
-    private String maxDays;
+    private Integer maxDays;
 
     @Column(name = "description")
     private String description;
@@ -40,19 +44,19 @@ public class ConnectionPlan {
         this.connectionCode = connectionCode;
     }
 
-    public String getMaxEcg() {
+    public Integer getMaxEcg() {
         return maxEcg;
     }
 
-    public void setMaxEcg(String maxEcg) {
+    public void setMaxEcg(Integer maxEcg) {
         this.maxEcg = maxEcg;
     }
 
-    public String getMaxDays() {
+    public Integer getMaxDays() {
         return maxDays;
     }
 
-    public void setMaxDays(String maxDays) {
+    public void setMaxDays(Integer maxDays) {
         this.maxDays = maxDays;
     }
 
