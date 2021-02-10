@@ -1,1 +1,1 @@
-web: sudo java -Dspring.profiles.active=staging -jar /app/target/alivecore-0.0.1-SNAPSHOT.jar
+web: java  $JAVA_OPTS  -Dspring.profiles.active=staging -jar /app/target/alivecore-0.0.1-SNAPSHOT.jar
