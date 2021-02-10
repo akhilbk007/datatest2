@@ -1,6 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
+#    url: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
+    url: jdbc:postgresql://ec2-54-166-250-47.compute-1.amazonaws.com:5432/d8gqggfaich5td?user=u20ssj9ll66j93&password=p4bdff1e554376612f09d288914d6139e71fa9b85c6be3d0c1c2b73697b434d2a
+
 flyway:
   enabled: true
 jpa:
