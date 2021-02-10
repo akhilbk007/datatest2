@@ -7,7 +7,7 @@ jpa:
   generate-ddl: true
   hibernate.ddl-auto: validate
 logging:
-  path: /home/ubuntu/alivecore/logs
+#  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
     com.alivecore: INFO
