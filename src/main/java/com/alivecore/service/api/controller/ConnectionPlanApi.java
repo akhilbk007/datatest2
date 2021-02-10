@@ -28,4 +28,12 @@ public class ConnectionPlanApi {
             return connectionPlanService.findAll();
         }
     }
+
+    @GetMapping(value = "/test")
+    @CrossOrigin
+    public boolean getTest() {
+
+        logger.info("All plan code called....");
+        return true;
+    }
 }
