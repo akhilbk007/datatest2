@@ -1,8 +1,6 @@
 spring:
   datasource:
-#    url: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
-  url: jdbc:postgresql://gps-matrix-db-live/alivecore_service?user=postgres&password=h69kq$VP9<D6rsTb
-
+    url: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
 flyway:
   enabled: true
 jpa:

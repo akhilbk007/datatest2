@@ -1,1 +1,1 @@
-web: java  -Dspring.profiles.active=staging -jar /app/target/alivecore-0.0.1-SNAPSHOT.jar com.alivecore.service.AlivecoreApplication
+web: java -Dspring.profiles.active=staging $JAVA_OPTS  -jar /app/target/alivecore-0.0.1-SNAPSHOT.jar com.alivecore.service.AlivecoreApplication
