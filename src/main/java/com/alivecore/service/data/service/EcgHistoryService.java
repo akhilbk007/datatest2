@@ -18,6 +18,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +40,9 @@ public class EcgHistoryService {
     @Autowired
     private WebClient.Builder webClientBuilder;
 
+    @Autowired
+    private Clock clock;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
@@ -50,7 +54,7 @@ public class EcgHistoryService {
         if (optionalPatientConnection.isPresent()) {
             PatientConnection patientConnection = optionalPatientConnection.get();
             int ecg_consumed = patientConnection.getEcgConsumed() + 1;
-            int ecg_left = patientConnection.getEcgLeft()-1;
+            int ecg_left = patientConnection.getEcgLeft() - 1;
             patientConnection.setEcgConsumed(ecg_consumed);
             patientConnection.setEcgConsumed(ecg_left);
             patientConnectionRepo.save(patientConnection);
@@ -70,28 +74,24 @@ public class EcgHistoryService {
 
         EcgHistory ecg_History = new EcgHistory();
         ecg_History.setDeviceSerial("Device612");
-        ecg_History.setTimestamp(20200502);
+        ecg_History.setTimestamp(clock.millis());
         ecg_History.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecg_History);
-       // return ecg_History;
+        //   return ecg_History;
 
-        /*EmailTemplate emailTemplate = new EmailTemplate();
+        EmailTemplate emailTemplate = new EmailTemplate();
         EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
         String emailtemplate = emailTemplate.getTemplate();
 
         SmsTemplate smsTemplate = new SmsTemplate();
         SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();*/
+        String smstemplate = smsTemplate.getTemplate();
 
 
-
-      /*  EcgHistoryService ecgHistoryService = null;
-
+        EcgHistoryService ecgHistoryService = null;
         ecgHistoryService.newRecordingEmailNotification();
-
-        ecgHistoryService.newRecordingSMSNotification();*/
-
+        ecgHistoryService.newRecordingSMSNotification();
         return ecg_History;
 
     }

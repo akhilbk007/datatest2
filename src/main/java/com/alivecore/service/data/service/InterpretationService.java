@@ -10,7 +10,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class InterpretationService {
+public class
+InterpretationService {
     Logger logger = LoggerFactory.getLogger(InterpretationService.class);
 
     @Autowired
@@ -19,5 +20,31 @@ public class InterpretationService {
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
     }
+
+    public Interpretation saveInterpretation() {
+        Interpretation interpretation = new Interpretation();
+        interpretation.setId(129L);
+        interpretation.setHistoryId(1234);
+        interpretation.setRemarks("Ecg was normal");
+        interpretation.setTimestamp(12344);
+
+        interpretationRepo.save(interpretation);
+
+        sendInterpretationEmail();
+        sendInterpretationSms();
+
+        return interpretation;
+
+    }
+
+    private void sendInterpretationSms() {
+        logger.info("Email Sent");
+    }
+
+    private void sendInterpretationEmail() {
+
+        logger.info("SMS sent");
+    }
+
 
 }

@@ -5,6 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Clock;
+
 @SpringBootApplication
 public class AlivecoreApplication {
 
@@ -19,5 +21,8 @@ public class AlivecoreApplication {
 		return WebClient.builder();
 	}
 
-
+	@Bean
+	public Clock clock() {
+		return Clock.systemDefaultZone();
+	}
 }
