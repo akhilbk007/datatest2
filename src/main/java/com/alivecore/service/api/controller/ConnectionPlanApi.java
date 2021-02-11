@@ -33,7 +33,6 @@ public class ConnectionPlanApi {
     @GetMapping(value = "/test")
     @CrossOrigin
     public ResponseEntity getTest() {
-
         logger.info("All plan code called....");
         return ResponseEntity.accepted().build();
     }
