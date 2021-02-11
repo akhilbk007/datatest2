@@ -10,4 +10,6 @@ import java.util.List;
 public interface EmailTemplateRepo extends JpaRepository<EmailTemplate, String> {
     @Override
     List<EmailTemplate> findAll();
+
+    EmailTemplate findById(Long Id);
 }

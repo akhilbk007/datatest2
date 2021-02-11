@@ -7,7 +7,7 @@ import javax.persistence.*;
 public class EcgHistory {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "patient_id")
@@ -21,6 +21,7 @@ public class EcgHistory {
 
     public EcgHistory() {
     }
+
 
     public Long getId() {
         return id;
@@ -53,6 +54,8 @@ public class EcgHistory {
     public void setDeviceSerial(String deviceSerial) {
         this.deviceSerial = deviceSerial;
     }
+
+
 
     @Override
     public String toString() {
