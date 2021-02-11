@@ -19,5 +19,5 @@ logging:
   path: /home/daffolap-795/logs/alivecore
   level:
     root: ERROR
-    com.alivecore: INFO
+    com.alivecore: DEBUG
 server.port: 9009

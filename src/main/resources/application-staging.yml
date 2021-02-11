@@ -1,13 +1,16 @@
 spring:
   datasource:
-    url: jdbc:postgresql://ec2-54-166-250-47.compute-1.amazonaws.com:5432/d8gqggfaich5td?user=u20ssj9ll66j93&password=p4bdff1e554376612f09d288914d6139e71fa9b85c6be3d0c1c2b73697b434d2a
+    url: ${SPRING_DATASOURCE_URL}
+    platform: postgres
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
 flyway:
   enabled: true
 jpa:
   generate-ddl: true
   hibernate.ddl-auto: validate
 logging:
-#  path: /home/ubuntu/alivecore/logs
+  #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
     com.alivecore: DEBUG
