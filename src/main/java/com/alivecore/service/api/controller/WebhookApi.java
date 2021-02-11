@@ -1,5 +1,6 @@
 package com.alivecore.service.api.controller;
 
+import com.alivecore.service.data.service.EcgHistoryService;
 import com.alivecore.service.data.service.PatientConnectionService;
 import com.alivecore.service.util.definition.EventType;
 import org.slf4j.Logger;
@@ -21,6 +22,9 @@ public class WebhookApi {
     @Autowired
     PatientConnectionService patientConnectionService;
 
+    @Autowired
+    EcgHistoryService ecgHistoryService;
+
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) {
 
@@ -34,7 +38,7 @@ public class WebhookApi {
                 logger.info("Participant Disconnected");
                 break;
             case NEW_RECORDING:
-                logger.info("New Recording");
+                ecgHistoryService.saveEcgHistory(request.get("patientId"));
                 break;
             default:
                 break;

@@ -53,10 +53,10 @@ public class EcgHistoryService {
         Optional<PatientConnection> optionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
         if (optionalPatientConnection.isPresent()) {
             PatientConnection patientConnection = optionalPatientConnection.get();
-            int ecg_consumed = patientConnection.getEcgConsumed() + 1;
-            int ecg_left = patientConnection.getEcgLeft() - 1;
-            patientConnection.setEcgConsumed(ecg_consumed);
-            patientConnection.setEcgConsumed(ecg_left);
+            int ecgConsumed = patientConnection.getEcgConsumed() + 1;
+            int ecgLeft = patientConnection.getEcgLeft() - 1;
+            patientConnection.setEcgConsumed(ecgConsumed);
+            patientConnection.setEcgLeft(ecgLeft);
             patientConnectionRepo.save(patientConnection);
         } /*else {
             throw new ResponseStatusException(
@@ -78,21 +78,21 @@ public class EcgHistoryService {
         ecg_History.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecg_History);
-        //   return ecg_History;
+           return ecg_History;
 
-        EmailTemplate emailTemplate = new EmailTemplate();
-        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
-        String emailtemplate = emailTemplate.getTemplate();
+//        EmailTemplate emailTemplate = new EmailTemplate();
+//        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
+//        String emailtemplate = emailTemplate.getTemplate();
+//
+//        SmsTemplate smsTemplate = new SmsTemplate();
+//        SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
+//        String smstemplate = smsTemplate.getTemplate();
 
-        SmsTemplate smsTemplate = new SmsTemplate();
-        SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();
 
-
-        EcgHistoryService ecgHistoryService = null;
-        ecgHistoryService.newRecordingEmailNotification();
-        ecgHistoryService.newRecordingSMSNotification();
-        return ecg_History;
+//        EcgHistoryService ecgHistoryService = null;
+//        ecgHistoryService.newRecordingEmailNotification();
+//        ecgHistoryService.newRecordingSMSNotification();
+//        return ecg_History;
 
     }
 
