@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
+flyway:
+  enabled: true
+jpa:
+  show-sql: true
+  generate-ddl: false
+  hibernate.ddl-auto: validate
+
+#jpa:
+#  show-sql: false
+#  hibernate:
+#     ddl-auto: validate
+#      dialect: org.hibernate.dialect.PostgreSQL82Dialectddl-auto=validate
+logging:
+  path: /home/daffolap-795/logs/alivecore
+  level:
+    root: ERROR
+    com.alivecore: INFO
+server.port: 9009

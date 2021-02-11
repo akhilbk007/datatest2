@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://gps-matrix-db-live/alivecore_service?user=postgres&password=h69kq$VP9<D6rsTb
+flyway:
+  enabled: true
+jpa:
+  generate-ddl: true
+  hibernate.ddl-auto: validate
+logging:
+  path: /home/ubuntu/alivecore/logs
+  level:
+    root: ERROR
+    com.alivecore: INFO
+server.port: 9009
+#server.port: 9015
