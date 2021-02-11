@@ -10,6 +10,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.time.Clock;
 import java.util.List;
 
@@ -50,6 +53,30 @@ public class PatientConnectionService {
 
         patientConnectionRepo.save(patientConnection);
         logger.info("Saved " + patientId);
-    }
 
+        /*String username="55c2c173-7bb3-4528-b8df-4b2ff778cdc4";
+        String password="Alivecor123";
+        String url="https://api-staging.kardia.com/v1/patients/wMIfYmvtglhS5pn6QOkCc8tnfc8ijepx";
+        String[] command = {"curl", "-H", "Accept:application/json", "-u", username+":"+password , url};
+        ProcessBuilder process = new ProcessBuilder(command);
+        Process p;
+        try
+        {
+            p = process.start();
+            BufferedReader reader =  new BufferedReader(new InputStreamReader(p.getInputStream()));
+            StringBuilder builder = new StringBuilder();
+            String line = null;
+            while ( (line = reader.readLine()) != null) {
+                builder.append(line);
+                builder.append(System.getProperty("line.separator"));
+            }
+            String result = builder.toString();
+            System.out.print(result);
+
+        }
+        catch (IOException e)
+        {   System.out.print("error");
+            e.printStackTrace();
+        }*/
+    }
 }
