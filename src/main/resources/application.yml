@@ -1,27 +1,20 @@
 spring:
-  profiles:
-    active: dev
-  datasource:
-    type: com.zaxxer.hikari.HikariDataSource
-    hikari:
-      poolName: alivecore-notification-pool
-      leakDetectionThreshold: 1000
-      maximumPoolSize: 5
-      minimumIdle: 1
-      idleTimeout: 300000
-      maxLifetime: 600000
-      jdbcUrl: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
+#  datasource:
+#    type: com.zaxxer.hikari.HikariDataSource
+#    hikari:
+#      poolName: alivecore-notification-pool
+#      leakDetectionThreshold: 1000
+#      maximumPoolSize: 5
+#      minimumIdle: 1
+#      idleTimeout: 300000
+#      maxLifetime: 600000
+#      jdbcUrl: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
   jpa:
     generate-ddl: false
     hibernate.ddl-auto: none
     #Disable JPA (Hibernate)'s feature detection to prevent "java.sql.SQLFeatureNotSupportedException:
     #Method org.postgresql.jdbc.PgConnection.createClob() is not yet implemented" on start up
 #    properties.hibernate.temp.use_jdbc_metadata_defaults: false
-
-
- #flyway:
-  #enabled: true
-
 
 flyway:
   enabled: true
