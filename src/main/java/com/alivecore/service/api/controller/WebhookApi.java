@@ -28,6 +28,8 @@ public class WebhookApi {
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) {
 
+        logger.info("Web hook called ....data : {}", request.toString());
+        
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
         switch (eventType) {
