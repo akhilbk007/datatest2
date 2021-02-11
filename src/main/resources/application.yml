@@ -1,14 +1,14 @@
 spring:
-  datasource:
-    type: com.zaxxer.hikari.HikariDataSource
-    hikari:
-      poolName: alivecore-notification-pool
-      leakDetectionThreshold: 1000
-      maximumPoolSize: 5
-      minimumIdle: 1
-      idleTimeout: 300000
-      maxLifetime: 600000
-      jdbcUrl: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
+#  datasource:
+#    type: com.zaxxer.hikari.HikariDataSource
+#    hikari:
+#      poolName: alivecore-notification-pool
+#      leakDetectionThreshold: 1000
+#      maximumPoolSize: 5
+#      minimumIdle: 1
+#      idleTimeout: 300000
+#      maxLifetime: 600000
+#      jdbcUrl: jdbc:postgresql://localhost:5432/alivecore_service?user=postgres&password=postgres
   jpa:
     generate-ddl: false
     hibernate.ddl-auto: none
