@@ -18,4 +18,5 @@ logging:
   level:
     root: ERROR
     com.alivecore: DEBUG
-server.port: 9015
+#server.port: 8080
+#server.port: 9015
