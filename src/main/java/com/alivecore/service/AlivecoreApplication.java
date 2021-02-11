@@ -10,19 +10,17 @@ import java.time.Clock;
 @SpringBootApplication
 public class AlivecoreApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(AlivecoreApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(AlivecoreApplication.class, args);
+    }
 
+    @Bean
+    public WebClient.Builder getWebClientBuilder() {
+        return WebClient.builder();
+    }
 
-	@Bean
-  public WebClient.Builder getWebClientBuilder()
-	{
-		return WebClient.builder();
-	}
-
-	@Bean
-	public Clock clock() {
-		return Clock.systemDefaultZone();
-	}
+    @Bean
+    public Clock clock() {
+        return Clock.systemDefaultZone();
+    }
 }
