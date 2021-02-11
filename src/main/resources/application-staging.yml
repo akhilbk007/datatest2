@@ -10,5 +10,5 @@ logging:
 #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
-    com.alivecore: INFO
+    com.alivecore: DEBUG
 server.port: 9015
