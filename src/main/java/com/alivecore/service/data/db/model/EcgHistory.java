@@ -19,6 +19,11 @@ public class EcgHistory {
     @Column(name = "device_serial")
     private String deviceSerial;
 
+    @ManyToOne(targetEntity = ConnectionPlan.class, optional = false, fetch = FetchType.EAGER)
+   @JoinColumn(name = "region_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
+    private int planId;
+
+
     public EcgHistory() {
     }
 
@@ -55,15 +60,22 @@ public class EcgHistory {
         this.deviceSerial = deviceSerial;
     }
 
+    public int getPlanId() {
+        return planId;
+    }
 
+    public void setPlanId(int planId) {
+        this.planId = planId;
+    }
 
     @Override
     public String toString() {
         return "EcgHistory{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", timestamp=" + timestamp +
-            ", deviceSerial='" + deviceSerial + '\'' +
-            '}';
+                "id=" + id +
+                ", patientId='" + patientId + '\'' +
+                ", timestamp=" + timestamp +
+                ", deviceSerial='" + deviceSerial + '\'' +
+                ", planId=" + planId +
+                '}';
     }
 }

@@ -1,26 +1,95 @@
 package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Sender;
+import org.springframework.stereotype.Service;
+import org.apache.http.HttpHost;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.ClientProtocolException;
+import org.apache.http.client.CredentialsProvider;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+
+@Service
 public class SmsService {
+
+    private static final Logger logger = LoggerFactory.getLogger(SmsService.class);
+
 
     public void sendSMS() {
         try {
 // Below example is for sending Plain text
             Sender s = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
                 "Medanta1", "test for unicode", "1", "0", "9654442162",
-                "MEDNTA");
+                "MEDNTA", "1601100000000000352", "1007024878557345351");
             s.submitMessage();
 // Below example is for sending unicode
             Sender s1 = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
                 "Medanta1", "test for unicode", "1", "0", "7011338644",
-                "MEDNTA");
+                "MEDNTA", "1601100000000000352", "1007024878557345351");
             s1.submitMessage();
         } catch (
             Exception ex) {
 
         }
     }
+
+    public void testMethod() throws IOException {
+        String fixieUrl = System.getenv("FIXIE_URL");
+        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+        String fixieUser = fixieValues[1];
+        String fixiePassword = fixieValues[2];
+        String fixieHost = fixieValues[3];
+        int fixiePort = Integer.parseInt(fixieValues[4]);
+
+        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+        credsProvider.setCredentials(
+            new AuthScope(fixieHost, fixiePort),
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+        CloseableHttpClient httpclient = HttpClients.custom()
+            .setDefaultCredentialsProvider(credsProvider).build();
+        try {
+            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+            RequestConfig config = RequestConfig.custom()
+                .setProxy(proxy)
+                .build();
+
+//            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
+
+            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans&password=Medanta1&type=0&dlr=1&destination=8527809821&source=MEDNTA&message=testin,Regards,%20Team%20Medanta&entityid=1601100000000000352&tempid=1007016499836158449";
+
+            HttpGet httpget = new HttpGet(sms);
+            httpget.setConfig(config);
+
+//            CloseableHttpResponse response = httpclient.execute(target, httpget);
+            CloseableHttpResponse response = httpclient.execute(httpget);
+            try {
+                System.out.println(EntityUtils.toString(response.getEntity()));
+            } finally {
+                response.close();
+            }
+        } catch (ClientProtocolException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            httpclient.close();
+        }
+
+    }
+
 
     private static StringBuffer convertToUnicode(String regText) {
         char[] chars = regText.toCharArray();

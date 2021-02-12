@@ -19,11 +19,14 @@ public class ConnectionPlan {
     @Column(name = "max_ecg")
     private Integer maxEcg;
 
-    @Column(name = "max_days")
-    private Integer maxDays;
+    @Column(name = "duration")
+    private Integer duration;
 
-    @Column(name = "description")
-    private String description;
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "is_active")
+    private boolean isActive;
 
     public ConnectionPlan() {
     }
@@ -52,31 +55,40 @@ public class ConnectionPlan {
         this.maxEcg = maxEcg;
     }
 
-    public Integer getMaxDays() {
-        return maxDays;
+    public Integer getDuration() {
+        return duration;
     }
 
-    public void setMaxDays(Integer maxDays) {
-        this.maxDays = maxDays;
+    public void setDuration(Integer duration) {
+        this.duration = duration;
     }
 
-    public String getDescription() {
-        return description;
+    public String getName() {
+        return name;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        isActive = active;
     }
 
     @Override
     public String toString() {
         return "ConnectionPlan{" +
-            "id=" + id +
-            ", connectionCode='" + connectionCode + '\'' +
-            ", maxEcg='" + maxEcg + '\'' +
-            ", maxDays='" + maxDays + '\'' +
-            ", description='" + description + '\'' +
-            '}';
+                "id=" + id +
+                ", connectionCode='" + connectionCode + '\'' +
+                ", maxEcg=" + maxEcg +
+                ", duration=" + duration +
+                ", name='" + name + '\'' +
+                ", isActive=" + isActive +
+                '}';
     }
 }
 

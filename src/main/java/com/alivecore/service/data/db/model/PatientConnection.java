@@ -43,6 +43,9 @@ public class PatientConnection {
     @Column(name = "is_active")
     boolean isActive;
 
+    @Column(name = "end_date")
+    private long endDate;
+
     public PatientConnection() {
     }
 
@@ -111,22 +114,27 @@ public class PatientConnection {
         isActive = active;
     }
 
-
-
-     @Override
-    public String toString() {
-        return "PatientConnection{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", startDate=" + startDate +
-            ", ecgConsumed=" + ecgConsumed +
-            ", ecgLeft=" + ecgLeft +
-            ", plan=" + plan +
-            ", isActive=" + isActive +
-            '}';
+    public long getEndDate() {
+        return endDate;
     }
 
+    public void setEndDate(long endDate) {
+        this.endDate = endDate;
+    }
 
+    @Override
+    public String toString() {
+        return "PatientConnection{" +
+                "id=" + id +
+                ", patientId='" + patientId + '\'' +
+                ", startDate=" + startDate +
+                ", ecgConsumed=" + ecgConsumed +
+                ", ecgLeft=" + ecgLeft +
+                ", plan=" + plan +
+                ", isActive=" + isActive +
+                ", endDate=" + endDate +
+                '}';
+    }
 }
 
 
