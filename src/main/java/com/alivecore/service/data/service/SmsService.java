@@ -1,7 +1,9 @@
 package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Sender;
+import org.springframework.stereotype.Service;
 
+@Service
 public class SmsService {
 
     public void sendSMS() {

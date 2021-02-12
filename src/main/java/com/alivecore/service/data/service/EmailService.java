@@ -1,0 +1,77 @@
+package com.alivecore.service.data.service;
+
+import com.microtripit.mandrillapp.lutung.MandrillApi;
+import com.microtripit.mandrillapp.lutung.model.MandrillApiError;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessageStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.util.ArrayList;
+
+
+@Service
+public class EmailService {
+
+    private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
+    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
+
+    public void sendEmail() {
+
+        MandrillMessage message = new MandrillMessage();
+        message.setSubject("Hello World!");
+        message.setHtml("<h1>Hi pal!</h1><br />Really, I'm just saying hi!");
+        message.setAutoText(true);
+        message.setFromEmail("HomeECG@medanta.org");
+        message.setFromName("HomeECG");
+
+        ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
+        MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
+
+        recipient.setType(MandrillMessage.Recipient.Type.TO);
+        recipient.setEmail("gayathri.rajan@unthinkable.co");
+        recipient.setName("Gayatri");
+        recipients.add(recipient);
+
+        recipient = new MandrillMessage.Recipient();
+        recipient.setType(MandrillMessage.Recipient.Type.CC);
+        recipient.setEmail("vikram.kumar@daffodilsw.com");
+        recipient.setName("Vikram");
+        recipients.add(recipient);
+
+
+        recipient = new MandrillMessage.Recipient();
+        recipient.setType(MandrillMessage.Recipient.Type.CC);
+        recipient.setEmail("harpreet.singh@unthinkable.co");
+        recipient.setName("Harpreet");
+        recipients.add(recipient);
+
+        message.setPreserveRecipients(true);
+        message.setTo(recipients);
+        message.setPreserveRecipients(true);
+
+        try {
+            logger.info("Sending email to - {} with subject {}");
+            MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
+            for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
+                final String status = messageStatusReport.getStatus();
+                logger.info("MessageStatusReports = " + status);
+                if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
+                    logger.error("Could not send email to {} status {}");
+                }
+            }
+        } catch (MandrillApiError mandrillApiError) {
+            logger.error("MandrillApiError: " + mandrillApiError.getMandrillErrorAsJson());
+            logger.error("MandrillApiError sending email - ");
+        } catch (IOException e) {
+            logger.error("IOException sending email - ");
+        }
+    }
+
+
+}
+
+
+
