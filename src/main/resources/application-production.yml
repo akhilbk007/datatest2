@@ -12,4 +12,3 @@ logging:
     root: ERROR
     com.alivecore: INFO
 server.port: 9009
-#server.port: 9015
