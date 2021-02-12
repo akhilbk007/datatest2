@@ -53,9 +53,13 @@ public class Sender {
     // Port that is to be used like 8080 or 8000
     int port;
 
+    String entityid;
+
+    String tempid;
+
     public Sender(String server, int port, String username, String
         password, String message, String dlr, String type, String destination,
-                  String source) {
+                  String source, String entityid, String tempid) {
         this.username = username;
         this.password = password;
         this.message = message;
@@ -65,6 +69,8 @@ public class Sender {
         this.source = source;
         this.server = server;
         this.port = port;
+        this.entityid = entityid;
+        this.tempid = tempid;
     }
 
     public void submitMessage() {
@@ -94,7 +100,9 @@ public class Sender {
                 + URLEncoder.encode(this.dlr, "UTF-8") + "&destination="
                 + URLEncoder.encode(this.destination, "UTF-8") + "&source="
                 + URLEncoder.encode(this.source, "UTF-8") + "&message="
-                + URLEncoder.encode(this.message, "UTF-8"));
+                + URLEncoder.encode(this.message, "UTF-8") + "&entityid="
+                + URLEncoder.encode(this.entityid, "UTF-8") + "&tempid="
+                + URLEncoder.encode(this.tempid, "UTF-8"));
             dataStreamToServer.flush();
             dataStreamToServer.close();
 // Here take the output value of the server.

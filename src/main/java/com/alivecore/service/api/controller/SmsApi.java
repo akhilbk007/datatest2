@@ -17,7 +17,7 @@ public class SmsApi {
     @Autowired
     private SmsService smsService;
 
-    @GetMapping(value = "/plan")
+    @GetMapping(value = "/")
     public void sendSms() {
 
         logger.info("Before");
