@@ -65,13 +65,15 @@ public class SmsService {
                 .setProxy(proxy)
                 .build();
 
-            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
+//            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
 
+            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans&password=Medanta1&type=0&dlr=1&destination=8527809821&source=MEDNTA&message=testin,Regards,%20Team%20Medanta&entityid=1601100000000000352&tempid=1007016499836158449";
 
-            HttpGet httpget = new HttpGet("/");
+            HttpGet httpget = new HttpGet(sms);
             httpget.setConfig(config);
 
-            CloseableHttpResponse response = httpclient.execute(target, httpget);
+//            CloseableHttpResponse response = httpclient.execute(target, httpget);
+            CloseableHttpResponse response = httpclient.execute(httpget);
             try {
                 System.out.println(EntityUtils.toString(response.getEntity()));
             } finally {
