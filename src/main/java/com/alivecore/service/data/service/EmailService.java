@@ -19,12 +19,17 @@ public class EmailService {
 //    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
     MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
 
+
+    public void sendEmailExample(String recieverMailId, MandrillMessage message ){
+
+    }
     public void sendEmail() {
 
         MandrillMessage message = new MandrillMessage();
         message.setSubject("Hello World!");
         message.setHtml("<h1>Hi pal!</h1><br />Really, I'm just saying hi!");
         message.setAutoText(true);
+
         message.setFromEmail("HomeECG@medanta.org");
         message.setFromName("HomeECG");
 

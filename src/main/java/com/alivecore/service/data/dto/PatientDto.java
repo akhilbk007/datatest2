@@ -2,33 +2,54 @@ package com.alivecore.service.data.dto;
 
 public class PatientDto {
 
-    private String id;
+    private String patientId;
     private String mrn;
-    private String  dob;
+    private String dob;
     private String email;
     private String firstName;
     private String lastName;
-    private Integer sex;
+    private int sex;
+    private String mobileNo;
+    private String planId;
+
+    public String getMobileNo() {
+        return mobileNo;
+    }
+
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
+
+    public String getPlanId() {
+        return planId;
+    }
+
+    public void setPlanId(String planId) {
+        this.planId = planId;
+    }
 
     public PatientDto() {
     }
 
-    public PatientDto(String id, String mrn, String dob, String email, String firstName, String lastName, Integer sex) {
-        this.id = id;
+    public PatientDto(String id, String mrn, String dob, String email, String firstName, String lastName, int sex,
+                      String mobileNo, String planId) {
+        this.patientId = id;
         this.mrn = mrn;
         this.dob = dob;
         this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
         this.sex = sex;
+        this.mobileNo = mobileNo;
+        this.planId = planId;
     }
 
-    public String getId() {
-        return id;
+    public String getPatientId() {
+        return patientId;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPatientId(String patientId) {
+        this.patientId = patientId;
     }
 
     public String getMrn() {
@@ -71,7 +92,7 @@ public class PatientDto {
         this.lastName = lastName;
     }
 
-    public Integer getSex() {
+    public int getSex() {
         return sex;
     }
 
@@ -82,7 +103,7 @@ public class PatientDto {
     @Override
     public String toString() {
         return "PatientDto{" +
-            "id='" + id + '\'' +
+            "id='" + patientId + '\'' +
             ", mrn='" + mrn + '\'' +
             ", dob='" + dob + '\'' +
             ", email='" + email + '\'' +

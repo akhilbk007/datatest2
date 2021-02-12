@@ -10,9 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.time.Clock;
 import java.util.List;
 
@@ -37,10 +34,10 @@ public class PatientConnectionService {
 
         //TODO Replace hard coded data with webclient call to Alivecor's get patient API
         PatientDto patientDto = new PatientDto(patientId, "MR01", "01-01-1998",
-            "test@gmail.com", "Test", "Patient", 0);
+            "test@gmail.com", "Test", "Patient", 0, "545545454","475647");
 
         PatientConnection patientConnection = new PatientConnection();
-        patientConnection.setPatientId(patientDto.getId());
+        patientConnection.setPatientId(patientDto.getPatientId());
         patientConnection.setStartDate(clock.millis());
         patientConnection.setEcgConsumed(0);
         ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode("C-01");
@@ -53,6 +50,8 @@ public class PatientConnectionService {
 
         patientConnectionRepo.save(patientConnection);
         logger.info("Saved " + patientId);
+
+
 
         /*String username="55c2c173-7bb3-4528-b8df-4b2ff778cdc4";
         String password="Alivecor123";
