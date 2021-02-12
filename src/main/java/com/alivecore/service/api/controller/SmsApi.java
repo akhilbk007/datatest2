@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
+
 @RestController
 @RequestMapping("/api/sms")
 public class SmsApi {
@@ -18,10 +20,11 @@ public class SmsApi {
     private SmsService smsService;
 
     @GetMapping(value = "/")
-    public void sendSms() {
+    public void sendSms() throws IOException {
 
         logger.info("Before");
-        smsService.sendSMS();
+//        smsService.sendSMS();
+        smsService.testMethod();
         logger.info("After");
     }
 }

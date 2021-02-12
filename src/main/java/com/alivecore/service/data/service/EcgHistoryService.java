@@ -50,6 +50,8 @@ public class EcgHistoryService {
 
     public EcgHistory saveEcgHistory(String patientId) {
 
+        logger.info("NewRecording Ecg has been triggered:");
+
         Optional<PatientConnection> optionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
         if (optionalPatientConnection.isPresent()) {
             PatientConnection patientConnection = optionalPatientConnection.get();
@@ -72,21 +74,21 @@ public class EcgHistoryService {
         ecg.setData("raw");
         ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
 
-        EcgHistory ecg_History = new EcgHistory();
-        ecg_History.setDeviceSerial("Device612");
-        ecg_History.setTimestamp(clock.millis());
-        ecg_History.setPatientId(ecg.getPatientId());
+        EcgHistory ecgHistory = new EcgHistory();
+        ecgHistory.setDeviceSerial("Device612");
+        ecgHistory.setTimestamp(clock.millis());
+        ecgHistory.setPatientId(ecg.getPatientId());
 
-        ecgHistoryRepo.save(ecg_History);
-           return ecg_History;
+        ecgHistoryRepo.save(ecgHistory);
+          return ecgHistory;
 
-//        EmailTemplate emailTemplate = new EmailTemplate();
-//        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
-//        String emailtemplate = emailTemplate.getTemplate();
-//
-//        SmsTemplate smsTemplate = new SmsTemplate();
-//        SmsTemplate sms_Template = smsTemplateRepo.findById(emailTemplate.getId());
-//        String smstemplate = smsTemplate.getTemplate();
+       /*EmailTemplate emailTemplate = new EmailTemplate();
+        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
+        String emailtemplate = emailTemplate.getTemplate();
+
+        SmsTemplate smsTemplate = new SmsTemplate();
+        SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
+        String smstemplate = smsTemplate.getTemplate();*/
 
 
 //        EcgHistoryService ecgHistoryService = null;
