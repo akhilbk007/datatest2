@@ -16,7 +16,8 @@ import java.util.ArrayList;
 public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
+//    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
+    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
 
     public void sendEmail() {
 
