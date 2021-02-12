@@ -1,7 +1,9 @@
 package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Sender;
+import org.springframework.stereotype.Service;
 
+@Service
 public class SmsService {
 
     public void sendSMS() {
@@ -9,12 +11,12 @@ public class SmsService {
 // Below example is for sending Plain text
             Sender s = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
                 "Medanta1", "test for unicode", "1", "0", "9654442162",
-                "MEDNTA");
+                "MEDNTA", "1601100000000000352", "1007024878557345351");
             s.submitMessage();
 // Below example is for sending unicode
             Sender s1 = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
                 "Medanta1", "test for unicode", "1", "0", "7011338644",
-                "MEDNTA");
+                "MEDNTA", "1601100000000000352", "1007024878557345351");
             s1.submitMessage();
         } catch (
             Exception ex) {
