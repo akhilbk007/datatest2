@@ -49,23 +49,23 @@ public class EmailService {
         recipient.setName("Vikram");
         recipients.add(recipient);
 
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("vkaushal288@alivecor.com");
-        recipient.setName("Vaibhav");
-        recipients.add(recipient);
-
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("akhandelw745@alivecor.com ");
-        recipient.setName("Amita");
-        recipients.add(recipient);
-
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("aseth502@alivecor.com ");
-        recipient.setName("Anuj");
-        recipients.add(recipient);
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("vkaushal288@alivecor.com");
+//        recipient.setName("Vaibhav");
+//        recipients.add(recipient);
+//
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("akhandelw745@alivecor.com ");
+//        recipient.setName("Amita");
+//        recipients.add(recipient);
+//
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("aseth502@alivecor.com ");
+//        recipient.setName("Anuj");
+//        recipients.add(recipient);
 
         message.setPreserveRecipients(true);
         message.setTo(recipients);
