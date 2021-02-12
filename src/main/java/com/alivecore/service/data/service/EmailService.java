@@ -36,18 +36,18 @@ public class EmailService {
         recipient.setName("Gayatri");
         recipients.add(recipient);
 
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("vikram.kumar@daffodilsw.com");
-        recipient.setName("Vikram");
-        recipients.add(recipient);
-
-
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("harpreet.singh@unthinkable.co");
-        recipient.setName("Harpreet");
-        recipients.add(recipient);
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("vikram.kumar@daffodilsw.com");
+//        recipient.setName("Vikram");
+//        recipients.add(recipient);
+//
+//
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("harpreet.singh@unthinkable.co");
+//        recipient.setName("Harpreet");
+//        recipients.add(recipient);
 
         message.setPreserveRecipients(true);
         message.setTo(recipients);
