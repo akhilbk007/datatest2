@@ -17,7 +17,8 @@ public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
     //    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
-    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
+//    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
+    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
 
 
     public void sendEmailExample(String recieverMailId, MandrillMessage message) {
