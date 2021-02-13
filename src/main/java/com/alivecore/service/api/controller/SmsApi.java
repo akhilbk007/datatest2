@@ -1,10 +1,12 @@
 package com.alivecore.service.api.controller;
 
 import com.alivecore.service.data.service.SmsService;
+import com.alivecore.service.remoteclient.GetClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +20,8 @@ public class SmsApi {
 
     @Autowired
     private SmsService smsService;
+    @Autowired
+    private GetClient getClient;
 
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
@@ -26,5 +30,15 @@ public class SmsApi {
 //        smsService.sendSMS();
         smsService.testMethod();
         logger.info("After");
+    }
+
+    @GetMapping(value = "/patient/{patientId}")
+    public void getPatient(@PathVariable("patientId") String patientId
+    ) throws IOException {
+
+        logger.info("Before");
+//        smsService.sendSMS();
+        String patient = getClient.getPatient(patientId);
+        logger.info("After : {}", patient);
     }
 }

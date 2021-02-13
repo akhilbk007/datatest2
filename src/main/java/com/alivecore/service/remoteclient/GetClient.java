@@ -1,10 +1,15 @@
 package com.alivecore.service.remoteclient;
 
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
 import org.apache.http.HttpStatus;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
@@ -12,20 +17,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.util.Base64Utils;
 import org.springframework.util.StringUtils;
 
 import java.net.SocketTimeoutException;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 
 @Component
-public class getclient {
+public class GetClient {
 
-    private final Logger logger = LoggerFactory.getLogger(getclient.class);
+    private final Logger logger = LoggerFactory.getLogger(GetClient.class);
 
     @Value("${alivecor.http.socketTimeOut:6000}")
     private Integer socketTimeOut;
     @Value("${alivecor.http.connectionTimeOut:7000}")
     private Integer connectionTimeOut;
+    @Value("${alivecor.apikey}")
+    private String apiKey;
+
     @Value("${alivecor.fetch.url}")
     private String url;
 
@@ -45,8 +56,27 @@ public class getclient {
 
     public String getData(String uri) {
         String data = null;
-        try (CloseableHttpClient client = HttpClients.createDefault()) {
+
+        String fixieUrl = System.getenv("FIXIE_URL");
+        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+        String fixieUser = fixieValues[1];
+        String fixiePassword = fixieValues[2];
+        String fixieHost = fixieValues[3];
+        int fixiePort = Integer.parseInt(fixieValues[4]);
+
+        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+        credsProvider.setCredentials(
+            new AuthScope(fixieHost, fixiePort),
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+
+        try (CloseableHttpClient client = HttpClients.custom()
+            .setDefaultCredentialsProvider(credsProvider).build();) {
+            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+
             RequestConfig requestConfig = RequestConfig.custom()
+                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
                 .setConnectTimeout(connectionTimeOut)
                 .build();
@@ -55,6 +85,11 @@ public class getclient {
             get.setConfig(requestConfig);
             get.setHeader("Accept-Charset", "utf-8");
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
+//            get.setHeader("Authorization", "Bearer " + token);
+
+            get.setHeader("Authorization", "Basic " + Base64Utils
+                .encodeToString(("apikey :" + apiKey).getBytes(UTF_8)));
+
             logger.info("final url from get data: {}", get.getURI());
             CloseableHttpResponse response = client.execute(get);
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
