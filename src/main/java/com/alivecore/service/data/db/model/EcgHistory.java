@@ -77,14 +77,21 @@ public class EcgHistory {
         this.plan = plan;
     }
 
+
     @Override
     public String toString() {
         return "EcgHistory{" +
+
             "id=" + id +
             ", patientId='" + patientId + '\'' +
             ", timestamp=" + timestamp +
             ", deviceSerial='" + deviceSerial + '\'' +
             ", plan=" + plan +
             '}';
+
     }
+
+
+
+
 }

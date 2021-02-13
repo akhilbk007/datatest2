@@ -2,6 +2,7 @@ package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Ecg;
 import com.alivecore.service.data.db.model.EcgHistory;
+import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.PatientConnection;
 import com.alivecore.service.data.db.model.SmsTemplate;
 import com.alivecore.service.data.db.repo.EcgHistoryRepo;
@@ -9,6 +10,12 @@ import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import com.alivecore.service.util.definition.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +39,7 @@ public class EcgHistoryService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    @Autowired
     private EmailTemplateRepo emailTemplateRepo;
 
     @Autowired
@@ -44,10 +52,14 @@ public class EcgHistoryService {
     private Clock clock;
 
     @Autowired
+    private EmailService emailService;
+
+
     private SmsService smsService;
 
     @Autowired
     private PatientService patientService;
+
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -88,6 +100,9 @@ public class EcgHistoryService {
 
         ecgHistoryRepo.save(ecgHistory);
 
+        logger.info("In EcgHistoryService saving Ecg History" +ecgHistory);
+        // return ecgHistory;
+
         PatientDto patientDto = patientService.getPatient(patientId);
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode("EV-001");
@@ -105,15 +120,24 @@ public class EcgHistoryService {
                 patientDto.getMobileNo());
 
         }
-        return ecgHistory;
+        //return ecgHistory;
 
-       /*EmailTemplate emailTemplate = new EmailTemplate();
-        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
-        String emailtemplate = emailTemplate.getTemplate();
+        EmailTemplate emailTemplate = new EmailTemplate();
+        emailTemplate = emailTemplateRepo.findById(1L);
+        String template = emailTemplate.getTemplate();
 
-        SmsTemplate smsTemplate = new SmsTemplate();
-        SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();*/
+        String recieverMail = patientDto.getEmail();
+        String subject = "New Recording of ECG";
+
+        MandrillMessage message = new MandrillMessage();
+        message.setHtml(template);
+
+        emailService.sendEmailExample(recieverMail,message,subject);
+
+
+         /*   SmsTemplate smsTemplate = new SmsTemplate();
+           SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
+           String smstemplate = smsTemplate.getTemplate();*/
 
 
 //        EcgHistoryService ecgHistoryService = null;
@@ -121,20 +145,8 @@ public class EcgHistoryService {
 //        ecgHistoryService.newRecordingSMSNotification();
 //        return ecg_History;
 
-    }
+        return ecgHistory;
 
-    private void newRecordingSMSNotification() {
-    }
 
-    private void newRecordingEmailNotification() {
     }
 }
-
-   /*   Ecg ecg = webClientBuilder.build()
-                .get()
-                .uri("https://api-staging.kardia.com/v1/recordings/" + ecg.getId())
-                .retrieve()
-                .bodyToMono(Ecg.class)
-                .block();
-                return new EcgHistory(ecg.getPatientID(),ecg.getRecordedAt(),"dev6123")
-*/
