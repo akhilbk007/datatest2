@@ -1,6 +1,5 @@
 package com.alivecore.service.data.service;
 
-import com.alivecore.service.data.db.dto.Sender;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -15,6 +14,7 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -25,23 +25,39 @@ public class SmsService {
     private static final Logger logger = LoggerFactory.getLogger(SmsService.class);
 
 
-    public void sendSMS() {
-        try {
-// Below example is for sending Plain text
-            Sender s = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
-                "Medanta1", "test for unicode", "1", "0", "9654442162",
-                "MEDNTA", "1601100000000000352", "1007024878557345351");
-            s.submitMessage();
-// Below example is for sending unicode
-            Sender s1 = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
-                "Medanta1", "test for unicode", "1", "0", "7011338644",
-                "MEDNTA", "1601100000000000352", "1007024878557345351");
-            s1.submitMessage();
-        } catch (
-            Exception ex) {
+//    public void sendSMS() {
+//        try {
+//// Below example is for sending Plain text
+//            Sender s = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
+//                "Medanta1", "test for unicode", "1", "0", "9654442162",
+//                "MEDNTA", "1601100000000000352", "1007024878557345351");
+//            s.submitMessage();
+//// Below example is for sending unicode
+//            Sender s1 = new Sender("sms6.rmlconnect.net", 8080, "Medantatrans",
+//                "Medanta1", "test for unicode", "1", "0", "7011338644",
+//                "MEDNTA", "1601100000000000352", "1007024878557345351");
+//            s1.submitMessage();
+//        } catch (
+//            Exception ex) {
+//
+//        }
+//    }
 
-        }
-    }
+    @Value("${alivecor.sms.url}")
+    String smsUrl;
+
+    @Value("${alivecor.sms.username}")
+    String userName;
+
+    @Value("${alivecor.sms.password}")
+    String password;
+
+    @Value("${alivecor.sms.entityid}")
+    String entityId;
+
+    @Value("${alivecor.sms.source}")
+    String source;
+
 
     public void testMethodExample(String templateId, String message, String receiverMobNo) throws IOException {
 
@@ -70,13 +86,17 @@ public class SmsService {
             message = convertToUnicode(message).toString();
             logger.info(message);
 
-            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans" +
-                "&password=Medanta1&type=0&dlr=1&destination=" + receiverMobNo + "&source=MEDNTA" +
-                "&message=" + message + "&entityid=1601100000000000352&tempid=" + templateId;
+//            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans" +
+//                "&password=Medanta1&type=0&dlr=1&destination=" + receiverMobNo + "&source=MEDNTA" +
+//                "&message=" + message + "&entityid=1601100000000000352&tempid=" + templateId;
 
-            logger.info(sms);
+            String smsFinalURL = smsUrl + "?username=" + userName + "&password=" + password + "&type=0&dlr=1&destination="
+                + receiverMobNo + "&source=" + source + "&message=" + message + "&entityid=" + entityId + "&tempid=" + templateId;
 
-            HttpGet httpget = new HttpGet(sms);
+
+            logger.info("smsFinalURL ---->{}", smsFinalURL);
+
+            HttpGet httpget = new HttpGet(smsFinalURL);
             httpget.setConfig(config);
 
 //            CloseableHttpResponse response = httpclient.execute(target, httpget);
