@@ -44,6 +44,10 @@ public class SmsService {
         }
     }
 
+    public void testMethodExample(String templateId, String message, int receiverMobNo) throws IOException {
+
+    }
+
     public void testMethod() throws IOException {
         String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());

@@ -16,14 +16,22 @@ import java.util.ArrayList;
 public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
+    //    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqck|18qSDQ");
+//    MandrillApi mandrillApi = new MandrillApi("ONUopNeahPcoqckl18qSDQ");
+    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
+
+
+    public void sendEmailExample(String recieverMailId, MandrillMessage message) {
+
+    }
 
     public void sendEmail() {
 
         MandrillMessage message = new MandrillMessage();
-        message.setSubject("Hello World!");
-        message.setHtml("<h1>Hi pal!</h1><br />Really, I'm just saying hi!");
+        message.setSubject("Hello Team! (Test mail");
+        message.setHtml("<h1>Hi Team!</h1><br />Really, I'm just saying hi! <br/> Vikram this site");
         message.setAutoText(true);
+
         message.setFromEmail("HomeECG@medanta.org");
         message.setFromName("HomeECG");
 
@@ -31,8 +39,8 @@ public class EmailService {
         MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
 
         recipient.setType(MandrillMessage.Recipient.Type.TO);
-        recipient.setEmail("gayathri.rajan@unthinkable.co");
-        recipient.setName("Gayatri");
+        recipient.setEmail("harpreet.singh@unthinkable.co");
+        recipient.setName("Harpreet");
         recipients.add(recipient);
 
         recipient = new MandrillMessage.Recipient();
@@ -41,12 +49,23 @@ public class EmailService {
         recipient.setName("Vikram");
         recipients.add(recipient);
 
-
-        recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("harpreet.singh@unthinkable.co");
-        recipient.setName("Harpreet");
-        recipients.add(recipient);
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("vkaushal288@alivecor.com");
+//        recipient.setName("Vaibhav");
+//        recipients.add(recipient);
+//
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("akhandelw745@alivecor.com ");
+//        recipient.setName("Amita");
+//        recipients.add(recipient);
+//
+//        recipient = new MandrillMessage.Recipient();
+//        recipient.setType(MandrillMessage.Recipient.Type.CC);
+//        recipient.setEmail("aseth502@alivecor.com ");
+//        recipient.setName("Anuj");
+//        recipients.add(recipient);
 
         message.setPreserveRecipients(true);
         message.setTo(recipients);
