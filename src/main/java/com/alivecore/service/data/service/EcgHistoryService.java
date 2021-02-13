@@ -1,9 +1,11 @@
 package com.alivecore.service.data.service;
 
-import com.alivecore.service.data.db.dto.Ecg;
+import com.alivecore.service.data.db.model.AlertsConfig;
+import com.alivecore.service.data.db.model.ConnectionPlan;
 import com.alivecore.service.data.db.model.EcgHistory;
 import com.alivecore.service.data.db.model.PatientConnection;
 import com.alivecore.service.data.db.model.SmsTemplate;
+import com.alivecore.service.data.db.repo.AlertsConfigRepo;
 import com.alivecore.service.data.db.repo.EcgHistoryRepo;
 import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
@@ -49,21 +51,30 @@ public class EcgHistoryService {
     @Autowired
     private PatientService patientService;
 
+    private AlertsConfigRepo alertsConfigRepo;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
 
 
     @Transactional
-    public EcgHistory saveEcgHistory(String patientId) throws IOException {
+    public EcgHistory saveEcgHistory(String patientId, String recordingId) throws IOException {
 
         logger.info("NewRecording Ecg has been triggered:");
+
+        boolean isAlertNeeded = false;
+
+        List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
         Optional<PatientConnection> optionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
         if (optionalPatientConnection.isPresent()) {
             PatientConnection patientConnection = optionalPatientConnection.get();
             int ecgConsumed = patientConnection.getEcgConsumed() + 1;
             int ecgLeft = patientConnection.getEcgLeft() - 1;
+            if (ecgLeft <= alertsConfigList.get(0).getNoEcgLeft()) {
+                isAlertNeeded = true;
+            }
             patientConnection.setEcgConsumed(ecgConsumed);
             patientConnection.setEcgLeft(ecgLeft);
             patientConnectionRepo.save(patientConnection);
@@ -72,20 +83,28 @@ public class EcgHistoryService {
                     HttpStatus.NOT_FOUND, "PatientId not found");
         }*/
 
-        Ecg ecg = new Ecg();
-        ecg.setPatientId(patientId);
-        ecg.setDuration(3000);
-        ecg.setHeartRate(60);
-        ecg.setNote("Drank coffee, having palpitations");
-        ecg.setAlgorithmDetermination("normal");
-        ecg.setData("raw");
-        ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
+//        Ecg ecg = new Ecg();
+//        ecg.setPatientId(patientId);
+//        ecg.setDuration(3000);
+//        ecg.setHeartRate(60);
+//        ecg.setNote("Drank coffee, having palpitations");
+//        ecg.setAlgorithmDetermination("normal");
+//        ecg.setData("raw");
+//        ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
 
         EcgHistory ecgHistory = new EcgHistory();
         ecgHistory.setDeviceSerial("Device612");
         ecgHistory.setTimestamp(clock.millis());
-        ecgHistory.setPatientId(ecg.getPatientId());
+        ecgHistory.setPatientId(patientId);
+        ecgHistory.setRecordingId(recordingId);
 
+        Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientId(patientId);
+        if (patientConnection.isPresent()) {
+            ConnectionPlan connectionPlan = patientConnection.get().getPlan();
+            if (connectionPlan != null) {
+                ecgHistory.setPlan(connectionPlan);
+            }
+        }
         ecgHistoryRepo.save(ecgHistory);
 
         PatientDto patientDto = patientService.getPatient(patientId);
@@ -96,13 +115,21 @@ public class EcgHistoryService {
             String message = smsTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
 
-            logger.info("before message--->{}",message);
+            logger.info("before message--->{}", message);
 
             message = Utils.encodeMessage(message);
-            logger.info("after message--->{}",message);
+            logger.info("after message--->{}", message);
 
-            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
-                patientDto.getMobileNo());
+//            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+//                patientDto.getMobileNo());
+
+        }
+        if (isAlertNeeded) {
+            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode("EV-005");
+
+            if(alertSmsTemplate != null) {
+                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__")
+            }
 
         }
         return ecgHistory;

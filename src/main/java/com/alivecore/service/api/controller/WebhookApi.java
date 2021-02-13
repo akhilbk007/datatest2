@@ -30,7 +30,7 @@ public class WebhookApi {
     public void callWebhhook(@RequestBody Map<String, String> request) throws IOException {
 
         logger.info("Web hook called ....data : {}", request.toString());
-        
+
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
         logger.info(request.toString());
@@ -42,7 +42,8 @@ public class WebhookApi {
                 logger.info("Participant Disconnected");
                 break;
             case NEW_RECORDING:
-                ecgHistoryService.saveEcgHistory(request.get("patientId"));
+                ecgHistoryService.saveEcgHistory(request.get("patientId"), request
+                    .get("recordingId"));
                 break;
             case NEW_INTERPRETATION:
                 logger.info("New Interpretation");
