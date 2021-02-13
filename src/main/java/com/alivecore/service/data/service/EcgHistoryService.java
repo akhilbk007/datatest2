@@ -3,6 +3,7 @@ package com.alivecore.service.data.service;
 import com.alivecore.service.data.db.model.AlertsConfig;
 import com.alivecore.service.data.db.model.ConnectionPlan;
 import com.alivecore.service.data.db.model.EcgHistory;
+import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.PatientConnection;
 import com.alivecore.service.data.db.model.SmsTemplate;
 import com.alivecore.service.data.db.repo.AlertsConfigRepo;
@@ -13,6 +14,7 @@ import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.util.definition.NotificationEvent;
 import com.alivecore.service.util.definition.Utils;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +37,7 @@ public class EcgHistoryService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    @Autowired
     private EmailTemplateRepo emailTemplateRepo;
 
     @Autowired
@@ -47,6 +50,9 @@ public class EcgHistoryService {
     private Clock clock;
 
     @Autowired
+    private EmailService emailService;
+
+
     private SmsService smsService;
 
     @Autowired
@@ -109,6 +115,9 @@ public class EcgHistoryService {
         }
         ecgHistoryRepo.save(ecgHistory);
 
+        logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
+        // return ecgHistory;
+
         PatientDto patientDto = patientService.getPatient(patientId);
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getValue());
@@ -122,8 +131,8 @@ public class EcgHistoryService {
             message = Utils.encodeMessage(message);
             logger.info("after message--->{}", message);
 
-//            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
-//                patientDto.getMobileNo());
+            smsService.sendSms(smsTemplate.getTemplateId(), message,
+                patientDto.getMobileNo());
 
         }
         if (isAlertNeeded) {
@@ -137,21 +146,30 @@ public class EcgHistoryService {
                 alertMessage = Utils.encodeMessage(alertMessage);
                 logger.info("Alert message After--->{}", alertMessage);
 
-//                smsService.testMethodExample(smsTemplate.getTemplateId(), alertMessage,
-//                    patientDto.getMobileNo());
+                smsService.sendSms(smsTemplate.getTemplateId(), alertMessage,
+                    patientDto.getMobileNo());
 
             }
 
         }
-        return ecgHistory;
+        //return ecgHistory;
 
-       /*EmailTemplate emailTemplate = new EmailTemplate();
-        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
-        String emailtemplate = emailTemplate.getTemplate();
+        EmailTemplate emailTemplate = new EmailTemplate();
+        emailTemplate = emailTemplateRepo.findById(1L);
+        String template = emailTemplate.getTemplate();
 
-        SmsTemplate smsTemplate = new SmsTemplate();
-        SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();*/
+        String recieverMail = patientDto.getEmail();
+        String subject = "New Recording of ECG";
+
+        MandrillMessage message = new MandrillMessage();
+        message.setHtml(template);
+
+        emailService.sendEmailExample(recieverMail, message, subject);
+
+
+         /*   SmsTemplate smsTemplate = new SmsTemplate();
+           SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
+           String smstemplate = smsTemplate.getTemplate();*/
 
 
 //        EcgHistoryService ecgHistoryService = null;
@@ -159,20 +177,8 @@ public class EcgHistoryService {
 //        ecgHistoryService.newRecordingSMSNotification();
 //        return ecg_History;
 
-    }
+        return ecgHistory;
 
-    private void newRecordingSMSNotification() {
-    }
 
-    private void newRecordingEmailNotification() {
     }
 }
-
-   /*   Ecg ecg = webClientBuilder.build()
-                .get()
-                .uri("https://api-staging.kardia.com/v1/recordings/" + ecg.getId())
-                .retrieve()
-                .bodyToMono(Ecg.class)
-                .block();
-                return new EcgHistory(ecg.getPatientID(),ecg.getRecordedAt(),"dev6123")
-*/
