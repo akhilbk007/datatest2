@@ -1,6 +1,7 @@
 package com.alivecore.service.api.controller;
 
 import com.alivecore.service.data.service.EcgHistoryService;
+import com.alivecore.service.data.service.InterpretationService;
 import com.alivecore.service.data.service.PatientConnectionService;
 import com.alivecore.service.util.definition.EventType;
 import org.slf4j.Logger;
@@ -21,16 +22,19 @@ public class WebhookApi {
     private static final Logger logger = LoggerFactory.getLogger(WebhookApi.class);
 
     @Autowired
-    PatientConnectionService patientConnectionService;
+    private PatientConnectionService patientConnectionService;
 
     @Autowired
-    EcgHistoryService ecgHistoryService;
+    private EcgHistoryService ecgHistoryService;
+
+    @Autowired
+    private InterpretationService interpretationService;
 
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) throws IOException {
 
         logger.info("Web hook called ....data : {}", request.toString());
-        
+
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
         logger.info(request.toString());
@@ -42,12 +46,11 @@ public class WebhookApi {
                 logger.info("Participant Disconnected");
                 break;
             case NEW_RECORDING:
-                ecgHistoryService.saveEcgHistory(request.get("patientId"));
+                ecgHistoryService.saveEcgHistory(request.get("patientId"), request
+                    .get("recordingId"));
                 break;
-            case NEW_INTERPRETATION:
-                logger.info("New Interpretation");
-                break;
-            default:
+
+               default:
                 logger.info("Other Event");
                 break;
         }

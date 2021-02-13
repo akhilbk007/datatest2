@@ -24,5 +24,4 @@ public class PatientService {
 //        return patientDto;
         return getClient.getPatient(patientId);
     }
-
 }
