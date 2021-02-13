@@ -101,8 +101,8 @@ public class EcgHistoryService {
             message = Utils.encodeMessage(message);
             logger.info("after message--->{}",message);
 
-            //smsService.testMethodExample(smsTemplate.getTemplateId(), message,
-              //  patientDto.getMobileNo());
+            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+                patientDto.getMobileNo());
 
         }
         return ecgHistory;
