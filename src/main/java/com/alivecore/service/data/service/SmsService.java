@@ -1,6 +1,7 @@
 package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Sender;
+import com.alivecore.service.util.definition.Utils;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -67,7 +68,7 @@ public class SmsService {
                 .build();
 
 //            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
-            message = convertToUnicode(message).toString();
+            message = Utils.encodeMessage(message);
             logger.info(message);
 
             String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans" +
@@ -140,23 +141,5 @@ public class SmsService {
             httpclient.close();
         }
 
-    }
-
-
-    private static StringBuffer convertToUnicode(String regText) {
-        char[] chars = regText.toCharArray();
-        StringBuffer hexString = new StringBuffer();
-        for (int i = 0; i < chars.length; i++) {
-            String iniHexString = Integer.toHexString((int) chars[i]);
-            if (iniHexString.length() == 1)
-                iniHexString = "000" + iniHexString;
-            else if (iniHexString.length() == 2)
-                iniHexString = "00" + iniHexString;
-            else if (iniHexString.length() == 3)
-                iniHexString = "0" + iniHexString;
-            hexString.append(iniHexString);
-        }
-        System.out.println(hexString);
-        return hexString;
     }
 }
