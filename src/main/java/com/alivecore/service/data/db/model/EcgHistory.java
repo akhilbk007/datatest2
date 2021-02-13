@@ -32,6 +32,29 @@ public class EcgHistory {
     @ManyToOne
     private ConnectionPlan plan;
 
+    @Override
+    public String toString() {
+        return "EcgHistory{" +
+            "id=" + id +
+            ", patientId='" + patientId + '\'' +
+            ", timestamp=" + timestamp +
+            ", deviceSerial='" + deviceSerial + '\'' +
+            ", plan=" + plan +
+            ", recordingId='" + recordingId + '\'' +
+            '}';
+    }
+
+    public String getRecordingId() {
+        return recordingId;
+    }
+
+    public void setRecordingId(String recordingId) {
+        this.recordingId = recordingId;
+    }
+
+    @Column(name = "recording_id")
+    private String recordingId;
+
 
     public EcgHistory() {
     }
@@ -76,22 +99,5 @@ public class EcgHistory {
     public void setPlan(ConnectionPlan plan) {
         this.plan = plan;
     }
-
-
-    @Override
-    public String toString() {
-        return "EcgHistory{" +
-
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", timestamp=" + timestamp +
-            ", deviceSerial='" + deviceSerial + '\'' +
-            ", plan=" + plan +
-            '}';
-
-    }
-
-
-
 
 }

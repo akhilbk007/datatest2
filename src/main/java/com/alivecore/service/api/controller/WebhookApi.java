@@ -46,7 +46,8 @@ public class WebhookApi {
                 logger.info("Participant Disconnected");
                 break;
             case NEW_RECORDING:
-                ecgHistoryService.saveEcgHistory(request.get("patientId"));
+                ecgHistoryService.saveEcgHistory(request.get("patientId"), request
+                    .get("recordingId"));
                 break;
 
                default:
