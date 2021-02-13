@@ -52,7 +52,7 @@ public class EcgHistoryService {
     @Autowired
     private EmailService emailService;
 
-
+    @Autowired
     private SmsService smsService;
 
     @Autowired
