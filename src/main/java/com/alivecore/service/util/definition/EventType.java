@@ -2,12 +2,14 @@ package com.alivecore.service.util.definition;
 
 public enum EventType {
 
-    PARTICIPANT_CONNECTED, PARTICIPANT_DISCONNECTED, NEW_RECORDING;
+    PARTICIPANT_CONNECTED, PARTICIPANT_DISCONNECTED, NEW_RECORDING, NEW_INTERPRETATION, OTHER;
 
     static {
         PARTICIPANT_CONNECTED.value = "participantConnected";
         PARTICIPANT_DISCONNECTED.value = "participantDisconnected";
         NEW_RECORDING.value = "newRecording";
+        NEW_INTERPRETATION.value = "newInterpretation";
+        OTHER.value = "other";
     }
 
     private String value;
@@ -25,7 +27,7 @@ public enum EventType {
             case "newRecording":
                 return EventType.NEW_RECORDING;
             default:
-                return null;
+                return EventType.OTHER;
         }
     }
 }
