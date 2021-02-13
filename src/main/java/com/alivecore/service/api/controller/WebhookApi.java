@@ -1,6 +1,7 @@
 package com.alivecore.service.api.controller;
 
 import com.alivecore.service.data.service.EcgHistoryService;
+import com.alivecore.service.data.service.InterpretationService;
 import com.alivecore.service.data.service.PatientConnectionService;
 import com.alivecore.service.util.definition.EventType;
 import org.slf4j.Logger;
@@ -25,6 +26,9 @@ public class WebhookApi {
     @Autowired
     private EcgHistoryService ecgHistoryService;
 
+    @Autowired
+    private InterpretationService interpretationService;
+
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) {
 
@@ -42,6 +46,8 @@ public class WebhookApi {
             case NEW_RECORDING:
                 ecgHistoryService.saveEcgHistory(request.get("patientId"));
                 break;
+            case NEW_INTERPRETATION:
+                interpretationService.saveInterpretation(request.get("patientId"));
             default:
                 break;
         }

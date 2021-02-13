@@ -27,11 +27,11 @@ public class EmailService {
     MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
 
 
-    public void sendEmailExample(String recieverMailId ,String content)
+    public void sendEmailExample(String recieverMailId , MandrillMessage message, String subject)
       {
-        MandrillMessage message = new MandrillMessage();
-        message.setSubject("New recording Ecg");
-        message.setHtml(content);
+
+        message.setSubject(subject);
+        message.setHtml(message.getHtml());
         message.setAutoText(true);
 
 

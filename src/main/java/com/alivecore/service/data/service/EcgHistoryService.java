@@ -10,9 +10,11 @@ import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -50,6 +52,8 @@ public class EcgHistoryService {
 
     @Autowired
     private EmailService emailService;
+
+
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -91,17 +95,19 @@ public class EcgHistoryService {
         logger.info("In EcgHistoryService saving Ecg History" +ecgHistory);
         // return ecgHistory;
 
-/*
+
         EmailTemplate emailTemplate = new EmailTemplate();
-        emailTemplate = emailTemplateRepo.findById(123L);
-        String template = emailTemplate.getTemplate();*/
+        emailTemplate = emailTemplateRepo.findById(1L);
+        String template = emailTemplate.getTemplate();
 
         PatientDto patientDto = patientService.getPatient(patientId);
         String recieverMail = patientDto.getEmail();
-        String content = "<h1>Hi</h1><br />New Ecg has been taken been  Ecg left :10  EcgConsumed:15";
+        String subject = "New Recording of ECG";
 
-        emailService.sendEmailExample(recieverMail ,content);
+        MandrillMessage message = new MandrillMessage();
+        message.setHtml(template);
 
+        emailService.sendEmailExample(recieverMail,message,subject);
 
 
          /*   SmsTemplate smsTemplate = new SmsTemplate();

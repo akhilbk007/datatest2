@@ -11,7 +11,7 @@ public class Interpretation {
 
     @ManyToOne(targetEntity = EcgHistory.class, optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "history_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
-    private long historyId;
+    private Long historyId;
 
     @Column(name = "timestamp")
     private long timestamp;
