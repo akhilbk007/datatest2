@@ -20,16 +20,16 @@ public class WebhookApi {
     private static final Logger logger = LoggerFactory.getLogger(WebhookApi.class);
 
     @Autowired
-    PatientConnectionService patientConnectionService;
+    private PatientConnectionService patientConnectionService;
 
     @Autowired
-    EcgHistoryService ecgHistoryService;
+    private EcgHistoryService ecgHistoryService;
 
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) {
 
         logger.info("Web hook called ....data : {}", request.toString());
-        
+
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
         switch (eventType) {

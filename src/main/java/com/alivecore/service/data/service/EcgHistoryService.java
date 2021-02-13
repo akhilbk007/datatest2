@@ -9,6 +9,7 @@ import com.alivecore.service.data.db.repo.EcgHistoryRepo;
 import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
+import com.alivecore.service.data.dto.PatientDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,7 @@ public class EcgHistoryService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    @Autowired
     private EmailTemplateRepo emailTemplateRepo;
 
     @Autowired
@@ -42,6 +44,12 @@ public class EcgHistoryService {
 
     @Autowired
     private Clock clock;
+
+    @Autowired
+    private PatientService patientService;
+
+    @Autowired
+    private EmailService emailService;
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -80,15 +88,25 @@ public class EcgHistoryService {
         ecgHistory.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecgHistory);
-          return ecgHistory;
+        logger.info("In EcgHistoryService saving Ecg History" +ecgHistory);
+        // return ecgHistory;
 
-       /*EmailTemplate emailTemplate = new EmailTemplate();
-        EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
-        String emailtemplate = emailTemplate.getTemplate();
+/*
+        EmailTemplate emailTemplate = new EmailTemplate();
+        emailTemplate = emailTemplateRepo.findById(123L);
+        String template = emailTemplate.getTemplate();*/
 
-        SmsTemplate smsTemplate = new SmsTemplate();
-        SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
-        String smstemplate = smsTemplate.getTemplate();*/
+        PatientDto patientDto = patientService.getPatient(patientId);
+        String recieverMail = patientDto.getEmail();
+        String content = "<h1>Hi</h1><br />New Ecg has been taken been  Ecg left :10  EcgConsumed:15";
+
+        emailService.sendEmailExample(recieverMail ,content);
+
+
+
+         /*   SmsTemplate smsTemplate = new SmsTemplate();
+           SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
+           String smstemplate = smsTemplate.getTemplate();*/
 
 
 //        EcgHistoryService ecgHistoryService = null;
@@ -96,20 +114,8 @@ public class EcgHistoryService {
 //        ecgHistoryService.newRecordingSMSNotification();
 //        return ecg_History;
 
-    }
+        return ecgHistory;
 
-    private void newRecordingSMSNotification() {
-    }
 
-    private void newRecordingEmailNotification() {
     }
 }
-
-   /*   Ecg ecg = webClientBuilder.build()
-                .get()
-                .uri("https://api-staging.kardia.com/v1/recordings/" + ecg.getId())
-                .retrieve()
-                .bodyToMono(Ecg.class)
-                .block();
-                return new EcgHistory(ecg.getPatientID(),ecg.getRecordedAt(),"dev6123")
-*/
