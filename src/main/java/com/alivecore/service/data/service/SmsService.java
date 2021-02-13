@@ -1,6 +1,5 @@
 package com.alivecore.service.data.service;
 
-import com.alivecore.service.data.db.dto.Sender;
 import com.alivecore.service.util.definition.Utils;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -61,7 +60,7 @@ public class SmsService {
     String source;
 
 
-    public void testMethodExample(String templateId, String message, String receiverMobNo) throws IOException {
+    public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
 
         String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());
@@ -86,7 +85,7 @@ public class SmsService {
 
 //            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
             message = Utils.encodeMessage(message);
-            logger.info(message);
+            logger.info("Encoded message----->{}" + message);
 
 //            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans" +
 //                "&password=Medanta1&type=0&dlr=1&destination=" + receiverMobNo + "&source=MEDNTA" +
