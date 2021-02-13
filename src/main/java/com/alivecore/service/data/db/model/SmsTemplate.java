@@ -18,6 +18,28 @@ public class SmsTemplate {
     @Column(name = "is_active")
     private String isActive;
 
+    @Column(name = "template_id")
+    private String templateId;
+
+    @Override
+    public String toString() {
+        return "SmsTemplate{" +
+            "id=" + id +
+            ", code='" + code + '\'' +
+            ", template='" + template + '\'' +
+            ", isActive='" + isActive + '\'' +
+            ", templateId='" + templateId + '\'' +
+            '}';
+    }
+
+    public String getTemplateId() {
+        return templateId;
+    }
+
+    public void setTemplateId(String templateId) {
+        this.templateId = templateId;
+    }
+
     public SmsTemplate() {
     }
 
@@ -53,13 +75,4 @@ public class SmsTemplate {
         this.isActive = isActive;
     }
 
-    @Override
-    public String toString() {
-        return "SmsTemplate{" +
-            "id=" + id +
-            ", code='" + code + '\'' +
-            ", template='" + template + '\'' +
-            ", isActive='" + isActive + '\'' +
-            '}';
-    }
 }

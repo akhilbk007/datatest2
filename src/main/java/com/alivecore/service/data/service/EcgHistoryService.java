@@ -2,22 +2,21 @@ package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Ecg;
 import com.alivecore.service.data.db.model.EcgHistory;
-import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.PatientConnection;
 import com.alivecore.service.data.db.model.SmsTemplate;
 import com.alivecore.service.data.db.repo.EcgHistoryRepo;
 import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
+import com.alivecore.service.data.dto.PatientDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.Timestamp;
+import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -43,12 +42,19 @@ public class EcgHistoryService {
     @Autowired
     private Clock clock;
 
+    @Autowired
+    private SmsService smsService;
+
+    @Autowired
+    private PatientService patientService;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
 
 
-    public EcgHistory saveEcgHistory(String patientId) {
+    @Transactional
+    public EcgHistory saveEcgHistory(String patientId) throws IOException {
 
         logger.info("NewRecording Ecg has been triggered:");
 
@@ -80,7 +86,22 @@ public class EcgHistoryService {
         ecgHistory.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecgHistory);
-          return ecgHistory;
+
+        PatientDto patientDto = patientService.getPatient(patientId);
+
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode("EV-001");
+
+        if (smsTemplate != null) {
+            String message = smsTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + patientDto.getLastName());
+
+            logger.info(message);
+
+            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+                patientDto.getMobileNo());
+
+        }
+        return ecgHistory;
 
        /*EmailTemplate emailTemplate = new EmailTemplate();
         EmailTemplate email_Template = emailTemplateRepo.findById(emailTemplate.getId());
