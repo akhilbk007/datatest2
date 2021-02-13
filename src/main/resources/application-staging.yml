@@ -20,6 +20,7 @@ logging:
 server:
   port: 8080
 alivecor:
+  apikey: 55c2c173-7bb3-4528-b8df-4b2ff778cdc4
   sms:
     url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
     username: Medantatrans
@@ -28,5 +29,8 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
+  fetch:
+    url: https://api-staging.kardia.com/v1/
+
 
 
