@@ -116,7 +116,7 @@ public class EcgHistoryService {
             message = Utils.encodeMessage(message);
             logger.info("after message--->{}",message);
 
-            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+            smsService.sendSms(smsTemplate.getTemplateId(), message,
                 patientDto.getMobileNo());
 
         }
