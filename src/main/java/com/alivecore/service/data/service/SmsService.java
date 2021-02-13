@@ -1,7 +1,7 @@
 package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.dto.Sender;
-import org.springframework.stereotype.Service;
+import com.alivecore.service.util.definition.Utils;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
@@ -44,7 +44,56 @@ public class SmsService {
         }
     }
 
-    public void testMethodExample(String templateId, String message, int receiverMobNo) throws IOException {
+    public void testMethodExample(String templateId, String message, String receiverMobNo) throws IOException {
+
+        String fixieUrl = System.getenv("FIXIE_URL");
+        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+        String fixieUser = fixieValues[1];
+        String fixiePassword = fixieValues[2];
+        String fixieHost = fixieValues[3];
+        int fixiePort = Integer.parseInt(fixieValues[4]);
+
+        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+        credsProvider.setCredentials(
+            new AuthScope(fixieHost, fixiePort),
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+        CloseableHttpClient httpclient = HttpClients.custom()
+            .setDefaultCredentialsProvider(credsProvider).build();
+        try {
+            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+            RequestConfig config = RequestConfig.custom()
+                .setProxy(proxy)
+                .build();
+
+//            HttpHost target = new HttpHost("checkip.amazonaws.com", 80, "http");
+            message = Utils.encodeMessage(message);
+            logger.info(message);
+
+            String sms = "http://sms6.rmlconnect.net:8080/bulksms/bulksms?username=Medantatrans" +
+                "&password=Medanta1&type=0&dlr=1&destination=" + receiverMobNo + "&source=MEDNTA" +
+                "&message=" + message + "&entityid=1601100000000000352&tempid=" + templateId;
+
+            logger.info(sms);
+
+            HttpGet httpget = new HttpGet(sms);
+            httpget.setConfig(config);
+
+//            CloseableHttpResponse response = httpclient.execute(target, httpget);
+            CloseableHttpResponse response = httpclient.execute(httpget);
+            try {
+                System.out.println(EntityUtils.toString(response.getEntity()));
+            } finally {
+                response.close();
+            }
+        } catch (ClientProtocolException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            httpclient.close();
+        }
 
     }
 
@@ -92,23 +141,5 @@ public class SmsService {
             httpclient.close();
         }
 
-    }
-
-
-    private static StringBuffer convertToUnicode(String regText) {
-        char[] chars = regText.toCharArray();
-        StringBuffer hexString = new StringBuffer();
-        for (int i = 0; i < chars.length; i++) {
-            String iniHexString = Integer.toHexString((int) chars[i]);
-            if (iniHexString.length() == 1)
-                iniHexString = "000" + iniHexString;
-            else if (iniHexString.length() == 2)
-                iniHexString = "00" + iniHexString;
-            else if (iniHexString.length() == 3)
-                iniHexString = "0" + iniHexString;
-            hexString.append(iniHexString);
-        }
-        System.out.println(hexString);
-        return hexString;
     }
 }

@@ -16,11 +16,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import com.alivecore.service.util.definition.Utils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.Timestamp;
+import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -48,11 +52,13 @@ public class EcgHistoryService {
     private Clock clock;
 
     @Autowired
-    private PatientService patientService;
-
-    @Autowired
     private EmailService emailService;
 
+
+    private SmsService smsService;
+
+    @Autowired
+    private PatientService patientService;
 
 
     public List<EcgHistory> findAll() {
@@ -60,7 +66,8 @@ public class EcgHistoryService {
     }
 
 
-    public EcgHistory saveEcgHistory(String patientId) {
+    @Transactional
+    public EcgHistory saveEcgHistory(String patientId) throws IOException {
 
         logger.info("NewRecording Ecg has been triggered:");
 
@@ -92,15 +99,33 @@ public class EcgHistoryService {
         ecgHistory.setPatientId(ecg.getPatientId());
 
         ecgHistoryRepo.save(ecgHistory);
+
         logger.info("In EcgHistoryService saving Ecg History" +ecgHistory);
         // return ecgHistory;
 
+        PatientDto patientDto = patientService.getPatient(patientId);
+
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode("EV-001");
+
+        if (smsTemplate != null) {
+            String message = smsTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + " " + patientDto.getLastName());
+
+            logger.info("before message--->{}",message);
+
+            message = Utils.encodeMessage(message);
+            logger.info("after message--->{}",message);
+
+            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+                patientDto.getMobileNo());
+
+        }
+        //return ecgHistory;
 
         EmailTemplate emailTemplate = new EmailTemplate();
         emailTemplate = emailTemplateRepo.findById(1L);
         String template = emailTemplate.getTemplate();
 
-        PatientDto patientDto = patientService.getPatient(patientId);
         String recieverMail = patientDto.getEmail();
         String subject = "New Recording of ECG";
 

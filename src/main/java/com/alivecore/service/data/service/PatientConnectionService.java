@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
@@ -26,30 +27,38 @@ public class PatientConnectionService {
     @Autowired
     private Clock clock;
 
+    @Autowired
+    private PatientService patientService;
+
     public List<PatientConnection> findAll() {
         return patientConnectionRepo.findAll();
     }
 
+    @Transactional
     public void savePatientConnection(String patientId) {
 
-        //TODO Replace hard coded data with webclient call to Alivecor's get patient API
-        PatientDto patientDto = new PatientDto(patientId, "MR01", "01-01-1998",
-            "test@gmail.com", "Test", "Patient", 0, "545545454","475647");
+        try {
 
-        PatientConnection patientConnection = new PatientConnection();
-        patientConnection.setPatientId(patientDto.getPatientId());
-        patientConnection.setStartDate(clock.millis());
-        patientConnection.setEcgConsumed(0);
-        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode("C-01");
-        if (connectionPlan != null) {
-            patientConnection.setPlan(connectionPlan);
-            patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+            PatientDto patientDto = patientService.getPatient(patientId);
+
+            PatientConnection patientConnection = new PatientConnection();
+            patientConnection.setPatientId(patientDto.getPatientId());
+            patientConnection.setEcgConsumed(0);
+            ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientDto.getPlanId());
+            if (connectionPlan != null) {
+                patientConnection.setPlan(connectionPlan);
+                patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+                patientConnection.setStartDate(clock.millis());
+                patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000);
+            }
+            patientConnection.setActive(Boolean.TRUE);
+
+            patientConnectionRepo.save(patientConnection);
+            logger.info("Saved " + patientId);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        patientConnection.setPlan(connectionPlan);
-        patientConnection.setActive(Boolean.TRUE);
 
-        patientConnectionRepo.save(patientConnection);
-        logger.info("Saved " + patientId);
 
 
 

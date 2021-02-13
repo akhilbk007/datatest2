@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -30,12 +31,13 @@ public class WebhookApi {
     private InterpretationService interpretationService;
 
     @PostMapping("/")
-    public void callWebhhook(@RequestBody Map<String, String> request) {
+    public void callWebhhook(@RequestBody Map<String, String> request) throws IOException {
 
         logger.info("Web hook called ....data : {}", request.toString());
 
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
+        logger.info(request.toString());
         switch (eventType) {
             case PARTICIPANT_CONNECTED:
                 patientConnectionService.savePatientConnection(request.get("patientId"));
@@ -46,10 +48,12 @@ public class WebhookApi {
             case NEW_RECORDING:
                 ecgHistoryService.saveEcgHistory(request.get("patientId"));
                 break;
-            case NEW_INTERPRETATION:
-                interpretationService.saveInterpretation(request.get("patientId"));
-            default:
+
+               default:
+                logger.info("Other Event");
                 break;
         }
     }
 }
+
+
