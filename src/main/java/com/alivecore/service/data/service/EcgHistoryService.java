@@ -11,6 +11,7 @@ import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
+import com.alivecore.service.util.definition.NotificationEvent;
 import com.alivecore.service.util.definition.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +52,7 @@ public class EcgHistoryService {
     @Autowired
     private PatientService patientService;
 
+    @Autowired
     private AlertsConfigRepo alertsConfigRepo;
 
     public List<EcgHistory> findAll() {
@@ -109,7 +111,7 @@ public class EcgHistoryService {
 
         PatientDto patientDto = patientService.getPatient(patientId);
 
-        SmsTemplate smsTemplate = smsTemplateRepo.findByCode("EV-001");
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getValue());
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
@@ -125,10 +127,19 @@ public class EcgHistoryService {
 
         }
         if (isAlertNeeded) {
-            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode("EV-005");
+            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getValue());
 
-            if(alertSmsTemplate != null) {
-                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__")
+            if (alertSmsTemplate != null) {
+                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
+
+                logger.info("Alert message before--->{}", alertMessage);
+                alertMessage = Utils.encodeMessage(alertMessage);
+                logger.info("Alert message After--->{}", alertMessage);
+
+//                smsService.testMethodExample(smsTemplate.getTemplateId(), alertMessage,
+//                    patientDto.getMobileNo());
+
             }
 
         }
