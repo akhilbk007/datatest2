@@ -9,6 +9,7 @@ import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.PatientConnectionRepo;
 import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
+import com.alivecore.service.util.definition.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -93,12 +94,15 @@ public class EcgHistoryService {
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
-                patientDto.getFirstName() + patientDto.getLastName());
+                patientDto.getFirstName() + " " + patientDto.getLastName());
 
-            logger.info(message);
+            logger.info("before message--->{}",message);
 
-            smsService.testMethodExample(smsTemplate.getTemplateId(), message,
-                patientDto.getMobileNo());
+            message = Utils.encodeMessage(message);
+            logger.info("after message--->{}",message);
+
+            //smsService.testMethodExample(smsTemplate.getTemplateId(), message,
+              //  patientDto.getMobileNo());
 
         }
         return ecgHistory;
