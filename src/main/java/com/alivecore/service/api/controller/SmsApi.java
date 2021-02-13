@@ -1,5 +1,6 @@
 package com.alivecore.service.api.controller;
 
+import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.data.service.SmsService;
 import com.alivecore.service.remoteclient.GetClient;
 import org.slf4j.Logger;
@@ -38,7 +39,7 @@ public class SmsApi {
 
         logger.info("Before");
 //        smsService.sendSMS();
-        String patient = getClient.getPatient(patientId);
-        logger.info("After : {}", patient);
+        PatientDto patient = getClient.getPatient(patientId);
+        logger.info("After : {}", patient.toString());
     }
 }

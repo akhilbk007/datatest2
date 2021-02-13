@@ -1,15 +1,13 @@
 package com.alivecore.service.remoteclient;
 
+import com.alivecore.service.data.dto.PatientDto;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
-import org.apache.http.HttpHost;
 import org.apache.http.HttpStatus;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
@@ -20,6 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.Base64Utils;
 import org.springframework.util.StringUtils;
 
+import java.lang.reflect.Type;
 import java.net.SocketTimeoutException;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -36,18 +35,21 @@ public class GetClient {
     private Integer connectionTimeOut;
     @Value("${alivecor.apikey}")
     private String apiKey;
-
     @Value("${alivecor.fetch.url}")
     private String url;
 
-    private String postingUrl;
+    Type type = new TypeToken<PatientDto>() {
+    }.getType();
 
-    public String getPatient(String patientId) {
+    public PatientDto getPatient(String patientId) {
+        Gson gson = new Gson();
         String uri = "patients/" + patientId;
-        String patinetData = getData(uri);
-        logger.info("Response : {}", patinetData);
-        if (!StringUtils.isEmpty(patinetData)) {
-            return patinetData;
+        String patientData = getData(uri);
+        PatientDto patientDto = gson.fromJson(patientData, type);
+        logger.info("patientDto : {}", patientDto.toString());
+
+        if (StringUtils.hasLength(patientData)) {
+            return patientDto;
         } else {
             logger.warn("patientId not found in....{}", patientId);
             return null;
@@ -57,26 +59,35 @@ public class GetClient {
     public String getData(String uri) {
         String data = null;
 
-        String fixieUrl = System.getenv("FIXIE_URL");
-        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+//        String fixieUrl = System.getenv("FIXIE_URL");
+//        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+//
+//        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+//        String fixieUser = fixieValues[1];
+//        String fixiePassword = fixieValues[2];
+//        String fixieHost = fixieValues[3];
+//        int fixiePort = Integer.parseInt(fixieValues[4]);
+//
+//        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+//        credsProvider.setCredentials(
+//            new AuthScope(fixieHost, fixiePort),
+//            new UsernamePasswordCredentials(fixieUser, fixiePassword));
 
-        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
-        String fixieUser = fixieValues[1];
-        String fixiePassword = fixieValues[2];
-        String fixieHost = fixieValues[3];
-        int fixiePort = Integer.parseInt(fixieValues[4]);
+//        try (CloseableHttpClient client = HttpClients.custom()
+//            .setDefaultCredentialsProvider(credsProvider).build();) {
+//            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
 
-        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-        credsProvider.setCredentials(
-            new AuthScope(fixieHost, fixiePort),
-            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+//        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+//        UsernamePasswordCredentials credentials
+//            = new UsernamePasswordCredentials("Authorization", "55c2c173-7bb3-4528-b8df-4b2ff778cdc4");
+//        credsProvider.setCredentials(AuthScope.ANY, credentials);
 
-        try (CloseableHttpClient client = HttpClients.custom()
-            .setDefaultCredentialsProvider(credsProvider).build();) {
-            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+//            .setDefaultCredentialsProvider(credsProvider).build();) {
 
             RequestConfig requestConfig = RequestConfig.custom()
-                .setProxy(proxy)
+//                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
                 .setConnectTimeout(connectionTimeOut)
                 .build();
@@ -85,10 +96,9 @@ public class GetClient {
             get.setConfig(requestConfig);
             get.setHeader("Accept-Charset", "utf-8");
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
-//            get.setHeader("Authorization", "Bearer " + token);
 
             get.setHeader("Authorization", "Basic " + Base64Utils
-                .encodeToString(("apikey :" + apiKey).getBytes(UTF_8)));
+                .encodeToString((apiKey + ":").getBytes(UTF_8)));
 
             logger.info("final url from get data: {}", get.getURI());
             CloseableHttpResponse response = client.execute(get);
@@ -103,7 +113,7 @@ public class GetClient {
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
         } catch (Throwable ex) {
-            logger.error("Could not connect to GPS error service: {}", ex.getMessage(), ex);
+            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
         }
         return data;
     }
