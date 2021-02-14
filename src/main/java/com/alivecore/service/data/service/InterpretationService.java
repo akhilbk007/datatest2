@@ -63,7 +63,7 @@ InterpretationService {
         PatientDto patientDto = new PatientDto();
         EmailTemplate emailTemplate = new EmailTemplate();
 
-        if(remarks =="No major abnormality requiring immediate medical attention") {
+        if(remarks == "No major abnormality requiring immediate medical attention") {
             emailTemplate = emailTemplateRepo.findById(2L);
 
         }
@@ -71,7 +71,7 @@ InterpretationService {
         {
             emailTemplate = emailTemplateRepo.findById(3L);
         }
-        else if(remarks=="Meet your Doctor for checkup")
+        else if(remarks =="Meet your Doctor for checkup")
         {
             emailTemplate = emailTemplateRepo.findById(4L);
         }
@@ -79,7 +79,7 @@ InterpretationService {
         String template = emailTemplate.getTemplate();
 
         if (template != null) {
-            String message = emailTemplate.getTemplate().replace("Name",
+            String message = emailTemplate.getTemplate().replace("__name__",
                     patientDto.getFirstName() + " " + patientDto.getLastName());
             String recieverMail = patientDto.getEmail();
             String subject = "New Interpretation";
