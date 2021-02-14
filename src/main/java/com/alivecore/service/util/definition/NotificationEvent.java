@@ -4,17 +4,26 @@ public enum NotificationEvent {
 
     NEW_RECORDING, NO_MAJOR_ANORMALITY, MEET_YOUR_DOCTOR, EMERGENCY_CARDIAC_CONSULTATION, ALERT;
 
+    private String code;
+
     private String value;
+
+    public String getCode() {
+        return code;
+    }
 
     public String getValue() {
         return value;
     }
 
     static {
-        NEW_RECORDING.value = "EV-001";
-        NO_MAJOR_ANORMALITY.value = "EV-002";
-        MEET_YOUR_DOCTOR.value = "EV-003";
-        EMERGENCY_CARDIAC_CONSULTATION.value = "EV-004";
-        ALERT.value = "EV-005";
+        NEW_RECORDING.code = "EV-001";
+        NO_MAJOR_ANORMALITY.code = "EV-002";
+        MEET_YOUR_DOCTOR.code = "EV-003";
+        EMERGENCY_CARDIAC_CONSULTATION.code = "EV-004";
+        ALERT.code = "EV-005";
+        NEW_RECORDING.value = "newRecording";
+        NO_MAJOR_ANORMALITY.value = "Emergency cardiac consultation needed. Our cardiologist will advise";
+
     }
 }

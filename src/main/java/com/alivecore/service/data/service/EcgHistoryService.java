@@ -120,7 +120,7 @@ public class EcgHistoryService {
 
         PatientDto patientDto = patientService.getPatient(patientId);
 
-        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getValue());
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
@@ -136,7 +136,7 @@ public class EcgHistoryService {
 
         }
         if (isAlertNeeded) {
-            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getValue());
+            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
 
             if (alertSmsTemplate != null) {
                 String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
