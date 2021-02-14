@@ -3,10 +3,14 @@ package com.alivecore.service.data.service;
 import com.alivecore.service.data.db.model.EcgHistory;
 import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.Interpretation;
+import com.alivecore.service.data.db.model.SmsTemplate;
 import com.alivecore.service.data.db.repo.EcgHistoryRepo;
 import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.InterpretationRepo;
+import com.alivecore.service.data.db.repo.SmsTemplateRepo;
 import com.alivecore.service.data.dto.PatientDto;
+import com.alivecore.service.util.definition.NotificationEvent;
+import com.alivecore.service.util.definition.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
 
@@ -40,12 +45,18 @@ InterpretationService {
     @Autowired
     private Clock clock;
 
+    @Autowired
+    private SmsTemplateRepo smsTemplateRepo;
+
+    @Autowired
+    private SmsService smsService;
+
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
     }
 
     @Transactional
-    public void saveInterpretation(String recordingId, String remarks) {
+    public void saveInterpretation(String recordingId, String remarks) throws IOException {
 
         logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
         EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
@@ -61,18 +72,19 @@ InterpretationService {
 
         PatientDto patientDto = new PatientDto();
         EmailTemplate emailTemplate = new EmailTemplate();
+        String eventCode = "";
 
-        if (remarks == "No major abnormality requiring immediate medical attention") {
-            emailTemplate = emailTemplateRepo.findById(2L);
-
-        } else if (remarks == "Emergency cardiac consultation needed. Our cardiologist will advise") {
-            emailTemplate = emailTemplateRepo.findById(3L);
-        } else if (remarks == "Meet your Doctor for checkup") {
-            emailTemplate = emailTemplateRepo.findById(4L);
+        if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue())) {
+            eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
+        } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue())) {
+            eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
+        } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue())) {
+            eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
         }
 
-        String template = emailTemplate.getTemplate();
+        emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
+        String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
         if (template != null) {
             String message = emailTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
@@ -81,10 +93,14 @@ InterpretationService {
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
             emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
-
         }
 
-
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
+        String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
+        if (templateSms != null) {
+            String smsMessage = smsTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + " " + patientDto.getLastName());
+            smsService.sendSms(smsTemplate.getTemplateId(), Utils.encodeMessage(smsMessage), patientDto.getMobileNo());
+        }
     }
-
 }

@@ -12,4 +12,7 @@ public interface EmailTemplateRepo extends JpaRepository<EmailTemplate, String> 
     List<EmailTemplate> findAll();
 
     EmailTemplate findById(Long Id);
+
+    EmailTemplate findByCode(String code);
+
 }
