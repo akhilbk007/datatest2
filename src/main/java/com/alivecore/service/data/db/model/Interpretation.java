@@ -6,12 +6,15 @@ import javax.persistence.*;
 @Table(name = "interpretation")
 public class Interpretation {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(targetEntity = EcgHistory.class, optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "history_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
-    private Long historyId;
+//    @ManyToOne(targetEntity = EcgHistory.class, optional = false, fetch = FetchType.EAGER)
+//    @JoinColumn(name = "history_id", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)
+//    private Long historyId;
+
+    @ManyToOne
+    private EcgHistory history;
 
     @Column(name = "timestamp")
     private long timestamp;
@@ -30,12 +33,22 @@ public class Interpretation {
         this.id = id;
     }
 
-    public long getHistoryId() {
-        return historyId;
+    public EcgHistory getHistory() {
+        return history;
     }
 
-    public void setHistoryId(long historyId) {
-        this.historyId = historyId;
+    @Override
+    public String toString() {
+        return "Interpretation{" +
+                "id=" + id +
+                ", history=" + history +
+                ", timestamp=" + timestamp +
+                ", remarks='" + remarks + '\'' +
+                '}';
+    }
+
+    public void setHistory(EcgHistory history) {
+        this.history = history;
     }
 
     public long getTimestamp() {
@@ -54,13 +67,4 @@ public class Interpretation {
         this.remarks = remarks;
     }
 
-    @Override
-    public String toString() {
-        return "Interpretation{" +
-            "id=" + id +
-            ", historyId=" + historyId +
-            ", timestamp=" + timestamp +
-            ", remarks='" + remarks + '\'' +
-            '}';
-    }
 }

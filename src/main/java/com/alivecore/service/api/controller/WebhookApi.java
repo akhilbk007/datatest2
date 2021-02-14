@@ -50,7 +50,10 @@ public class WebhookApi {
                     .get("recordingId"));
                 break;
 
-               default:
+            case NEW_VENDORSPECIFICINTERPRETATION:
+                interpretationService.saveInterpretation(request.get("recordingId"),request.get("remarks"));
+
+            default:
                 logger.info("Other Event");
                 break;
         }

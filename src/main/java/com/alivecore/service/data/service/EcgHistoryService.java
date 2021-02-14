@@ -124,7 +124,7 @@ public class EcgHistoryService {
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
-                patientDto.getFirstName() + " " + patientDto.getLastName());
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
 
             logger.info("before message--->{}", message);
 
@@ -132,7 +132,7 @@ public class EcgHistoryService {
             logger.info("after message--->{}", message);
 
             smsService.sendSms(smsTemplate.getTemplateId(), message,
-                patientDto.getMobileNo());
+                    patientDto.getMobileNo());
 
         }
         if (isAlertNeeded) {
@@ -158,26 +158,24 @@ public class EcgHistoryService {
         emailTemplate = emailTemplateRepo.findById(1L);
         String template = emailTemplate.getTemplate();
 
-        String recieverMail = patientDto.getEmail();
-        String subject = "New Recording of ECG";
-
-        MandrillMessage message = new MandrillMessage();
-        message.setHtml(template);
-
-        emailService.sendEmailExample(recieverMail, message, subject);
+        if (template != null) {
+            String message = emailTemplate.getTemplate().replace("Name",
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
 
 
-         /*   SmsTemplate smsTemplate = new SmsTemplate();
-           SmsTemplate sms_Template = smsTemplateRepo.findById(smsTemplate.getId());
-           String smstemplate = smsTemplate.getTemplate();*/
+            String recieverMail = patientDto.getEmail();
+            String subject = "New Recording of ECG";
 
 
-//        EcgHistoryService ecgHistoryService = null;
-//        ecgHistoryService.newRecordingEmailNotification();
-//        ecgHistoryService.newRecordingSMSNotification();
-//        return ecg_History;
+            MandrillMessage mandrillMessage = new MandrillMessage();
+            mandrillMessage.setHtml(message);
 
-        return ecgHistory;
+            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
+
+        }
+
+
+       return ecgHistory;
 
 
     }
