@@ -25,6 +25,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -67,8 +68,10 @@ public class EcgHistoryService {
 
 
     @Transactional
-    public EcgHistory saveEcgHistory(String patientId, String recordingId) throws IOException {
+    public EcgHistory saveEcgHistory(Map<String, String> request) throws IOException {
 
+        String patientId = request.get("patientId");
+        String recordingId = request.get("recordingId");
         logger.info("NewRecording Ecg has been triggered:");
 
         boolean isAlertNeeded = false;
