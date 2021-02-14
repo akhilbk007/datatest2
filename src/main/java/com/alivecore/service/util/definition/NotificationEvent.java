@@ -18,14 +18,18 @@ public enum NotificationEvent {
 
     static {
         NEW_RECORDING.code = "EV-001";
-        NO_MAJOR_ANORMALITY.code = "EV-002";
-        MEET_YOUR_DOCTOR.code = "EV-003";
-        EMERGENCY_CARDIAC_CONSULTATION.code = "EV-004";
-        ALERT.code = "EV-005";
         NEW_RECORDING.value = "newRecording";
+
+        NO_MAJOR_ANORMALITY.code = "EV-002";
         NO_MAJOR_ANORMALITY.value = "No major abnormality requiring immediate medical attention";
+
+        MEET_YOUR_DOCTOR.code = "EV-003";
         MEET_YOUR_DOCTOR.value = "Meet your Doctor for checkup";
+
+        EMERGENCY_CARDIAC_CONSULTATION.code = "EV-004";
         EMERGENCY_CARDIAC_CONSULTATION.value = "Emergency cardiac consultation needed. Our cardiologist will advise";
 
+        ALERT.code = "EV-005";
+        ALERT.value = "Alert";
     }
 }

@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class
@@ -46,33 +45,29 @@ InterpretationService {
     }
 
     @Transactional
-    public void saveInterpretation(String recordingId , String remarks) {
+    public void saveInterpretation(String recordingId, String remarks) {
 
-        logger.info("Inside saveInterpretation()"  +recordingId +"  " +remarks);
+        logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
         EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
-        logger.info("Id of the ecg is recieved" +ecgHistory);
+        logger.info("Id of the ecg is recieved" + ecgHistory);
         Interpretation interpretation = new Interpretation();
         interpretation.setHistory(ecgHistory);
         interpretation.setTimestamp(clock.millis());
         interpretation.setRemarks(remarks);
-        logger.info("Interpretation "+interpretation);
+        logger.info("Interpretation " + interpretation);
 
         interpretationRepo.save(interpretation);
-        logger.info("New Interpretation Saved " +interpretation);
+        logger.info("New Interpretation Saved " + interpretation);
 
         PatientDto patientDto = new PatientDto();
         EmailTemplate emailTemplate = new EmailTemplate();
 
-        if(remarks == "No major abnormality requiring immediate medical attention") {
+        if (remarks == "No major abnormality requiring immediate medical attention") {
             emailTemplate = emailTemplateRepo.findById(2L);
 
-        }
-        else if(remarks == "Emergency cardiac consultation needed. Our cardiologist will advise")
-        {
+        } else if (remarks == "Emergency cardiac consultation needed. Our cardiologist will advise") {
             emailTemplate = emailTemplateRepo.findById(3L);
-        }
-        else if(remarks =="Meet your Doctor for checkup")
-        {
+        } else if (remarks == "Meet your Doctor for checkup") {
             emailTemplate = emailTemplateRepo.findById(4L);
         }
 
@@ -80,7 +75,7 @@ InterpretationService {
 
         if (template != null) {
             String message = emailTemplate.getTemplate().replace("__name__",
-                    patientDto.getFirstName() + " " + patientDto.getLastName());
+                patientDto.getFirstName() + " " + patientDto.getLastName());
             String recieverMail = patientDto.getEmail();
             String subject = "New Interpretation";
             MandrillMessage mandrillMessage = new MandrillMessage();
