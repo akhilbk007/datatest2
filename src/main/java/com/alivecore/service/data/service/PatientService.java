@@ -18,9 +18,9 @@ public class PatientService {
         patientDto.setMobileNo("8527809821");
         patientDto.setPlanId("MED-001");
         patientDto.setPatientId(patientId);
-        patientDto.setEmail("vikram.kumar@daffodilsw.com");
-        patientDto.setFirstName("Vikram");
-        patientDto.setLastName("Kumar");
+        patientDto.setEmail("gayathri.rajan@unthinkable.co");
+        patientDto.setFirstName("Gayathri");
+        patientDto.setLastName("Rajan");
         patientDto.setMrn("test-001");
         return patientDto;
        // return getClient.getPatient(patientId);
