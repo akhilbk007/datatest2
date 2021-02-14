@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PatientConnectionService {
@@ -35,9 +36,10 @@ public class PatientConnectionService {
     }
 
     @Transactional
-    public void savePatientConnection(String patientId) {
+    public void savePatientConnection(Map<String, String> request) {
 
         try {
+            String patientId = request.get("patientId");
 
             PatientDto patientDto = patientService.getPatient(patientId);
 

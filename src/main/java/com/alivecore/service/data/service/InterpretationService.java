@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class
@@ -56,7 +57,11 @@ InterpretationService {
     }
 
     @Transactional
-    public void saveInterpretation(String recordingId, String remarks) throws IOException {
+    public void saveInterpretation(Map<String, String> request) throws IOException {
+
+        String recordingId = request.get("recordingId");
+        String remarks = request.get("remarks");
+        String patientId = request.get("patientId");
 
         logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
         EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
@@ -70,7 +75,7 @@ InterpretationService {
         interpretationRepo.save(interpretation);
         logger.info("New Interpretation Saved " + interpretation);
 
-        PatientDto patientDto = new PatientDto();
+        PatientDto patientDto = patientService.getPatient(patientId);
         EmailTemplate emailTemplate = new EmailTemplate();
         String eventCode = "";
 

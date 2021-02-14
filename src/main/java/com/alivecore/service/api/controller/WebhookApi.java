@@ -40,18 +40,17 @@ public class WebhookApi {
         logger.info(request.toString());
         switch (eventType) {
             case PARTICIPANT_CONNECTED:
-                patientConnectionService.savePatientConnection(request.get("patientId"));
+                patientConnectionService.savePatientConnection(request);
                 break;
             case PARTICIPANT_DISCONNECTED:
                 logger.info("Participant Disconnected");
                 break;
             case NEW_RECORDING:
-                ecgHistoryService.saveEcgHistory(request.get("patientId"), request
-                    .get("recordingId"));
+                ecgHistoryService.saveEcgHistory(request);
                 break;
 
             case NEW_VENDORSPECIFICINTERPRETATION:
-                interpretationService.saveInterpretation(request.get("recordingId"),request.get("remarks"));
+                interpretationService.saveInterpretation(request);
                 break;
 
             default:
