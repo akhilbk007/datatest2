@@ -41,7 +41,7 @@ public class PatientDto {
     @Expose
     private String mobileNo;
 
-    @SerializedName("planid")
+    @SerializedName("connectionTemplateId")
     @Expose
     private String planId;
 

@@ -51,7 +51,9 @@ public class PatientConnectionService {
                 patientConnection.setPlan(connectionPlan);
                 patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
                 patientConnection.setStartDate(clock.millis());
-                patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000);
+                if (connectionPlan.getDuration() != -1) {
+                    patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000L);
+                }
             }
             patientConnection.setActive(Boolean.TRUE);
 
