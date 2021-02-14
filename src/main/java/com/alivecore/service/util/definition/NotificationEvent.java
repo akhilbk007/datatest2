@@ -23,7 +23,9 @@ public enum NotificationEvent {
         EMERGENCY_CARDIAC_CONSULTATION.code = "EV-004";
         ALERT.code = "EV-005";
         NEW_RECORDING.value = "newRecording";
-        NO_MAJOR_ANORMALITY.value = "Emergency cardiac consultation needed. Our cardiologist will advise";
+        NO_MAJOR_ANORMALITY.value = "No major abnormality requiring immediate medical attention";
+        MEET_YOUR_DOCTOR.value = "Meet your Doctor for checkup";
+        EMERGENCY_CARDIAC_CONSULTATION.value = "Emergency cardiac consultation needed. Our cardiologist will advise";
 
     }
 }
