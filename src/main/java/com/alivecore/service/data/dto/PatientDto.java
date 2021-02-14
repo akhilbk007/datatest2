@@ -1,15 +1,48 @@
 package com.alivecore.service.data.dto;
 
-public class PatientDto {
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 
+public class PatientDto {
+//    {
+//        "id":"SMsrMjIsfXG5BAjWYgyMc90vlqfzlcvk", "mrn":"test1234", "dob":"2000-01-01T00:00:00Z",
+//        "email":"gimmi@gmail.com", "firstname":"Gimmi", "lastname":"Singh", "sex":2, "phone":"+12349898044"
+//    }
+
+    @SerializedName("id")
+    @Expose
     private String patientId;
+
+    @SerializedName("mrn")
+    @Expose
     private String mrn;
+
+    @SerializedName("dob")
+    @Expose
     private String dob;
+
+    @SerializedName("email")
+    @Expose
     private String email;
+
+    @SerializedName("firstname")
+    @Expose
     private String firstName;
+
+    @SerializedName("lastname")
+    @Expose
     private String lastName;
+
+    @SerializedName("sex")
+    @Expose
     private int sex;
+
+    @SerializedName("phone")
+    @Expose
     private String mobileNo;
+
+    @SerializedName("planid")
+    @Expose
     private String planId;
 
     public String getMobileNo() {
@@ -103,13 +136,15 @@ public class PatientDto {
     @Override
     public String toString() {
         return "PatientDto{" +
-            "id='" + patientId + '\'' +
+            "patientId='" + patientId + '\'' +
             ", mrn='" + mrn + '\'' +
             ", dob='" + dob + '\'' +
             ", email='" + email + '\'' +
             ", firstName='" + firstName + '\'' +
             ", lastName='" + lastName + '\'' +
             ", sex=" + sex +
+            ", mobileNo='" + mobileNo + '\'' +
+            ", planId='" + planId + '\'' +
             '}';
     }
 }
