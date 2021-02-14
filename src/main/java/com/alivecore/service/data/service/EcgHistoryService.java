@@ -162,7 +162,6 @@ public class EcgHistoryService {
             String message = emailTemplate.getTemplate().replace("Name",
                     patientDto.getFirstName() + " " + patientDto.getLastName());
 
-
             String recieverMail = patientDto.getEmail();
             String subject = "New Recording of ECG";
 
