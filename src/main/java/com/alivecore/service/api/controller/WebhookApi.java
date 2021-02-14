@@ -51,7 +51,7 @@ public class WebhookApi {
                 break;
 
             case NEW_VENDORSPECIFICINTERPRETATION:
-                interpretationService.saveInterpretation(request.get("patientId"),request.get("remarks"));
+                interpretationService.saveInterpretation(request.get("recordingId"),request.get("remarks"));
 
             default:
                 logger.info("Other Event");

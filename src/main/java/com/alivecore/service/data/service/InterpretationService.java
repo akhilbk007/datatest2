@@ -46,13 +46,13 @@ InterpretationService {
     }
 
     @Transactional
-    public void saveInterpretation(String patientId , String remarks) {
+    public void saveInterpretation(String recordingId , String remarks) {
 
-        logger.info("Inside saveInterpretation()"  +patientId +"  " +remarks);
-        EcgHistory ecgHistory = ecgHistoryRepo.findByPatientId(patientId);
+        logger.info("Inside saveInterpretation()"  +recordingId +"  " +remarks);
+        EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
         logger.info("Id of the ecg is recieved" +ecgHistory);
         Interpretation interpretation = new Interpretation();
-        interpretation.setHistoryId(ecgHistory.getId());
+        interpretation.setHistory(ecgHistory);
         interpretation.setTimestamp(clock.millis());
         interpretation.setRemarks(remarks);
         logger.info("Interpretation "+interpretation);

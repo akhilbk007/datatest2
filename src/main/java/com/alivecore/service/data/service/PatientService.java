@@ -22,7 +22,7 @@ public class PatientService {
         patientDto.setFirstName("Vikram");
         patientDto.setLastName("Kumar");
         patientDto.setMrn("test-001");
-       // return patientDto;
-        return getClient.getPatient(patientId);
+        return patientDto;
+       // return getClient.getPatient(patientId);
     }
 }

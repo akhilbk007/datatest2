@@ -174,14 +174,6 @@ public class EcgHistoryService {
 
         }
 
-        String recieverMail = patientDto.getEmail();
-        String subject = "New Recording of ECG";
-
-        MandrillMessage message = new MandrillMessage();
-        message.setHtml(template);
-
-
-        emailService.sendEmailExample(recieverMail, message, subject);
 
        return ecgHistory;
 
