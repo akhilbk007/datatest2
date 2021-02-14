@@ -49,7 +49,10 @@ public class WebhookApi {
                 ecgHistoryService.saveEcgHistory(request.get("patientId"));
                 break;
 
-               default:
+            case NEW_VENDORSPECIFICINTERPRETATION:
+                interpretationService.saveInterpretation(request.get("patientId"),request.get("remarks"));
+
+            default:
                 logger.info("Other Event");
                 break;
         }

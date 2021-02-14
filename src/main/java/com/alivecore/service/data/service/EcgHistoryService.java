@@ -100,7 +100,7 @@ public class EcgHistoryService {
 
         ecgHistoryRepo.save(ecgHistory);
 
-        logger.info("In EcgHistoryService saving Ecg History" +ecgHistory);
+        logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
         // return ecgHistory;
 
         PatientDto patientDto = patientService.getPatient(patientId);
@@ -109,15 +109,15 @@ public class EcgHistoryService {
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
-                patientDto.getFirstName() + " " + patientDto.getLastName());
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
 
-            logger.info("before message--->{}",message);
+            logger.info("before message--->{}", message);
 
             message = Utils.encodeMessage(message);
-            logger.info("after message--->{}",message);
+            logger.info("after message--->{}", message);
 
             smsService.sendSms(smsTemplate.getTemplateId(), message,
-                patientDto.getMobileNo());
+                    patientDto.getMobileNo());
 
         }
         //return ecgHistory;
@@ -126,13 +126,29 @@ public class EcgHistoryService {
         emailTemplate = emailTemplateRepo.findById(1L);
         String template = emailTemplate.getTemplate();
 
+        if (template != null) {
+            String message = emailTemplate.getTemplate().replace("Name",
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
+
+
+            String recieverMail = patientDto.getEmail();
+            String subject = "New Recording of ECG";
+
+
+            MandrillMessage mandrillMessage = new MandrillMessage();
+            mandrillMessage.setHtml(message);
+
+            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
+
+        }
+
         String recieverMail = patientDto.getEmail();
         String subject = "New Recording of ECG";
 
         MandrillMessage message = new MandrillMessage();
         message.setHtml(template);
 
-        emailService.sendEmailExample(recieverMail,message,subject);
+
 
 
          /*   SmsTemplate smsTemplate = new SmsTemplate();

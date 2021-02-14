@@ -1,7 +1,9 @@
 package com.alivecore.service.data.service;
 
+import com.alivecore.service.data.db.model.EcgHistory;
 import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.Interpretation;
+import com.alivecore.service.data.db.repo.EcgHistoryRepo;
 import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.InterpretationRepo;
 import com.alivecore.service.data.dto.PatientDto;
@@ -10,8 +12,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class
@@ -27,38 +32,64 @@ InterpretationService {
     @Autowired
     private PatientService patientService;
 
+    @Autowired
     private EmailTemplateRepo emailTemplateRepo;
+
+    @Autowired
+    private EcgHistoryRepo ecgHistoryRepo;
+
+    @Autowired
+    private Clock clock;
 
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
     }
 
-    /*public Interpretation saveInterpretation(String patientId) {
+    @Transactional
+    public void saveInterpretation(String patientId , String remarks) {
+
+        logger.info("Inside saveInterpretation()"  +patientId +"  " +remarks);
+        EcgHistory ecgHistory = ecgHistoryRepo.findByPatientId(patientId);
+        logger.info("Id of the ecg is recieved" +ecgHistory);
         Interpretation interpretation = new Interpretation();
-        interpretation.setHistoryId(1234);
-        interpretation.setRemarks("Ecg was normal");
-        interpretation.setTimestamp(12344);
+        interpretation.setHistoryId(ecgHistory.getId());
+        interpretation.setTimestamp(clock.millis());
+        interpretation.setRemarks(remarks);
+        logger.info("Interpretation "+interpretation);
 
-       // interpretationRepo.save(interpretation);
+        interpretationRepo.save(interpretation);
+        logger.info("New Interpretation Saved " +interpretation);
 
+        PatientDto patientDto = new PatientDto();
         EmailTemplate emailTemplate = new EmailTemplate();
-        emailTemplate = emailTemplateRepo.findById(1L);
+
+        if(remarks =="No major abnormality requiring immediate medical attention") {
+            emailTemplate = emailTemplateRepo.findById(2L);
+
+        }
+        else if(remarks == "Emergency cardiac consultation needed. Our cardiologist will advise")
+        {
+            emailTemplate = emailTemplateRepo.findById(3L);
+        }
+        else if(remarks=="Meet your Doctor for checkup")
+        {
+            emailTemplate = emailTemplateRepo.findById(4L);
+        }
+
         String template = emailTemplate.getTemplate();
 
-        PatientDto patientDto = patientService.getPatient(patientId);
-        String recieverMail = patientDto.getEmail();
-       // String content = "<h1>Doctor Interpretation for ECG recording</h1><br />Ecg was normal";
-        String subject = "New Interpretation";
+        if (template != null) {
+            String message = emailTemplate.getTemplate().replace("Name",
+                    patientDto.getFirstName() + " " + patientDto.getLastName());
+            String recieverMail = patientDto.getEmail();
+            String subject = "New Interpretation";
+            MandrillMessage mandrillMessage = new MandrillMessage();
+            mandrillMessage.setHtml(message);
+            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
 
-
-        MandrillMessage message = new MandrillMessage();
-        message.setHtml(template);
-        emailService.sendEmailExample(recieverMail ,message , subject);
-
-        return interpretation;
         }
 
 
+    }
 
-    }*/
 }

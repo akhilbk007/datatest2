@@ -6,6 +6,8 @@ public class Utils {
         return (message.replaceAll(" ", "%20"));
     }
 
+
+
     private Utils() {
 
     }

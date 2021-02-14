@@ -14,8 +14,8 @@ public class PatientService {
         patientDto.setPlanId("MED-001");
         patientDto.setPatientId(patirntId);
         patientDto.setEmail("gayathri.rajan@unthinkable.co");
-        patientDto.setFirstName("Vikram");
-        patientDto.setLastName("Kumar");
+        patientDto.setFirstName("Gayathri");
+        patientDto.setLastName("Rajan");
         patientDto.setMrn("test-001");
         return patientDto;
     }

@@ -24,3 +24,16 @@ logging:
     root: ERROR
     com.alivecore: DEBUG
 server.port: 9009
+
+alivecor:
+  apikey: 55c2c173-7bb3-4528-b8df-4b2ff778cdc4
+  sms:
+    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
+    username: Medantatrans
+    password: Medanta1
+    entityid: 1601100000000000352
+    source: MEDNTA
+  email:
+    apikey: 1WYLoqKCJOlZSUhwssXsxg
+  fetch:
+    url: https://api-staging.kardia.com/v1/
