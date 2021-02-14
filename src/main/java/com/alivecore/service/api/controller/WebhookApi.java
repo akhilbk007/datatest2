@@ -37,7 +37,7 @@ public class WebhookApi {
 
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
-        logger.info(request.toString());
+        
         switch (eventType) {
             case PARTICIPANT_CONNECTED:
                 patientConnectionService.savePatientConnection(request);

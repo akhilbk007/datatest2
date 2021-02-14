@@ -78,13 +78,17 @@ InterpretationService {
         PatientDto patientDto = patientService.getPatient(patientId);
         EmailTemplate emailTemplate = new EmailTemplate();
         String eventCode = "";
+        String mailSubject = "";
 
         if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue())) {
             eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
+            mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
         } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue())) {
             eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
+            mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
         } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue())) {
             eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
+            mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
         }
 
         emailTemplate = emailTemplateRepo.findByCode(eventCode);
