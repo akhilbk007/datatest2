@@ -98,10 +98,10 @@ InterpretationService {
             String message = emailTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
             String recieverMail = patientDto.getEmail();
-            String subject = "New Interpretation";
+//            String subject = "New Interpretation";
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
-            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
+            emailService.sendEmailExample(recieverMail, mandrillMessage, mailSubject);
         }
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
