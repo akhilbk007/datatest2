@@ -64,16 +64,16 @@ InterpretationService {
         EmailTemplate emailTemplate = new EmailTemplate();
 
         if(remarks == "No major abnormality requiring immediate medical attention") {
-            emailTemplate = emailTemplateRepo.findById(2L);
+            emailTemplate = emailTemplateRepo.findByCode("A2");
 
         }
         else if(remarks == "Emergency cardiac consultation needed. Our cardiologist will advise")
         {
-            emailTemplate = emailTemplateRepo.findById(3L);
+            emailTemplate = emailTemplateRepo.findByCode("A3");
         }
         else if(remarks =="Meet your Doctor for checkup")
         {
-            emailTemplate = emailTemplateRepo.findById(4L);
+            emailTemplate = emailTemplateRepo.findByCode("A4");
         }
 
         String template = emailTemplate.getTemplate();
