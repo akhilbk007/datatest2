@@ -120,11 +120,11 @@ public class EcgHistoryService {
 
         PatientDto patientDto = patientService.getPatient(patientId);
 
-        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getValue());
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
 
         if (smsTemplate != null) {
             String message = smsTemplate.getTemplate().replace("__name__",
-                    patientDto.getFirstName() + " " + patientDto.getLastName());
+                patientDto.getFirstName() + " " + patientDto.getLastName());
 
             logger.info("before message--->{}", message);
 
@@ -132,11 +132,33 @@ public class EcgHistoryService {
             logger.info("after message--->{}", message);
 
             smsService.sendSms(smsTemplate.getTemplateId(), message,
-                    patientDto.getMobileNo());
+                patientDto.getMobileNo());
 
         }
+
+        //return ecgHistory;
+
+        EmailTemplate emailTemplate = new EmailTemplate();
+        emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
+        String template = emailTemplate.getTemplate();
+
+        if (template != null) {
+            String message = emailTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + " " + patientDto.getLastName());
+
+            String recieverMail = patientDto.getEmail();
+            String subject = "New Recording of ECG";
+
+
+            MandrillMessage mandrillMessage = new MandrillMessage();
+            mandrillMessage.setHtml(message);
+
+            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
+
+        }
+
         if (isAlertNeeded) {
-            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getValue());
+            SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
 
             if (alertSmsTemplate != null) {
                 String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
@@ -151,31 +173,18 @@ public class EcgHistoryService {
 
             }
 
-        }
-        //return ecgHistory;
+            EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
 
-        EmailTemplate emailTemplate = new EmailTemplate();
-        emailTemplate = emailTemplateRepo.findByCode("A1");
-        String template = emailTemplate.getTemplate();
-
-        if (template != null) {
-            String message = emailTemplate.getTemplate().replace("__name__",
-                    patientDto.getFirstName() + " " + patientDto.getLastName());
-
-            String recieverMail = patientDto.getEmail();
-            String subject = "New Recording of ECG";
-
-
-            MandrillMessage mandrillMessage = new MandrillMessage();
-            mandrillMessage.setHtml(message);
-
-            emailService.sendEmailExample(recieverMail, mandrillMessage, subject);
+            if (alertEmailTemplate != null) {
+                String message = alertEmailTemplate.getTemplate().replace("__name__", patientDto.getFirstName() + " "
+                    + patientDto.getLastName());
+                String subject = "Subscription Expire Alert";
+                MandrillMessage mandrillMessage = new MandrillMessage();
+                mandrillMessage.setHtml(message);
+                emailService.sendEmailExample(patientDto.getEmail(), mandrillMessage, subject);
+            }
 
         }
-
-
-       return ecgHistory;
-
-
+        return ecgHistory;
     }
 }
