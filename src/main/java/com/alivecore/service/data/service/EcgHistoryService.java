@@ -159,7 +159,7 @@ public class EcgHistoryService {
         String template = emailTemplate.getTemplate();
 
         if (template != null) {
-            String message = emailTemplate.getTemplate().replace("Name",
+            String message = emailTemplate.getTemplate().replace("__name__",
                     patientDto.getFirstName() + " " + patientDto.getLastName());
 
             String recieverMail = patientDto.getEmail();
