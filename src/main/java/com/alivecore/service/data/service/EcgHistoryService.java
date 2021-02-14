@@ -155,7 +155,7 @@ public class EcgHistoryService {
         //return ecgHistory;
 
         EmailTemplate emailTemplate = new EmailTemplate();
-        emailTemplate = emailTemplateRepo.findById(1L);
+        emailTemplate = emailTemplateRepo.findByCode("A1");
         String template = emailTemplate.getTemplate();
 
         if (template != null) {

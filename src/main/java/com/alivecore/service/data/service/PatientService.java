@@ -12,7 +12,7 @@ public class PatientService {
 
 
     public PatientDto getPatient(String patientId) {
-       PatientDto patientDto = new PatientDto();
+      /* PatientDto patientDto = new PatientDto();
         patientDto.setPatientId("test-1");
         patientDto.setSex(0);
         patientDto.setMobileNo("8527809821");
@@ -22,7 +22,7 @@ public class PatientService {
         patientDto.setFirstName("Gayathri");
         patientDto.setLastName("Rajan");
         patientDto.setMrn("test-001");
-        return patientDto;
-       // return getClient.getPatient(patientId);
+      //  return patientDto;*/
+       return getClient.getPatient(patientId);
     }
 }
