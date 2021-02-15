@@ -114,7 +114,7 @@ public class EcgHistoryService {
 
         PatientDto patientDto = patientService.getPatient(patientId);
 
-        patientDto.setMobileNo("+918527809821");
+        //patientDto.setMobileNo("+918527809821");
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
 
