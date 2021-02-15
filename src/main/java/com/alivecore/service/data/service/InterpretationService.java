@@ -76,7 +76,6 @@ InterpretationService {
         logger.info("New Interpretation Saved " + interpretation);
 
         PatientDto patientDto = patientService.getPatient(patientId);
-        EmailTemplate emailTemplate = new EmailTemplate();
         String eventCode = "";
         String mailSubject = "";
 
@@ -91,7 +90,7 @@ InterpretationService {
             mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
         }
 
-        emailTemplate = emailTemplateRepo.findByCode(eventCode);
+        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
         String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
         if (template != null) {
