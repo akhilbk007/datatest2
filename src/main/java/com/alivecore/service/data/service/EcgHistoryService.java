@@ -128,7 +128,7 @@ public class EcgHistoryService {
             logger.info("after message--->{}", message);
 
             smsService.sendSms(smsTemplate.getTemplateId(), message,
-                patientDto.getMobileNo());
+                Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
 
         }
 
@@ -163,8 +163,7 @@ public class EcgHistoryService {
                 logger.info("Alert message After--->{}", alertMessage);
 
                 smsService.sendSms(smsTemplate.getTemplateId(), alertMessage,
-                    patientDto.getMobileNo());
-
+                    Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
             }
 
             EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
