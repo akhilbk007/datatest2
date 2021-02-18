@@ -1,13 +1,28 @@
 package com.alivecore.service.data.service;
 
+import com.alivecore.service.data.db.model.EcgHistory;
+import com.alivecore.service.data.db.model.EmailTemplate;
 import com.alivecore.service.data.db.model.Interpretation;
+import com.alivecore.service.data.db.model.SmsTemplate;
+import com.alivecore.service.data.db.repo.EcgHistoryRepo;
+import com.alivecore.service.data.db.repo.EmailTemplateRepo;
 import com.alivecore.service.data.db.repo.InterpretationRepo;
+import com.alivecore.service.data.db.repo.SmsTemplateRepo;
+import com.alivecore.service.data.dto.PatientDto;
+import com.alivecore.service.util.definition.NotificationEvent;
+import com.alivecore.service.util.definition.Utils;
+import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class
@@ -17,34 +32,93 @@ InterpretationService {
     @Autowired
     private InterpretationRepo interpretationRepo;
 
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private PatientService patientService;
+
+    @Autowired
+    private EmailTemplateRepo emailTemplateRepo;
+
+    @Autowired
+    private EcgHistoryRepo ecgHistoryRepo;
+
+    @Autowired
+    private Clock clock;
+
+    @Autowired
+    private SmsTemplateRepo smsTemplateRepo;
+
+    @Autowired
+    private SmsService smsService;
+
+    @Value("${alivecor.email.opsteam}")
+    private String opsTeam;
+
+
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
     }
 
-    public Interpretation saveInterpretation() {
+    @Transactional
+    public void saveInterpretation(Map<String, String> request) throws IOException {
+
+        String recordingId = request.get("recordingId");
+        String remarks = request.get("remarks");
+        String patientId = request.get("patientId");
+
+        logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
+        EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
+        logger.info("Id of the ecg is recieved" + ecgHistory);
         Interpretation interpretation = new Interpretation();
-        interpretation.setId(129L);
-        interpretation.setHistoryId(1234);
-        interpretation.setRemarks("Ecg was normal");
-        interpretation.setTimestamp(12344);
+        interpretation.setHistory(ecgHistory);
+        interpretation.setTimestamp(clock.millis());
+        interpretation.setRemarks(remarks);
+        logger.info("Interpretation " + interpretation);
 
         interpretationRepo.save(interpretation);
+        logger.info("New Interpretation Saved " + interpretation);
 
-        sendInterpretationEmail();
-        sendInterpretationSms();
+        PatientDto patientDto = patientService.getPatient(patientId);
+        String eventCode = "";
+        String mailSubject = "";
 
-        return interpretation;
+        if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue())) {
+            eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
+            mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
+        } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue())) {
+            eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
+            mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
+        } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue())) {
+            eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
+            mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
+        }
 
+        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
+
+        String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
+        if (template != null) {
+            String message = emailTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + " " + patientDto.getLastName());
+            String recieverMail = patientDto.getEmail();
+            String ccEmail = null;
+//            String subject = "New Interpretation";
+            MandrillMessage mandrillMessage = new MandrillMessage();
+            mandrillMessage.setHtml(message);
+            emailService.sendEmailExample(recieverMail,ccEmail , mandrillMessage, mailSubject);
+            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, mailSubject);
+
+
+        }
+
+        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
+        String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
+        if (templateSms != null) {
+            String smsMessage = smsTemplate.getTemplate().replace("__name__",
+                patientDto.getFirstName() + " " + patientDto.getLastName());
+            smsService.sendSms(smsTemplate.getTemplateId(), Utils.encodeMessage(smsMessage),
+                Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+        }
     }
-
-    private void sendInterpretationSms() {
-        logger.info("Email Sent");
-    }
-
-    private void sendInterpretationEmail() {
-
-        logger.info("SMS sent");
-    }
-
-
 }

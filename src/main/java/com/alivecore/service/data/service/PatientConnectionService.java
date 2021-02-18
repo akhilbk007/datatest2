@@ -9,9 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class PatientConnectionService {
@@ -26,30 +28,41 @@ public class PatientConnectionService {
     @Autowired
     private Clock clock;
 
+    @Autowired
+    private PatientService patientService;
+
     public List<PatientConnection> findAll() {
         return patientConnectionRepo.findAll();
     }
 
-    public void savePatientConnection(String patientId) {
+    @Transactional
+    public void savePatientConnection(Map<String, String> request) {
 
-        //TODO Replace hard coded data with webclient call to Alivecor's get patient API
-        PatientDto patientDto = new PatientDto(patientId, "MR01", "01-01-1998",
-            "test@gmail.com", "Test", "Patient", 0, "545545454","475647");
+        try {
+            String patientId = request.get("patientId");
 
-        PatientConnection patientConnection = new PatientConnection();
-        patientConnection.setPatientId(patientDto.getPatientId());
-        patientConnection.setStartDate(clock.millis());
-        patientConnection.setEcgConsumed(0);
-        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode("C-01");
-        if (connectionPlan != null) {
-            patientConnection.setPlan(connectionPlan);
-            patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+            PatientDto patientDto = patientService.getPatient(patientId);
+
+            PatientConnection patientConnection = new PatientConnection();
+            patientConnection.setPatientId(patientDto.getPatientId());
+            patientConnection.setEcgConsumed(0);
+            ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientDto.getPlanId());
+            if (connectionPlan != null) {
+                patientConnection.setPlan(connectionPlan);
+                patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+                patientConnection.setStartDate(clock.millis());
+                if (connectionPlan.getDuration() != -1) {
+                    patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000L);
+                }
+            }
+            patientConnection.setActive(Boolean.TRUE);
+
+            patientConnectionRepo.save(patientConnection);
+            logger.info("Saved " + patientId);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        patientConnection.setPlan(connectionPlan);
-        patientConnection.setActive(Boolean.TRUE);
 
-        patientConnectionRepo.save(patientConnection);
-        logger.info("Saved " + patientId);
 
 
 

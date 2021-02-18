@@ -62,4 +62,5 @@ public class EmailTemplate {
             ", isActive='" + isActive + '\'' +
             '}';
     }
+
 }

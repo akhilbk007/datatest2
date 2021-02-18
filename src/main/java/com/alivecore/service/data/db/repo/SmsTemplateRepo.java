@@ -13,4 +13,6 @@ public interface SmsTemplateRepo extends JpaRepository<SmsTemplate, String> {
     List<SmsTemplate> findAll();
 
     SmsTemplate findById(Long id);
+
+    SmsTemplate findByCode(String code);
 }

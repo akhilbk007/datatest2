@@ -19,4 +19,20 @@ logging:
     com.alivecore: DEBUG
 server:
   port: 8080
-#server.port: 9015
+alivecor:
+  apikey: 55c2c173-7bb3-4528-b8df-4b2ff778cdc4
+  sms:
+    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
+    username: Medantatrans
+    password: Medanta1
+    entityid: 1601100000000000352
+    source: MEDNTA
+  email:
+    apikey: 1WYLoqKCJOlZSUhwssXsxg
+    opsteam: harpreet.singh@unthinkable.co,harpreets669@gmail.com
+
+  fetch:
+    url: https://api-staging.kardia.com/v1/
+
+
+
