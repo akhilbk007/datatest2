@@ -1,5 +1,7 @@
 package com.alivecore.service.remoteclient;
 
+import com.alivecore.service.data.db.dto.Ecg;
+import com.alivecore.service.data.dto.DeviceInfoDto;
 import com.alivecore.service.data.dto.PatientDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -52,6 +54,26 @@ public class GetClient {
             return patientDto;
         } else {
             logger.warn("patientId not found in....{}", patientId);
+            return null;
+        }
+    }
+
+    public DeviceInfoDto getDeviceInfo(String recordingId) {
+        Type type = new TypeToken<Ecg>() {
+        }.getType();
+        Gson gson = new Gson();
+        String uri = "recordings/" + recordingId;
+        String ecgData = getData(uri);
+        Ecg ecgDto = gson.fromJson(ecgData, type);
+        logger.info("ecgDto : {}", ecgDto.toString());
+        if (StringUtils.hasLength(ecgData)) {
+            if (ecgDto.getDeviceInfo() != null) {
+                return ecgDto.getDeviceInfo();
+            }
+            logger.warn("Device info not found in ecg object");
+            return null;
+        } else {
+            logger.warn("recordingId not found in.....{}", recordingId);
             return null;
         }
     }
