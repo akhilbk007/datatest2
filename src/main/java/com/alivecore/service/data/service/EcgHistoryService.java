@@ -2,6 +2,7 @@ package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.model.*;
 import com.alivecore.service.data.db.repo.*;
+import com.alivecore.service.data.dto.DeviceInfoDto;
 import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.util.definition.NotificationEvent;
 import com.alivecore.service.util.definition.Utils;
@@ -53,6 +54,9 @@ public class EcgHistoryService {
     @Autowired
     private AlertsConfigRepo alertsConfigRepo;
 
+    @Autowired
+    private DeviceInfoService deviceInfoService;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
@@ -95,7 +99,12 @@ public class EcgHistoryService {
 //        ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
 
         EcgHistory ecgHistory = new EcgHistory();
-        ecgHistory.setDeviceSerial("Device612");
+
+        DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+
+        if(deviceInfoDto != null) {
+            ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+        }
         ecgHistory.setTimestamp(clock.millis());
         ecgHistory.setPatientId(patientId);
         ecgHistory.setRecordingId(recordingId);

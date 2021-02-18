@@ -2,10 +2,21 @@ package com.alivecore.service.data.dto;
 
 public class DeviceInfoDto {
 
-    String hardwareType;
-    String hardwareRevision;
-    String firmwareRevision;
-    String serialNumber;
+    private String hardwareType;
+    private String hardwareRevision;
+    private String firmwareRevision;
+
+    @Override
+    public String toString() {
+        return "DeviceInfoDto{" +
+            "hardwareType='" + hardwareType + '\'' +
+            ", hardwareRevision='" + hardwareRevision + '\'' +
+            ", firmwareRevision='" + firmwareRevision + '\'' +
+            ", serialNumber='" + serialNumber + '\'' +
+            '}';
+    }
+
+    private String serialNumber;
 
     public DeviceInfoDto() {
 
