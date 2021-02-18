@@ -15,6 +15,7 @@ import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +52,10 @@ InterpretationService {
 
     @Autowired
     private SmsService smsService;
+
+    @Value("${alivecor.email.opsteam}")
+    private String opsTeam;
+
 
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
@@ -97,10 +102,14 @@ InterpretationService {
             String message = emailTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
             String recieverMail = patientDto.getEmail();
+            String ccEmail = null;
 //            String subject = "New Interpretation";
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
-            emailService.sendEmailExample(recieverMail, mandrillMessage, mailSubject);
+            emailService.sendEmailExample(recieverMail,ccEmail , mandrillMessage, mailSubject);
+            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, mailSubject);
+
+
         }
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
