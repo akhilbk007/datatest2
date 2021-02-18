@@ -9,6 +9,7 @@ import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -52,6 +53,9 @@ public class EcgHistoryService {
 
     @Autowired
     private AlertsConfigRepo alertsConfigRepo;
+
+    @Value("${alivecor.email.opsteam}")
+     private String opsTeam;
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -113,6 +117,7 @@ public class EcgHistoryService {
         // return ecgHistory;
 
         PatientDto patientDto = patientService.getPatient(patientId);
+        String ccEmail = null;
 
         //patientDto.setMobileNo("+918527809821");
 
@@ -148,7 +153,8 @@ public class EcgHistoryService {
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
 
-            emailService.sendEmailExample(recieverMail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
+            emailService.sendEmailExample(recieverMail,ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
+            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
         }
 
         if (isAlertNeeded) {
@@ -174,7 +180,9 @@ public class EcgHistoryService {
 //                String subject = "Subscription Expire Alert";
                 MandrillMessage mandrillMessage = new MandrillMessage();
                 mandrillMessage.setHtml(message);
-                emailService.sendEmailExample(patientDto.getEmail(), mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+                emailService.sendEmailExample(patientDto.getEmail(),ccEmail , mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+                logger.info("Ops team emails --->", opsTeam);
+                emailService.sendEmailExample(opsTeam,ccEmail ,mandrillMessage, NotificationEvent.ALERT.getMailSubject());
             }
         }
         return ecgHistory;
