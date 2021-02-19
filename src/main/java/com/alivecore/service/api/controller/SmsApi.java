@@ -35,13 +35,14 @@ public class SmsApi {
     }
 
     @GetMapping(value = "/patient/{patientId}")
-    public void getPatient(@PathVariable("patientId") String patientId
+    public PatientDto getPatient(@PathVariable("patientId") String patientId
     ) throws IOException {
 
         logger.info("Before");
 //        smsService.sendSMS();
         PatientDto patient = getClient.getPatient(patientId);
         logger.info("After : {}", patient.toString());
+        return patient;
     }
 
     @GetMapping(value = "/recordings/{recordingId}")
