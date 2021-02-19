@@ -59,8 +59,12 @@ public class SmsService {
     @Value("${alivecor.sms.source}")
     String source;
 
-
     public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
+        logger.info("sendSms called ....data : {}");
+
+    }
+
+    public void sendSms_old(String templateId, String message, String receiverMobNo) throws IOException {
 
         String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());
