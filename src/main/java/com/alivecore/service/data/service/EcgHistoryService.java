@@ -1,16 +1,7 @@
 package com.alivecore.service.data.service;
 
-import com.alivecore.service.data.db.model.AlertsConfig;
-import com.alivecore.service.data.db.model.ConnectionPlan;
-import com.alivecore.service.data.db.model.EcgHistory;
-import com.alivecore.service.data.db.model.EmailTemplate;
-import com.alivecore.service.data.db.model.PatientConnection;
-import com.alivecore.service.data.db.model.SmsTemplate;
-import com.alivecore.service.data.db.repo.AlertsConfigRepo;
-import com.alivecore.service.data.db.repo.EcgHistoryRepo;
-import com.alivecore.service.data.db.repo.EmailTemplateRepo;
-import com.alivecore.service.data.db.repo.PatientConnectionRepo;
-import com.alivecore.service.data.db.repo.SmsTemplateRepo;
+import com.alivecore.service.data.db.model.*;
+import com.alivecore.service.data.db.repo.*;
 import com.alivecore.service.data.dto.DeviceInfoDto;
 import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.util.definition.NotificationEvent;
@@ -115,9 +106,11 @@ public class EcgHistoryService {
 
         DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
 
-        if (deviceInfoDto != null) {
-            ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
-        }
+//        if (deviceInfoDto != null) {
+//            ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+//        }
+        ecgHistory.setDeviceSerial("test-device");
+
         ecgHistory.setTimestamp(clock.millis());
         ecgHistory.setPatientId(patientId);
         ecgHistory.setRecordingId(recordingId);
