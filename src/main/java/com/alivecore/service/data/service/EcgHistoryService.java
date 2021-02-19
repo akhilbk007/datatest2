@@ -165,7 +165,7 @@ public class EcgHistoryService {
             mandrillMessage.setHtml(message);
 
             emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
-            emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
+//            emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
         }
 
         if (isAlertNeeded) {
@@ -193,7 +193,7 @@ public class EcgHistoryService {
                 mandrillMessage.setHtml(message);
                 emailService.sendEmailExample(patientDto.getEmail(), ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
                 logger.info("Ops team emails --->", opsTeam);
-                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+//                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
             }
         }
         return ecgHistory;

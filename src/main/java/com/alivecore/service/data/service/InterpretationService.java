@@ -107,7 +107,7 @@ InterpretationService {
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
             emailService.sendEmailExample(recieverMail,ccEmail , mandrillMessage, mailSubject);
-            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, mailSubject);
+//            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, mailSubject);
 
 
         }
