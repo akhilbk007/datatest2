@@ -20,7 +20,8 @@ logging:
 server:
   port: 8080
 alivecor:
-  apikey: 55c2c173-7bb3-4528-b8df-4b2ff778cdc4
+  #  apikey: 55c2c173-7bb3-4528-b8df-4b2ff778cdc4
+  apikey: ${KARDIA_API_KEY}
   sms:
     url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
     username: Medantatrans
