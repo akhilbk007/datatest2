@@ -1,5 +1,6 @@
 package com.alivecore.service.api.controller;
 
+import com.alivecore.service.data.dto.DeviceInfoDto;
 import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.data.service.SmsService;
 import com.alivecore.service.remoteclient.GetClient;
@@ -34,12 +35,20 @@ public class SmsApi {
     }
 
     @GetMapping(value = "/patient/{patientId}")
-    public void getPatient(@PathVariable("patientId") String patientId
+    public PatientDto getPatient(@PathVariable("patientId") String patientId
     ) throws IOException {
 
         logger.info("Before");
 //        smsService.sendSMS();
         PatientDto patient = getClient.getPatient(patientId);
         logger.info("After : {}", patient.toString());
+        return patient;
+    }
+
+    @GetMapping(value = "/recordings/{recordingId}")
+    public void getDeviceInfo(@PathVariable("recordingId") String recordingId) {
+        DeviceInfoDto deviceInfoDto = getClient.getDeviceInfo(recordingId);
+        logger.info("Device info object : {}", deviceInfoDto.toString());
+        logger.info(deviceInfoDto.getSerialNumber());
     }
 }

@@ -2,6 +2,7 @@ package com.alivecore.service.data.service;
 
 import com.alivecore.service.data.db.model.*;
 import com.alivecore.service.data.db.repo.*;
+import com.alivecore.service.data.dto.DeviceInfoDto;
 import com.alivecore.service.data.dto.PatientDto;
 import com.alivecore.service.util.definition.NotificationEvent;
 import com.alivecore.service.util.definition.Utils;
@@ -54,8 +55,11 @@ public class EcgHistoryService {
     @Autowired
     private AlertsConfigRepo alertsConfigRepo;
 
+    @Autowired
+    private DeviceInfoService deviceInfoService;
+
     @Value("${alivecor.email.opsteam}")
-     private String opsTeam;
+    private String opsTeam;
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -99,7 +103,14 @@ public class EcgHistoryService {
 //        ecg.setRecordedAt("2008-09-15T15:53:00+05:00");
 
         EcgHistory ecgHistory = new EcgHistory();
-        ecgHistory.setDeviceSerial("Device612");
+
+        DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+
+//        if (deviceInfoDto != null) {
+//            ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+//        }
+        ecgHistory.setDeviceSerial("test-device");
+
         ecgHistory.setTimestamp(clock.millis());
         ecgHistory.setPatientId(patientId);
         ecgHistory.setRecordingId(recordingId);
@@ -153,8 +164,8 @@ public class EcgHistoryService {
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
 
-            emailService.sendEmailExample(recieverMail,ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
-            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
+            emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
+//            emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
         }
 
         if (isAlertNeeded) {
@@ -180,9 +191,9 @@ public class EcgHistoryService {
 //                String subject = "Subscription Expire Alert";
                 MandrillMessage mandrillMessage = new MandrillMessage();
                 mandrillMessage.setHtml(message);
-                emailService.sendEmailExample(patientDto.getEmail(),ccEmail , mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+                emailService.sendEmailExample(patientDto.getEmail(), ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
                 logger.info("Ops team emails --->", opsTeam);
-                emailService.sendEmailExample(opsTeam,ccEmail ,mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+//                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
             }
         }
         return ecgHistory;

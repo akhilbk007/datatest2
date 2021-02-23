@@ -1,15 +1,41 @@
 package com.alivecore.service.data.db.dto;
 
+import com.alivecore.service.data.dto.DeviceInfoDto;
+
 public class Ecg {
 
     private String id;
-    private String patientId	 ;
+    private String patientId;
     private int duration;
     private int heartRate;
-    private String note ;
+    private String note;
     private String algorithmDetermination;
-    private Object data ;
+    private Object data;
     private String recordedAt;
+    private DeviceInfoDto deviceInfo;
+
+    @Override
+    public String toString() {
+        return "Ecg{" +
+            "id='" + id + '\'' +
+            ", patientId='" + patientId + '\'' +
+            ", duration=" + duration +
+            ", heartRate=" + heartRate +
+            ", note='" + note + '\'' +
+            ", algorithmDetermination='" + algorithmDetermination + '\'' +
+            ", data=" + data +
+            ", recordedAt='" + recordedAt + '\'' +
+            ", deviceInfoDto=" + deviceInfo +
+            '}';
+    }
+
+    public DeviceInfoDto getDeviceInfo() {
+        return deviceInfo;
+    }
+
+    public void setDeviceInfo(DeviceInfoDto deviceInfo) {
+        this.deviceInfo = deviceInfo;
+    }
 
     public String getPatientId() {
         return patientId;
@@ -73,20 +99,6 @@ public class Ecg {
 
     public void setId(String id) {
         this.id = id;
-    }
-
-    @Override
-    public String toString() {
-        return "ECG{" +
-                "id='" + id + '\'' +
-                ", patientId='" + patientId + '\'' +
-                ", duration=" + duration +
-                ", heartRate=" + heartRate +
-                ", note='" + note + '\'' +
-                ", algorithmDetermination='" + algorithmDetermination + '\'' +
-                ", data=" + data +
-                ", recordedAt='" + recordedAt + '\'' +
-                '}';
     }
 
 }

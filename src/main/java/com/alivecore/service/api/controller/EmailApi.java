@@ -21,7 +21,7 @@ public class EmailApi {
     @GetMapping(value = "/send")
     @CrossOrigin
     public void sendSms() {
-        emailService.sendEmail();
+//        emailService.sendEmail();
 
 
     }

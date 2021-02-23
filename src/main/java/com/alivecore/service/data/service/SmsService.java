@@ -59,7 +59,6 @@ public class SmsService {
     @Value("${alivecor.sms.source}")
     String source;
 
-
     public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
 
         String fixieUrl = System.getenv("FIXIE_URL");
