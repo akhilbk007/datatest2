@@ -4,12 +4,15 @@ import com.alivecor.service.data.db.model.PatientConnection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import java.util.List;
 
 @Repository
 public interface PatientConnectionRepo extends JpaRepository<PatientConnection, String> {
 
-   Optional<PatientConnection>  findByPatientId(String patientId);
+    @Override
+    List<PatientConnection> findAll();
+
+    List<PatientConnection> findByPatientId(String patientId);
 
 
 }
