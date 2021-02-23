@@ -77,9 +77,9 @@ public class EcgHistoryService {
 
         List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
-        List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientId(patientId);
-        if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
-            PatientConnection patientConnection1 = patientConnection.get(0);
+        Optional<PatientConnection> optionalPatientConnection = patientConnectionRepo.findByPatientId(patientId);
+        if (optionalPatientConnection.isPresent()) {
+            PatientConnection patientConnection = optionalPatientConnection.get();
             int ecgConsumed = patientConnection.getEcgConsumed() + 1;
             int ecgLeft = patientConnection.getEcgLeft() - 1;
             if (ecgLeft <= alertsConfigList.get(0).getNoEcgLeft()) {
@@ -114,9 +114,7 @@ public class EcgHistoryService {
         ecgHistory.setTimestamp(clock.millis());
         ecgHistory.setPatientId(patientId);
         ecgHistory.setRecordingId(recordingId);
-/**
- * update plan in ecg history
- */
+
         Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientId(patientId);
         if (patientConnection.isPresent()) {
             ConnectionPlan connectionPlan = patientConnection.get().getPlan();
@@ -150,13 +148,18 @@ public class EcgHistoryService {
 
         }
 
-        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
+        //return ecgHistory;
+
+        EmailTemplate emailTemplate = new EmailTemplate();
+        emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
         String template = emailTemplate.getTemplate();
+
         if (template != null) {
             String message = emailTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
 
             String recieverMail = patientDto.getEmail();
+//            String subject = "New Recording of ECG";
 
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
