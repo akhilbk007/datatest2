@@ -29,7 +29,9 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
-    opsteam: harpreet.singh@unthinkable.co,harpreets669@gmail.com
+  ops:
+    isEnable: false
+    emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
 
   fetch:
     url: https://api.kardia.com/v1/
