@@ -2,11 +2,9 @@ package com.alivecore.service.data.db.model;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
@@ -45,6 +43,9 @@ public class PatientConnection {
 
     @Column(name = "end_date")
     private long endDate;
+
+    @ManyToOne
+    private PatientProfile patientProfile;
 
     public PatientConnection() {
     }
@@ -125,15 +126,15 @@ public class PatientConnection {
     @Override
     public String toString() {
         return "PatientConnection{" +
-                "id=" + id +
-                ", patientId='" + patientId + '\'' +
-                ", startDate=" + startDate +
-                ", ecgConsumed=" + ecgConsumed +
-                ", ecgLeft=" + ecgLeft +
-                ", plan=" + plan +
-                ", isActive=" + isActive +
-                ", endDate=" + endDate +
-                '}';
+            "id=" + id +
+            ", patientId='" + patientId + '\'' +
+            ", startDate=" + startDate +
+            ", ecgConsumed=" + ecgConsumed +
+            ", ecgLeft=" + ecgLeft +
+            ", plan=" + plan +
+            ", isActive=" + isActive +
+            ", endDate=" + endDate +
+            '}';
     }
 }
 
