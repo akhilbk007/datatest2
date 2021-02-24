@@ -47,16 +47,22 @@ public class GetClient {
         Gson gson = new Gson();
         String uri = "patients/" + patientId;
         String patientData = getData(uri);
-        PatientDto patientDto = gson.fromJson(patientData, type);
-        logger.info("patientDto : {}", patientDto.toString());
+        //PatientDto patientDto = gson.fromJson(patientData, type);
+      //  logger.info("patientDto : {}", patientDto.toString());
 
         if (StringUtils.hasLength(patientData)) {
-            return patientDto;
+            PatientDto patientDto = gson.fromJson(patientData, type);
+            if (patientDto != null) {
+                logger.info("patientDto : {}", patientDto.toString());
+                return patientDto;
+            }
+            return null;
         } else {
             logger.warn("patientId not found in....{}", patientId);
             return null;
         }
     }
+
 
     public DeviceInfoDto getDeviceInfo(String recordingId) {
         Type type = new TypeToken<Ecg>() {
@@ -64,11 +70,13 @@ public class GetClient {
         Gson gson = new Gson();
         String uri = "recordings/" + recordingId;
         String ecgData = getData(uri);
-        Ecg ecgDto = gson.fromJson(ecgData, type);
-        logger.info("ecgDto : {}", ecgDto.toString());
+
         if (StringUtils.hasLength(ecgData)) {
-            if (ecgDto.getDeviceInfo() != null) {
-                return ecgDto.getDeviceInfo();
+            Ecg ecgDto = gson.fromJson(ecgData, type);
+
+            if (ecgDto != null) {
+                logger.info("ecgDto : {}", ecgDto.toString());
+                return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
             logger.warn("Device info not found in ecg object");
             return null;
@@ -110,9 +118,9 @@ public class GetClient {
 
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
-                .setSocketTimeout(socketTimeOut)
-                .setConnectTimeout(connectionTimeOut)
-                .build();
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
             HttpGet get = new HttpGet(url + uri);
 
             get.setConfig(requestConfig);
@@ -120,7 +128,7 @@ public class GetClient {
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
 
             get.setHeader("Authorization", "Basic " + Base64Utils
-                .encodeToString((apiKey + ":").getBytes(UTF_8)));
+                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
 
             logger.info("final url from get data: {}", get.getURI());
             CloseableHttpResponse response = client.execute(get);
