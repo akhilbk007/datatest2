@@ -53,9 +53,11 @@ InterpretationService {
     @Autowired
     private SmsService smsService;
 
-    @Value("${alivecor.email.opsteam}")
+    @Value("${alivecor.ops.emailids}")
     private String opsTeam;
 
+    @Value("${alivecor.ops.isEnable}")
+    private Boolean isEnableForOps;
 
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
@@ -106,10 +108,10 @@ InterpretationService {
 //            String subject = "New Interpretation";
             MandrillMessage mandrillMessage = new MandrillMessage();
             mandrillMessage.setHtml(message);
-            emailService.sendEmailExample(recieverMail,ccEmail , mandrillMessage, mailSubject);
-//            emailService.sendEmailExample(opsTeam,ccEmail, mandrillMessage, mailSubject);
-
-
+            emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
+            if (isEnableForOps) {
+                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, mailSubject);
+            }
         }
 
         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
