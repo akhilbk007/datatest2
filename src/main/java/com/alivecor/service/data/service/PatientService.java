@@ -1,7 +1,9 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.remoteclient.GetClient;
+import com.alivecor.service.remoteclient.MedantaGetClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,5 +26,13 @@ public class PatientService {
         patientDto.setMrn("test-001");
         return patientDto;*/
      return getClient.getPatient(patientId);
+    }
+
+    @Autowired
+    private MedantaGetClient medantaGetClient;
+
+    public MedantaPatientInfoDto searchMedantaPatient(String patientUHID)
+    {
+        return medantaGetClient.getPatient(patientUHID);
     }
 }

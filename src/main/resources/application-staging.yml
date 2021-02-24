@@ -34,6 +34,10 @@ alivecor:
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   fetch:
     url: https://api-staging.kardia.com/v1/
+medanta:
+    url: http://ot.medanta.org/MedHISAPIDEV/api
+    userid: MedHISAPIReadOnly
+    password: Lck95$Bst#21Md32*cM4DeTjkjUl%$KuhokhBHgilk*-jh_sjndwd+GfKol
 
 
 
