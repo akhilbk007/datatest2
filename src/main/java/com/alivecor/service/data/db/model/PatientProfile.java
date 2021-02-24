@@ -1,4 +1,4 @@
-package com.alivecore.service.data.db.model;
+package com.alivecor.service.data.db.model;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
