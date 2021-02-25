@@ -63,7 +63,7 @@ public class SmsService {
             RequestConfig config = RequestConfig.custom()
                 .setProxy(proxy)
                 .build();
-
+            logger.info("before encoding message : {}", message);
             message = URLEncoder.encode(message, StandardCharsets.UTF_8);
             logger.info("Encoded message----->{}" + message);
 
