@@ -93,7 +93,6 @@ public class SmsService {
         String templateId = "1007107362503637637";
         String message = "Dear __name__,\nWe have received your ECG. We will shortly share our diagnosis with you. \n \nRegards\nTeam Medanta\nContact: 24/7 Helpline Number +91 124 414 1414, 24/7 Emergency Number 1068";
         String receiverMobNo = "8527809821";
-
         String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());
 
