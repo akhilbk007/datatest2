@@ -29,6 +29,7 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
+    opsteam: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   ops:
     isEnable: true
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
