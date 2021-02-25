@@ -119,7 +119,7 @@ InterpretationService {
         if (templateSms != null) {
             String smsMessage = smsTemplate.getTemplate().replace("__name__",
                 patientDto.getFirstName() + " " + patientDto.getLastName());
-            smsService.sendSms(smsTemplate.getTemplateId(), Utils.encodeMessage(smsMessage),
+            smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
                 Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
         }
     }
