@@ -4,7 +4,7 @@ import com.alivecor.service.data.dto.DeviceInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.data.service.SmsService;
 import com.alivecor.service.remoteclient.GetClient;
-import com.alivecore.service.remoteclient.PostClient;
+import com.alivecor.service.remoteclient.PostClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
