@@ -107,25 +107,22 @@ public class EcgHistoryService {
             PatientDto patientDto = patientService.getPatient(patientId);
             if (patientDto != null) {
                 SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
-               if(patientDto.getMobileNo()!=null) {
-                   if (smsTemplate != null) {
-                       String message = smsTemplate.getTemplate().replace("__name__",
-                               patientDto.getFirstName() + " " + patientDto.getLastName());
+                if (patientDto.getMobileNo() != null) {
+                    if (smsTemplate != null) {
+                        String message = smsTemplate.getTemplate().replace("__name__",
+                            patientDto.getFirstName() + " " + patientDto.getLastName());
 
-                       logger.info("before message--->{}", message);
-                       message = Utils.encodeMessage(message);
-                       logger.info("after message--->{}", message);
+                        smsService.sendSms(smsTemplate.getTemplateId(), message,
+                            Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                    }
+                }
 
-                       smsService.sendSms(smsTemplate.getTemplateId(), message,
-                               Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
-                   }
-               }
                 EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                 String template = emailTemplate.getTemplate();
-                if(patientDto.getEmail()!=null) {
+                if (patientDto.getEmail() != null) {
                     if (template != null) {
                         String message = emailTemplate.getTemplate().replace("__name__",
-                                patientDto.getFirstName() + " " + patientDto.getLastName());
+                            patientDto.getFirstName() + " " + patientDto.getLastName());
 
                         String recieverMail = patientDto.getEmail();
                         MandrillMessage mandrillMessage = new MandrillMessage();
@@ -141,19 +138,16 @@ public class EcgHistoryService {
                     SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                     if (alertSmsTemplate != null) {
                         String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
-                                patientDto.getFirstName() + " " + patientDto.getLastName());
+                            patientDto.getFirstName() + " " + patientDto.getLastName());
 
-                        logger.info("Alert message before--->{}", alertMessage);
-                        alertMessage = Utils.encodeMessage(alertMessage);
-                        logger.info("Alert message After--->{}", alertMessage);
                         smsService.sendSms(smsTemplate.getTemplateId(), alertMessage,
-                                Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                            Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
                     }
 
                     EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                     if (alertEmailTemplate != null) {
                         String message = alertEmailTemplate.getTemplate().replace("__name__", patientDto.getFirstName() + " "
-                                + patientDto.getLastName());
+                            + patientDto.getLastName());
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
                         emailService.sendEmailExample(patientDto.getEmail(), ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
