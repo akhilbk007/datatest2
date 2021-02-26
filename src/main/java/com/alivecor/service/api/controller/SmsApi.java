@@ -4,11 +4,13 @@ import com.alivecor.service.data.dto.DeviceInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.data.service.SmsService;
 import com.alivecor.service.remoteclient.GetClient;
+import com.alivecore.service.remoteclient.PostClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -24,6 +26,8 @@ public class SmsApi {
     private SmsService smsService;
     @Autowired
     private GetClient getClient;
+    @Autowired
+    private PostClient postClient;
 
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
@@ -50,5 +54,15 @@ public class SmsApi {
         DeviceInfoDto deviceInfoDto = getClient.getDeviceInfo(recordingId);
         logger.info("Device info object : {}", deviceInfoDto.toString());
         logger.info(deviceInfoDto.getSerialNumber());
+    }
+
+    @PostMapping(value = "/patient")
+    public void createPatientInKardia() {
+        postClient.createKardiaPatient();
+    }
+
+    @PostMapping(value = "/mobile-user")
+    public void createKardiaMobileUser() {
+        postClient.createKardiaMobileUser();
     }
 }
