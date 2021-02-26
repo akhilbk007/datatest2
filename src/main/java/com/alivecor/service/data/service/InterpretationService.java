@@ -120,6 +120,7 @@ InterpretationService {
                     }
                 }
             }
+
             if (patientDto.getMobileNo() != null) {
                 SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;

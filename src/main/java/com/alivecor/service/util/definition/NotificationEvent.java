@@ -61,3 +61,4 @@ public enum NotificationEvent {
         ALERT.mailSubject = "Subscription pack coming to an end";
     }
 }
+
