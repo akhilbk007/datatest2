@@ -42,6 +42,7 @@ public enum NotificationEvent {
         NO_MAJOR_ANORMALITY.code = "EV-002";
         NO_MAJOR_ANORMALITY.value = "No major abnormality requiring immediate medical attention";
         NO_MAJOR_ANORMALITY.shortValue = "no major abnormality";
+        NO_MAJOR_ANORMALITY.shortValueNew = "no major abnormality";
         NO_MAJOR_ANORMALITY.mailSubject = "No major abnormality found";
 
         MEET_YOUR_DOCTOR.code = "EV-003";
