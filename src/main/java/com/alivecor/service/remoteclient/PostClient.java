@@ -1,4 +1,4 @@
-package com.alivecore.service.remoteclient;
+package com.alivecor.service.remoteclient;
 
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpStatus;
