@@ -2,6 +2,7 @@ package com.alivecor.service.util.definition;
 
 public class Utils {
 
+    @Deprecated
     public static String encodeMessage(String message) {
         return (message.replaceAll(" ", "%20"));
     }
@@ -14,7 +15,7 @@ public class Utils {
         }
     }
 
-    private Utils() {
-
-    }
+//    private Utils() {
+//
+//    }
 }

@@ -16,7 +16,7 @@ logging:
   #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
-    com.alivecore: DEBUG
+    com.alivecor: DEBUG
 server:
   port: 8080
 alivecor:
@@ -29,6 +29,7 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
+    opsteam: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   ops:
     isEnable: true
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com

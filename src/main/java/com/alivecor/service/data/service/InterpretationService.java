@@ -104,7 +104,7 @@ InterpretationService {
                 String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
                 if (template != null) {
                     String message = emailTemplate.getTemplate().replace("__name__",
-                            patientDto.getFirstName() + " " + patientDto.getLastName());
+                        patientDto.getFirstName() + " " + patientDto.getLastName());
                     String recieverMail = patientDto.getEmail();
                     String ccEmail = null;
 //            String subject = "New Interpretation";
@@ -121,9 +121,9 @@ InterpretationService {
                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                 if (templateSms != null) {
                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                            patientDto.getFirstName() + " " + patientDto.getLastName());
+                        patientDto.getFirstName() + " " + patientDto.getLastName());
                     smsService.sendSms(smsTemplate.getTemplateId(), Utils.encodeMessage(smsMessage),
-                            Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                        Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
                 }
             }
         }
