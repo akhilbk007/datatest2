@@ -82,16 +82,16 @@ public class PostClient {
         return data;
     }
 
-    public void createKardiaPatient() {
+    public void createKardiaPatient(String mrn,String mobile,String email) {
         String uri = "patients";
         List<NameValuePair> params = new ArrayList<>();
-        params.add(new BasicNameValuePair("mrn", "MR-111"));
-        params.add(new BasicNameValuePair("email", "test@gmail.com"));
-        params.add(new BasicNameValuePair("dob", "2000-01-01"));
-        params.add(new BasicNameValuePair("firstname", "Test"));
+        params.add(new BasicNameValuePair("mrn", mrn));
+        params.add(new BasicNameValuePair("email", email));
+        params.add(new BasicNameValuePair("phone", mobile));
+      /*  params.add(new BasicNameValuePair("firstname", "Test"));
         params.add(new BasicNameValuePair("lastname", "Pat2"));
         params.add(new BasicNameValuePair("sex", "1"));
-
+*/
         String response = postData(uri, params);
 
         if (StringUtils.hasLength(response)) {

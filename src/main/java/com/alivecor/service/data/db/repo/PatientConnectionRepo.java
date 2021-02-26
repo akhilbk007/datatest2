@@ -14,5 +14,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
+//    PatientConnection findByPatientProfileIdandStatus(String patientProfileId);
+
 
 }
