@@ -1,16 +1,22 @@
-/*
+
 package com.alivecor.service.api.controller;
 
 
+import com.alivecor.service.data.db.model.PatientProfile;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
+import com.alivecor.service.data.dto.resources.PatientRequest;
 import com.alivecor.service.data.service.PatientProfileService;
 import com.alivecor.service.data.service.PatientService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/patients")
 public class PatientApi {
+
+    private static final Logger logger = LoggerFactory.getLogger(PatientApi.class);
 
     @Autowired
     private PatientService patientService;
@@ -25,10 +31,11 @@ public class PatientApi {
         return patient;
     }
 
-    @PutMapping("/patient/{mrn}")
-    public void updatePatient(@PathVariable(name="mrn")String mrn, @RequestBody PatientProfile patient ,String topUp)
+    @PutMapping("/{mrn}")
+    public void updatePatient(@PathVariable(name="mrn")String mrn, @RequestBody PatientRequest patient)
     {
-        patientProfileService.updatePatient(mrn,patient,topUp);
+        logger.info("Update patient --->{}", patient);
+        patientProfileService.updatePatient(mrn,patient);
     }
 }
-*/
+
