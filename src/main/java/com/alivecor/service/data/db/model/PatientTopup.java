@@ -11,7 +11,7 @@ import javax.persistence.TemporalType;
 import java.util.Date;
 
 @Entity
-@Table(name = "patient_profile")
+@Table(name = "patient_topup")
 public class PatientTopup {
 
     @Id

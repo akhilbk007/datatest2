@@ -7,6 +7,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
 
 @Entity
 @Table(name = "ecg_history")
@@ -32,17 +35,8 @@ public class EcgHistory {
     @ManyToOne
     private ConnectionPlan plan;
 
-    @Override
-    public String toString() {
-        return "EcgHistory{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", timestamp=" + timestamp +
-            ", deviceSerial='" + deviceSerial + '\'' +
-            ", plan=" + plan +
-            ", recordingId='" + recordingId + '\'' +
-            '}';
-    }
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date creationDate;
 
     public String getRecordingId() {
         return recordingId;
@@ -100,4 +94,24 @@ public class EcgHistory {
         this.plan = plan;
     }
 
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+    }
+
+    @Override
+    public String toString() {
+        return "EcgHistory{" +
+            "id=" + id +
+            ", patientId='" + patientId + '\'' +
+            ", timestamp=" + timestamp +
+            ", deviceSerial='" + deviceSerial + '\'' +
+            ", plan=" + plan +
+            ", creationDate=" + creationDate +
+            ", recordingId='" + recordingId + '\'' +
+            '}';
+    }
 }

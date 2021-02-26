@@ -1,7 +1,5 @@
 package com.alivecor.service.data.db.model;
 
-import com.alivecor.service.util.definition.PlanStatus;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -27,14 +25,8 @@ public class ConnectionPlan {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "connection_status")
-    private boolean connectionStatus;
-
-    @Column(name = "status")
-    private PlanStatus status;
-
-    @Column(name = "ecg_from_plan")
-    private Integer ecgFromPlan;
+    @Column(name = "is_active")
+    private boolean isActive;
 
     @Override
     public String toString() {
@@ -44,26 +36,8 @@ public class ConnectionPlan {
             ", maxEcg=" + maxEcg +
             ", duration=" + duration +
             ", name='" + name + '\'' +
-            ", connectionStatus=" + connectionStatus +
-            ", status=" + status +
-            ", ecgFromPlan=" + ecgFromPlan +
+            ", isActive=" + isActive +
             '}';
-    }
-
-    public PlanStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PlanStatus status) {
-        this.status = status;
-    }
-
-    public Integer getEcgFromPlan() {
-        return ecgFromPlan;
-    }
-
-    public void setEcgFromPlan(Integer ecgFromPlan) {
-        this.ecgFromPlan = ecgFromPlan;
     }
 
     public ConnectionPlan() {
@@ -107,14 +81,6 @@ public class ConnectionPlan {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public boolean isConnectionStatus() {
-        return connectionStatus;
-    }
-
-    public void setConnectionStatus(boolean connectionStatus) {
-        this.connectionStatus = connectionStatus;
     }
 
 }

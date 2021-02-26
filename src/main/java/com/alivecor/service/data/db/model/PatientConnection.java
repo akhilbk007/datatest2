@@ -1,5 +1,7 @@
 package com.alivecor.service.data.db.model;
 
+import com.alivecor.service.util.definition.PlanStatus;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -7,6 +9,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
 
 @Entity
 @Table(name = "patient_connection")
@@ -38,14 +43,24 @@ public class PatientConnection {
    /* @ManyToOne
     ConnectionPlan plan;*/
 
-    @Column(name = "is_active")
-    boolean isActive;
+    @Column(name = "connection_status")
+    boolean connectionStatus;
 
     @Column(name = "end_date")
     private long endDate;
 
     @ManyToOne
     private PatientProfile patientProfile;
+
+    private PlanStatus status;
+
+    private Integer ecgFromPlan;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date startDateTimestamp;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date endDateTimestamp;
 
     public PatientConnection() {
     }
@@ -108,11 +123,11 @@ public class PatientConnection {
 
 
     public boolean isActive() {
-        return isActive;
+        return connectionStatus;
     }
 
     public void setActive(boolean active) {
-        isActive = active;
+        connectionStatus = active;
     }
 
     public long getEndDate() {
@@ -121,6 +136,54 @@ public class PatientConnection {
 
     public void setEndDate(long endDate) {
         this.endDate = endDate;
+    }
+
+    public boolean isConnectionStatus() {
+        return connectionStatus;
+    }
+
+    public void setConnectionStatus(boolean connectionStatus) {
+        this.connectionStatus = connectionStatus;
+    }
+
+    public PatientProfile getPatientProfile() {
+        return patientProfile;
+    }
+
+    public void setPatientProfile(PatientProfile patientProfile) {
+        this.patientProfile = patientProfile;
+    }
+
+    public PlanStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(PlanStatus status) {
+        this.status = status;
+    }
+
+    public Integer getEcgFromPlan() {
+        return ecgFromPlan;
+    }
+
+    public void setEcgFromPlan(Integer ecgFromPlan) {
+        this.ecgFromPlan = ecgFromPlan;
+    }
+
+    public Date getStartDateTimestamp() {
+        return startDateTimestamp;
+    }
+
+    public void setStartDateTimestamp(Date startDateTimestamp) {
+        this.startDateTimestamp = startDateTimestamp;
+    }
+
+    public Date getEndDateTimestamp() {
+        return endDateTimestamp;
+    }
+
+    public void setEndDateTimestamp(Date endDateTimestamp) {
+        this.endDateTimestamp = endDateTimestamp;
     }
 
     @Override
@@ -132,8 +195,13 @@ public class PatientConnection {
             ", ecgConsumed=" + ecgConsumed +
             ", ecgLeft=" + ecgLeft +
             ", plan=" + plan +
-            ", isActive=" + isActive +
+            ", connectionStatus=" + connectionStatus +
             ", endDate=" + endDate +
+            ", patientProfile=" + patientProfile +
+            ", status=" + status +
+            ", ecgFromPlan=" + ecgFromPlan +
+            ", startDateTimestamp=" + startDateTimestamp +
+            ", endDateTimestamp=" + endDateTimestamp +
             '}';
     }
 }

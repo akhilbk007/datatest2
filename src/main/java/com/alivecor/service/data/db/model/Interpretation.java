@@ -1,6 +1,15 @@
 package com.alivecor.service.data.db.model;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
 
 @Entity
 @Table(name = "interpretation")
@@ -22,6 +31,9 @@ public class Interpretation {
     @Column(name = "remarks")
     private String remarks;
 
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date creationDate;
+
     public Interpretation() {
     }
 
@@ -35,16 +47,6 @@ public class Interpretation {
 
     public EcgHistory getHistory() {
         return history;
-    }
-
-    @Override
-    public String toString() {
-        return "Interpretation{" +
-                "id=" + id +
-                ", history=" + history +
-                ", timestamp=" + timestamp +
-                ", remarks='" + remarks + '\'' +
-                '}';
     }
 
     public void setHistory(EcgHistory history) {
@@ -67,4 +69,22 @@ public class Interpretation {
         this.remarks = remarks;
     }
 
+    public Date getCreationDate() {
+        return creationDate;
+    }
+
+    public void setCreationDate(Date creationDate) {
+        this.creationDate = creationDate;
+    }
+
+    @Override
+    public String toString() {
+        return "Interpretation{" +
+            "id=" + id +
+            ", history=" + history +
+            ", timestamp=" + timestamp +
+            ", remarks='" + remarks + '\'' +
+            ", creationDate=" + creationDate +
+            '}';
+    }
 }
