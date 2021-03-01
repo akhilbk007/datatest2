@@ -56,11 +56,11 @@ public class SmsApi {
         logger.info(deviceInfoDto.getSerialNumber());
     }
 
-    @PostMapping(value = "/patient")
+   /* @PostMapping(value = "/patient")
     public void createPatientInKardia() {
         postClient.createKardiaPatient();
     }
-
+*/
     @PostMapping(value = "/mobile-user")
     public void createKardiaMobileUser() {
         postClient.createKardiaMobileUser();

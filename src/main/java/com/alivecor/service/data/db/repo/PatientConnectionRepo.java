@@ -1,7 +1,9 @@
 package com.alivecor.service.data.db.repo;
 
 import com.alivecor.service.data.db.model.PatientConnection;
+import com.alivecor.service.data.db.model.PatientProfile;
 import com.alivecor.service.data.dto.resource.PatientResource;
+import com.alivecor.service.util.definition.PlanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -16,14 +18,15 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
-    @Query(value = "SELECT NEW com.alivecor.service.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
-        "From PatientConnection patientConnection " +
-        "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
-        "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
-        "LEFT JOIN PatientTopup patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
-        "WHERE patientConnection.status = 0 " +
-        "AND patientProfile.mrn = :mrn")
-    PatientResource fetchPatient(String mrn);
+    PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
 
+    @Query(value = "SELECT NEW com.alivecor.service.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
+            "From PatientConnection patientConnection " +
+            "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
+            "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
+            "LEFT JOIN PatientTopup patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
+            "WHERE patientConnection.status = 0 " +
+            "AND patientProfile.mrn = :mrn")
+    PatientResource fetchPatient(String mrn);
 
 }
