@@ -82,17 +82,25 @@ public class PostClient {
         return data;
     }
 
-    public void createKardiaPatient(String mrn,String mobile,String email) {
+    public void createKardiaPatient(String mrn,String mobile,String email,String dob) {
+
+        logger.info("Inside create kardia patient client --->{}", mrn,mobile,email,dob);
         String uri = "patients";
         List<NameValuePair> params = new ArrayList<>();
         params.add(new BasicNameValuePair("mrn", mrn));
+        params.add(new BasicNameValuePair("dob", dob));
         params.add(new BasicNameValuePair("email", email));
         params.add(new BasicNameValuePair("phone", mobile));
+
+        logger.info("Inside create kardia patient client --->{}", params);
+
+
       /*  params.add(new BasicNameValuePair("firstname", "Test"));
         params.add(new BasicNameValuePair("lastname", "Pat2"));
         params.add(new BasicNameValuePair("sex", "1"));
 */
         String response = postData(uri, params);
+        logger.info("Inside create kardia patient client --->{}", response);
 
         if (StringUtils.hasLength(response)) {
             logger.info("Kardia's Create Patient Response ---> {}", response);
@@ -113,4 +121,76 @@ public class PostClient {
             logger.info("Kardia's create mobile user Response ---> {}", response);
         }
     }
+//    ################################
+
+
+    public List<NameValuePair> postDataKpro(String uri, List<NameValuePair> params) {
+
+        List<NameValuePair> data = params;
+
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+
+            RequestConfig requestConfig = RequestConfig.custom()
+//                .setProxy(proxy)
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
+            HttpPost httpPost = new HttpPost(url + uri);
+
+            httpPost.setConfig(requestConfig);
+            httpPost.setHeader("Accept-Charset", "utf-8");
+            httpPost.setHeader("Accept", "application/json;charset=UTF-8");
+
+            httpPost.setHeader("Authorization", "Basic " + Base64Utils
+                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
+
+            logger.info("final url from post data: {}", httpPost.getURI());
+
+            httpPost.setEntity(new UrlEncodedFormEntity(params));
+
+            CloseableHttpResponse response = client.execute(httpPost);
+
+            HttpEntity entity = response.getEntity();
+
+            logger.info("Status --> {}", response.getStatusLine().toString());
+            logger.info("Response --> {}", response.toString());
+
+           /* if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                data = EntityUtils.toString(entity);
+            }*/
+            logger.debug("data----->{}", data);
+            return data;
+        } catch (SocketTimeoutException ex) {
+            logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
+        } catch (Throwable ex) {
+            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
+        }
+        return data;
+    }
+
+    public void createKardiaPatientKpro(String mrn,String mobile,String email,String dob) {
+
+        logger.info("Inside create kardia patient client --->{}", mrn,mobile,email,dob);
+        String uri = "patients";
+        List<NameValuePair> params = new ArrayList<>();
+        params.add(new BasicNameValuePair("mrn", mrn));
+        params.add(new BasicNameValuePair("dob", dob));
+        params.add(new BasicNameValuePair("email", email));
+        params.add(new BasicNameValuePair("phone", mobile));
+
+        logger.info("Inside create kardia patient client --->{}", params);
+
+
+      /*  params.add(new BasicNameValuePair("firstname", "Test"));
+        params.add(new BasicNameValuePair("lastname", "Pat2"));
+        params.add(new BasicNameValuePair("sex", "1"));
+*/
+        List<NameValuePair> response = postDataKpro(uri, params);
+        logger.info("Inside create kardia patient client --->{}", response);
+
+        if (StringUtils.hasLength(String.valueOf(response))) {
+            logger.info("Kardia's Create Patient Response ---> {}", response);
+        }
+    }
+
 }

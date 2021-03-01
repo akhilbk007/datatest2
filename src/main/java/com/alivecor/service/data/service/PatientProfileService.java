@@ -39,7 +39,8 @@ public class PatientProfileService {
         logger.info("Patient profile -->{}", patientProfile);
         if(patientProfile!=null)
         {
-           postClient.createKardiaPatient(patient.getMrn(),patient.getPhone(),patient.getEmail());
+            String dob = patientProfile.getDob();
+           postClient.createKardiaPatient(patient.getMrn(),patient.getPhone(),patient.getEmail(),dob);
             patientProfile.setMrn(patient.getMrn());
             patientProfile.setPhone(patient.getPhone());
             patientProfile.setEmail(patient.getEmail());
