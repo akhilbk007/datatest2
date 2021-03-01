@@ -1,7 +1,9 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.service.data.db.repo.PatientConnectionRepo;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
+import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,8 @@ public class PatientService {
     @Autowired
     private GetClient getClient;
 
+    @Autowired
+    private PatientConnectionRepo patientConnectionRepo;
 
     public PatientDto getPatient(String patientId) {
     /* PatientDto patientDto = new PatientDto();
@@ -25,14 +29,17 @@ public class PatientService {
         patientDto.setLastName("Rajan");
         patientDto.setMrn("test-001");
         return patientDto;*/
-     return getClient.getPatient(patientId);
+        return getClient.getPatient(patientId);
     }
 
     @Autowired
     private MedantaGetClient medantaGetClient;
 
-    public MedantaPatientInfoDto searchMedantaPatient(String patientUHID)
-    {
+    public MedantaPatientInfoDto searchMedantaPatient(String patientUHID) {
         return medantaGetClient.getPatient(patientUHID);
+    }
+
+    public PatientResource fetchPatient(String mrn) {
+        return patientConnectionRepo.fetchPatient(mrn);
     }
 }

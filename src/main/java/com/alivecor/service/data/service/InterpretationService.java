@@ -88,13 +88,18 @@ InterpretationService {
             String eventCode = "";
             String mailSubject = "";
 
-            if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue())) {
+            if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue()) ||
+                remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
                 eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
                 mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
-            } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue())) {
+
+            } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue()) ||
+                remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
                 eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
                 mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
-            } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue())) {
+
+            } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue()) ||
+                remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
                 eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
                 mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
 
@@ -137,10 +142,9 @@ InterpretationService {
                 String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
                 if (template != null) {
                     String message = emailTemplate.getTemplate().replace("__name__",
-                            patientDto.getFirstName() + " " + patientDto.getLastName());
+                        patientDto.getFirstName() + " " + patientDto.getLastName());
                     String recieverMail = patientDto.getEmail();
                     String ccEmail = null;
-//            String subject = "New Interpretation";
                     MandrillMessage mandrillMessage = new MandrillMessage();
                     mandrillMessage.setHtml(message);
                     emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
@@ -149,14 +153,15 @@ InterpretationService {
                     }
                 }
             }
+
             if (patientDto.getMobileNo() != null) {
                 SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                 if (templateSms != null) {
                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                            patientDto.getFirstName() + " " + patientDto.getLastName());
-                    smsService.sendSms(smsTemplate.getTemplateId(), Utils.encodeMessage(smsMessage),
-                            Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                        patientDto.getFirstName() + " " + patientDto.getLastName());
+                    smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
+                        Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
                 }
             }
         }

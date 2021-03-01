@@ -48,7 +48,7 @@ public class GetClient {
         String uri = "patients/" + patientId;
         String patientData = getData(uri);
         //PatientDto patientDto = gson.fromJson(patientData, type);
-      //  logger.info("patientDto : {}", patientDto.toString());
+        //  logger.info("patientDto : {}", patientDto.toString());
 
         if (StringUtils.hasLength(patientData)) {
             PatientDto patientDto = gson.fromJson(patientData, type);
@@ -75,7 +75,7 @@ public class GetClient {
             Ecg ecgDto = gson.fromJson(ecgData, type);
 
             if (ecgDto != null) {
-                logger.info("ecgDto : {}", ecgDto.toString());
+//                logger.info("ecgDto : {}", ecgDto.toString());
                 return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
             logger.warn("Device info not found in ecg object");
@@ -118,9 +118,9 @@ public class GetClient {
 
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
-                    .setSocketTimeout(socketTimeOut)
-                    .setConnectTimeout(connectionTimeOut)
-                    .build();
+                .setSocketTimeout(socketTimeOut)
+                .setConnectTimeout(connectionTimeOut)
+                .build();
             HttpGet get = new HttpGet(url + uri);
 
             get.setConfig(requestConfig);
@@ -128,7 +128,7 @@ public class GetClient {
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
 
             get.setHeader("Authorization", "Basic " + Base64Utils
-                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
+                .encodeToString((apiKey + ":").getBytes(UTF_8)));
 
             logger.info("final url from get data: {}", get.getURI());
             CloseableHttpResponse response = client.execute(get);
@@ -138,7 +138,7 @@ public class GetClient {
             if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
             }
-            logger.debug("data----->{}", data);
+//            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());

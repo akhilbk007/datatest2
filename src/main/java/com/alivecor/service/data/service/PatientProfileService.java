@@ -1,8 +1,5 @@
-/*
-
 package com.alivecor.service.data.service;
 
-import com.alivecor.service.api.controller.PatientApi;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
 import com.alivecor.service.data.db.model.PatientTopup;
@@ -23,41 +20,39 @@ public class PatientProfileService {
     private static final Logger logger = LoggerFactory.getLogger(PatientProfileService.class);
 
     @Autowired
-     private PatientProfileRepo patientProfileRepo;
+    private PatientProfileRepo patientProfileRepo;
 
-     @Autowired
-     private PostClient postClient;
+    @Autowired
+    private PostClient postClient;
 
-     @Autowired
-     private PatientTopupRepo patientTopupRepo;
+    @Autowired
+    private PatientTopupRepo patientTopupRepo;
 
-     @Autowired
-     private PatientConnectionRepo patientConnectionRepo;
+    @Autowired
+    private PatientConnectionRepo patientConnectionRepo;
 
-     public void updatePatient(String mrn, PatientRequest patient) {
+    public void updatePatient(String mrn, PatientRequest patient) {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         logger.info("Patient profile -->{}", patientProfile);
-        if(patientProfile!=null)
-        {
+        if (patientProfile != null) {
             String dob = patientProfile.getDob();
-           postClient.createKardiaPatient(patient.getMrn(),patient.getPhone(),patient.getEmail(),dob);
+            postClient.createKardiaPatient(patient.getMrn(), patient.getPhone(), patient.getEmail(), dob);
             patientProfile.setMrn(patient.getMrn());
             patientProfile.setPhone(patient.getPhone());
             patientProfile.setEmail(patient.getEmail());
             patientProfile.setSms(patient.isSms());
             patientProfile.setEmail(patient.isEmail());
             patientProfileRepo.save(patientProfile);
-            logger.info("Patient Profile object saved---->{}",patientProfile);
+            logger.info("Patient Profile object saved---->{}", patientProfile);
             Long patientProfileId = patientProfile.getId();
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile, PlanStatus.ACTIVE);
-           Long patientConnectionId = patientConnection.getId();
+            Long patientConnectionId = patientConnection.getId();
             PatientTopup patientTopUpHistory = patientTopupRepo.findByPatientConnectionId(patientConnectionId);
-           patientTopUpHistory.setEcgTopup(patient.getEcgTopup());
-           patientTopupRepo.save(patientTopUpHistory);
+            patientTopUpHistory.setEcgTopup(patient.getEcgTopup());
+            patientTopupRepo.save(patientTopUpHistory);
 
         }
     }
 }
 
-*/

@@ -54,7 +54,7 @@ public class EcgHistoryService {
     private DeviceInfoService deviceInfoService;
 
     @Value("${alivecor.ops.emailids}")
-    private String opsTeam;
+    private String opsTeamEmails;
 
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
@@ -104,66 +104,68 @@ public class EcgHistoryService {
             logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
             ecgHistoryRepo.save(ecgHistory);
 
+            /**
+             * Fetch patient data and set it in variables for further use
+             */
             PatientDto patientDto = patientService.getPatient(patientId);
+            String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
+                patientDto.getMobileNo();
+            String email = patientDto.getEmail();
+            String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
+            String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
+            String patientFullName = firstName + " " + lastName;
 
+            /**
+             * Send sms and email for acknowledgement of ecg
+             */
             if (patientDto != null) {
-                SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
-                if (patientDto.getMobileNo() != null) {
+                if (mobileNo != null) {
+                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                     if (smsTemplate != null) {
-                        String message = smsTemplate.getTemplate().replace("__name__",
-                                patientDto.getFirstName() + " " + patientDto.getLastName());
-
-                        logger.info("before message--->{}", message);
-                        message = Utils.encodeMessage(message);
-                        logger.info("after message--->{}", message);
-
-                        smsService.sendSms(smsTemplate.getTemplateId(), message,
-                                Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                        smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                     }
                 }
-                if (patientDto.getEmail() != null) {
+
+                if (email != null) {
                     EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                     String template = emailTemplate.getTemplate();
-
-                    if (patientDto.getEmail() != null) {
-                        if (template != null) {
-                            String message = emailTemplate.getTemplate().replace("__name__",
-                                    patientDto.getFirstName() + " " + patientDto.getLastName());
-
-                            String recieverMail = patientDto.getEmail();
-                            MandrillMessage mandrillMessage = new MandrillMessage();
-                            mandrillMessage.setHtml(message);
-
-                            emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
-                            if (isEnableForOps) {
-                                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
-                            }
+                    if (template != null) {
+                        String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
+                        MandrillMessage mandrillMessage = new MandrillMessage();
+                        mandrillMessage.setHtml(message);
+                        emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING
+                            .getMailSubject());
+                        if (isEnableForOps) {
+                            emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
+                                NEW_RECORDING.getMailSubject());
                         }
                     }
-                    if (isAlertNeeded) {
+                }
+                /**
+                 * Need to send alerts on the bass of some conditions
+                 */
+                if (isAlertNeeded) {
+                    if (mobileNo != null) {
                         SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-                        if (alertSmsTemplate != null) {
-                            String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
-                                    patientDto.getFirstName() + " " + patientDto.getLastName());
-
-                            logger.info("Alert message before--->{}", alertMessage);
-                            alertMessage = Utils.encodeMessage(alertMessage);
-                            logger.info("Alert message After--->{}", alertMessage);
-                            smsService.sendSms(smsTemplate.getTemplateId(), alertMessage,
-                                    Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                        if (mobileNo != null && alertSmsTemplate != null) {
+                            String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
+                            smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                         }
+                    }
 
-
+                    if (email != null) {
                         EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                         if (alertEmailTemplate != null) {
-                            String message = alertEmailTemplate.getTemplate().replace("__name__", patientDto.getFirstName() + " "
-                                    + patientDto.getLastName());
+                            String message = alertEmailTemplate.getTemplate().replace("__name__", patientFullName);
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
-                            emailService.sendEmailExample(patientDto.getEmail(), ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
-                            logger.info("Ops team emails --->", opsTeam);
+                            emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT.
+                                getMailSubject());
+                            logger.info("Ops team emails --->{}", opsTeamEmails);
                             if (isEnableForOps) {
-                                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.ALERT.getMailSubject());
+                                emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent
+                                    .ALERT.getMailSubject());
                             }
                         }
                     }
