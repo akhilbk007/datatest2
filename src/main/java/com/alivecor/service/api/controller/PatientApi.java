@@ -2,10 +2,9 @@
 package com.alivecor.service.api.controller;
 
 
-import com.alivecor.service.data.db.model.PatientProfile;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
-import com.alivecor.service.data.dto.resources.PatientRequest;
-import com.alivecor.service.data.service.PatientProfileService;
+/*import com.alivecor.service.data.dto.resources.PatientRequest;
+import com.alivecor.service.data.service.PatientProfileService;*/
 import com.alivecor.service.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,8 +20,8 @@ public class PatientApi {
     @Autowired
     private PatientService patientService;
 
-    @Autowired
-    private PatientProfileService patientProfileService;
+  /*  @Autowired
+    private PatientProfileService patientProfileService;*/
 
     @GetMapping("/medanta-patient/{patientUhid}")
     public MedantaPatientInfoDto searchMedantaPatient(@PathVariable(name ="patientUhid") String patientUhid)
@@ -31,11 +30,11 @@ public class PatientApi {
         return patient;
     }
 
-    @PutMapping("/{mrn}")
+  /*  @PutMapping("/{mrn}")
     public void updatePatient(@PathVariable(name="mrn")String mrn, @RequestBody PatientRequest patient)
     {
         logger.info("Update patient --->{}", patient);
         patientProfileService.updatePatient(mrn,patient);
-    }
+    }*/
 }
 
