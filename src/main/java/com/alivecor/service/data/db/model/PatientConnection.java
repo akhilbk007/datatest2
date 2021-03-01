@@ -121,11 +121,6 @@ public class PatientConnection {
         this.plan = plan;
     }
 
-
-    public boolean isActive() {
-        return connectionStatus;
-    }
-
     public void setActive(boolean active) {
         connectionStatus = active;
     }
@@ -138,7 +133,7 @@ public class PatientConnection {
         this.endDate = endDate;
     }
 
-    public boolean isConnectionStatus() {
+    public boolean getConnectionStatus() {
         return connectionStatus;
     }
 

@@ -16,7 +16,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
-    @Query(value = "SELECT com.alivecor.service.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
+    @Query(value = "SELECT NEW com.alivecor.service.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
         "From PatientConnection patientConnection " +
         "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
         "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +

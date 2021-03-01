@@ -12,25 +12,25 @@ public class PatientResource {
     private Integer sex;
     private String phone;
     private String email;
-    private String connectionCode;
-    private Integer ecgAllowed;   //Max ecg of plan + Topup
+    private String connectionTemplateId;
+    private Integer ecgAllowed;
     private Integer ecgConsumed;
     private Integer ecgLeft;
     private Long startDate;
     private Long endDate;
     private boolean isSms;
     private boolean isEmail;
-    private boolean isActive;
+    private boolean connectionStatus;
     private Integer ecgTopup;
 
     public PatientResource() {
     }
 
     public PatientResource(String mrn, String firstName, String lastName, String dob,
-                           Integer sex, String phone, String email, String connectionCode,
+                           Integer sex, String phone, String email, String connectionTemplateId,
                            Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
                            Long startDate, Long endDate, boolean isSms, boolean isEmail,
-                           boolean isActive, Integer ecgTopup) {
+                           boolean connectionStatus, Integer ecgTopup) {
         this.mrn = mrn;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -38,7 +38,7 @@ public class PatientResource {
         this.sex = sex;
         this.phone = phone;
         this.email = email;
-        this.connectionCode = connectionCode;
+        this.connectionTemplateId = connectionTemplateId;
         this.ecgAllowed = ecgAllowed;
         this.ecgConsumed = ecgConsumed;
         this.ecgLeft = ecgLeft;
@@ -46,11 +46,11 @@ public class PatientResource {
         this.endDate = endDate;
         this.isSms = isSms;
         this.isEmail = isEmail;
-        this.isActive = isActive;
+        this.connectionStatus = connectionStatus;
         this.ecgTopup = ecgTopup;
     }
 
-    public PatientResource(Long id, PatientConnection patientConnection,
+    public PatientResource(PatientConnection patientConnection,
                            PatientTopup patientTopup) {
         this.mrn = patientConnection.getPatientProfile().getMrn();
         this.firstName = patientConnection.getPatientProfile().getFirstName();
@@ -59,7 +59,7 @@ public class PatientResource {
         this.sex = patientConnection.getPatientProfile().getSex();
         this.phone = patientConnection.getPatientProfile().getPhone();
         this.email = patientConnection.getPatientProfile().getEmail();
-        this.connectionCode = patientConnection.getPlan().getConnectionCode();
+        this.connectionTemplateId = patientConnection.getPlan().getConnectionCode();
         if (patientTopup != null) {
             this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopup.getEcgTopup();
         } else {
@@ -74,6 +74,7 @@ public class PatientResource {
         if (patientTopup != null) {
             this.ecgTopup = patientTopup.getEcgTopup();
         }
+        this.connectionStatus = patientConnection.getConnectionStatus();
     }
 
     public String getMrn() {
@@ -132,12 +133,12 @@ public class PatientResource {
         this.email = email;
     }
 
-    public String getConnectionCode() {
-        return connectionCode;
+    public String getConnectionTemplateId() {
+        return connectionTemplateId;
     }
 
-    public void setConnectionCode(String connectionCode) {
-        this.connectionCode = connectionCode;
+    public void setConnectionTemplateId(String connectionTemplateId) {
+        this.connectionTemplateId = connectionTemplateId;
     }
 
     public Integer getEcgAllowed() {
@@ -180,7 +181,7 @@ public class PatientResource {
         this.endDate = endDate;
     }
 
-    public boolean isSms() {
+    public boolean getIsSms() {
         return isSms;
     }
 
@@ -188,7 +189,7 @@ public class PatientResource {
         isSms = sms;
     }
 
-    public boolean isEmail() {
+    public boolean getIsEmail() {
         return isEmail;
     }
 
@@ -196,12 +197,12 @@ public class PatientResource {
         isEmail = email;
     }
 
-    public boolean isActive() {
-        return isActive;
+    public boolean getConnectionStatus() {
+        return connectionStatus;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setConnectionStatus(boolean connectionStatus) {
+        this.connectionStatus = connectionStatus;
     }
 
     public Integer getEcgTopup() {
@@ -210,6 +211,29 @@ public class PatientResource {
 
     public void setEcgTopup(Integer ecgTopup) {
         this.ecgTopup = ecgTopup;
+    }
+
+    @Override
+    public String toString() {
+        return "PatientResource{" +
+            "mrn='" + mrn + '\'' +
+            ", firstName='" + firstName + '\'' +
+            ", lastName='" + lastName + '\'' +
+            ", dob='" + dob + '\'' +
+            ", sex=" + sex +
+            ", phone='" + phone + '\'' +
+            ", email='" + email + '\'' +
+            ", connectionCode='" + connectionTemplateId + '\'' +
+            ", ecgAllowed=" + ecgAllowed +
+            ", ecgConsumed=" + ecgConsumed +
+            ", ecgLeft=" + ecgLeft +
+            ", startDate=" + startDate +
+            ", endDate=" + endDate +
+            ", isSms=" + isSms +
+            ", isEmail=" + isEmail +
+            ", isActive=" + connectionStatus +
+            ", ecgTopup=" + ecgTopup +
+            '}';
     }
 }
 
