@@ -16,7 +16,7 @@ logging:
   #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
-    com.alivecore: DEBUG
+    com.alivecor: DEBUG
 server:
   port: 8080
 alivecor:
