@@ -140,7 +140,7 @@ public class EcgHistoryService {
                         String alertMessage = alertSmsTemplate.getTemplate().replace("__name__",
                             patientDto.getFirstName() + " " + patientDto.getLastName());
 
-                        smsService.sendSms(smsTemplate.getTemplateId(), alertMessage,
+                        smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage,
                             Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
                     }
 
