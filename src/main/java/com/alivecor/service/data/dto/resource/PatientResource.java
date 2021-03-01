@@ -1,0 +1,239 @@
+package com.alivecor.service.data.dto.resource;
+
+import com.alivecor.service.data.db.model.PatientConnection;
+import com.alivecor.service.data.db.model.PatientTopup;
+
+public class PatientResource {
+
+    private String mrn;
+    private String firstName;
+    private String lastName;
+    private String dob;
+    private Integer sex;
+    private String phone;
+    private String email;
+    private String connectionTemplateId;
+    private Integer ecgAllowed;
+    private Integer ecgConsumed;
+    private Integer ecgLeft;
+    private Long startDate;
+    private Long endDate;
+    private boolean isSms;
+    private boolean isEmail;
+    private boolean connectionStatus;
+    private Integer ecgTopup;
+
+    public PatientResource() {
+    }
+
+    public PatientResource(String mrn, String firstName, String lastName, String dob,
+                           Integer sex, String phone, String email, String connectionTemplateId,
+                           Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
+                           Long startDate, Long endDate, boolean isSms, boolean isEmail,
+                           boolean connectionStatus, Integer ecgTopup) {
+        this.mrn = mrn;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.dob = dob;
+        this.sex = sex;
+        this.phone = phone;
+        this.email = email;
+        this.connectionTemplateId = connectionTemplateId;
+        this.ecgAllowed = ecgAllowed;
+        this.ecgConsumed = ecgConsumed;
+        this.ecgLeft = ecgLeft;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.isSms = isSms;
+        this.isEmail = isEmail;
+        this.connectionStatus = connectionStatus;
+        this.ecgTopup = ecgTopup;
+    }
+
+    public PatientResource(PatientConnection patientConnection,
+                           PatientTopup patientTopup) {
+        this.mrn = patientConnection.getPatientProfile().getMrn();
+        this.firstName = patientConnection.getPatientProfile().getFirstName();
+        this.lastName = patientConnection.getPatientProfile().getLastName();
+        this.dob = patientConnection.getPatientProfile().getDob();
+        this.sex = patientConnection.getPatientProfile().getSex();
+        this.phone = patientConnection.getPatientProfile().getPhone();
+        this.email = patientConnection.getPatientProfile().getEmail();
+        this.connectionTemplateId = patientConnection.getPlan().getConnectionCode();
+        if (patientTopup != null) {
+            this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopup.getEcgTopup();
+        } else {
+            this.ecgAllowed = patientConnection.getEcgFromPlan();
+        }
+        this.ecgConsumed = patientConnection.getEcgConsumed();
+        this.ecgLeft = patientConnection.getEcgLeft();
+        this.startDate = patientConnection.getStartDate();
+        this.endDate = patientConnection.getEndDate();
+        this.isEmail = patientConnection.getPatientProfile().isEmail();
+        this.isSms = patientConnection.getPatientProfile().isSms();
+        if (patientTopup != null) {
+            this.ecgTopup = patientTopup.getEcgTopup();
+        }
+        this.connectionStatus = patientConnection.getConnectionStatus();
+    }
+
+    public String getMrn() {
+        return mrn;
+    }
+
+    public void setMrn(String mrn) {
+        this.mrn = mrn;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getDob() {
+        return dob;
+    }
+
+    public void setDob(String dob) {
+        this.dob = dob;
+    }
+
+    public Integer getSex() {
+        return sex;
+    }
+
+    public void setSex(Integer sex) {
+        this.sex = sex;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getConnectionTemplateId() {
+        return connectionTemplateId;
+    }
+
+    public void setConnectionTemplateId(String connectionTemplateId) {
+        this.connectionTemplateId = connectionTemplateId;
+    }
+
+    public Integer getEcgAllowed() {
+        return ecgAllowed;
+    }
+
+    public void setEcgAllowed(Integer ecgAllowed) {
+        this.ecgAllowed = ecgAllowed;
+    }
+
+    public Integer getEcgConsumed() {
+        return ecgConsumed;
+    }
+
+    public void setEcgConsumed(Integer ecgConsumed) {
+        this.ecgConsumed = ecgConsumed;
+    }
+
+    public Integer getEcgLeft() {
+        return ecgLeft;
+    }
+
+    public void setEcgLeft(Integer ecgLeft) {
+        this.ecgLeft = ecgLeft;
+    }
+
+    public Long getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Long startDate) {
+        this.startDate = startDate;
+    }
+
+    public Long getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(Long endDate) {
+        this.endDate = endDate;
+    }
+
+    public boolean getIsSms() {
+        return isSms;
+    }
+
+    public void setSms(boolean sms) {
+        isSms = sms;
+    }
+
+    public boolean getIsEmail() {
+        return isEmail;
+    }
+
+    public void setEmail(boolean email) {
+        isEmail = email;
+    }
+
+    public boolean getConnectionStatus() {
+        return connectionStatus;
+    }
+
+    public void setConnectionStatus(boolean connectionStatus) {
+        this.connectionStatus = connectionStatus;
+    }
+
+    public Integer getEcgTopup() {
+        return ecgTopup;
+    }
+
+    public void setEcgTopup(Integer ecgTopup) {
+        this.ecgTopup = ecgTopup;
+    }
+
+    @Override
+    public String toString() {
+        return "PatientResource{" +
+            "mrn='" + mrn + '\'' +
+            ", firstName='" + firstName + '\'' +
+            ", lastName='" + lastName + '\'' +
+            ", dob='" + dob + '\'' +
+            ", sex=" + sex +
+            ", phone='" + phone + '\'' +
+            ", email='" + email + '\'' +
+            ", connectionCode='" + connectionTemplateId + '\'' +
+            ", ecgAllowed=" + ecgAllowed +
+            ", ecgConsumed=" + ecgConsumed +
+            ", ecgLeft=" + ecgLeft +
+            ", startDate=" + startDate +
+            ", endDate=" + endDate +
+            ", isSms=" + isSms +
+            ", isEmail=" + isEmail +
+            ", isActive=" + connectionStatus +
+            ", ecgTopup=" + ecgTopup +
+            '}';
+    }
+}
+

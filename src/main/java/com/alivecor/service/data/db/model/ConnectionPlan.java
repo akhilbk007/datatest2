@@ -28,6 +28,18 @@ public class ConnectionPlan {
     @Column(name = "is_active")
     private boolean isActive;
 
+    @Override
+    public String toString() {
+        return "ConnectionPlan{" +
+            "id=" + id +
+            ", connectionCode='" + connectionCode + '\'' +
+            ", maxEcg=" + maxEcg +
+            ", duration=" + duration +
+            ", name='" + name + '\'' +
+            ", isActive=" + isActive +
+            '}';
+    }
+
     public ConnectionPlan() {
     }
 
@@ -71,24 +83,5 @@ public class ConnectionPlan {
         this.name = name;
     }
 
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
-    }
-
-    @Override
-    public String toString() {
-        return "ConnectionPlan{" +
-                "id=" + id +
-                ", connectionCode='" + connectionCode + '\'' +
-                ", maxEcg=" + maxEcg +
-                ", duration=" + duration +
-                ", name='" + name + '\'' +
-                ", isActive=" + isActive +
-                '}';
-    }
 }
 
