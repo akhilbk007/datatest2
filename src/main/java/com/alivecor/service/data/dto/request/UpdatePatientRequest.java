@@ -1,6 +1,6 @@
-package com.alivecor.service.data.dto.resources;
+package com.alivecor.service.data.dto.request;
 
-public class PatientRequest {
+public class UpdatePatientRequest {
 
 private String mrn;
 private String phone;
@@ -9,7 +9,7 @@ private boolean isEmail;
 private boolean isSms;
 private int ecgTopup;
 
-    public PatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup) {
+    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup) {
         this.mrn = mrn;
         this.phone = phone;
         this.email = email;
