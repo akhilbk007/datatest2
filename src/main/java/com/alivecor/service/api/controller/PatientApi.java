@@ -27,8 +27,8 @@ public class PatientApi {
     private PatientProfileService patientProfileService;
 
     @GetMapping("/medanta-patient/{patientUhid}")
-    public MedantaPatientInfoDto searchMedantaPatient(@PathVariable(name = "patientUhid") String patientUhid) {
-        MedantaPatientInfoDto patient = patientService.searchMedantaPatient(patientUhid);
+    public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) {
+        MedantaPatientInfoDto patient = patientService.searchPatient(patientUhid);
         return patient;
     }
 
@@ -43,5 +43,7 @@ public class PatientApi {
     public ResponseEntity<PatientResource> fetchPatient(@PathVariable(name = "mrn") String mrn) {
         return new ResponseEntity<>(patientService.fetchPatient(mrn), HttpStatus.OK);
     }
+
+
 }
 

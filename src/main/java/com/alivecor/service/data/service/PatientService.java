@@ -17,6 +17,9 @@ public class PatientService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    @Autowired
+    private MedantaGetClient medantaGetClient;
+
     public PatientDto getPatient(String patientId) {
     /* PatientDto patientDto = new PatientDto();
         patientDto.setPatientId("test-1");
@@ -32,11 +35,9 @@ public class PatientService {
         return getClient.getPatient(patientId);
     }
 
-    @Autowired
-    private MedantaGetClient medantaGetClient;
 
-    public MedantaPatientInfoDto searchMedantaPatient(String patientUHID) {
-        return medantaGetClient.getPatient(patientUHID);
+    public MedantaPatientInfoDto searchPatient(String patientUhid) {
+        return medantaGetClient.getPatient(patientUhid);
     }
 
     public PatientResource fetchPatient(String mrn) {

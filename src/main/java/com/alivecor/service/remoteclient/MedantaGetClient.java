@@ -40,11 +40,11 @@ public class MedantaGetClient {
     Type type = new TypeToken<MedantaPatientInfoDto>() {
     }.getType();
 
-    public MedantaPatientInfoDto getPatient(String patientUHID) {
+    public MedantaPatientInfoDto getPatient(String patientUhid) {
 
         Gson gson = new Gson();
         String uri = "/Patient/GetPatientBasicInformation" ;
-        String patientData = getData(uri, patientUHID);
+        String patientData = getData(uri, patientUhid);
         //PatientDto patientDto = gson.fromJson(patientData, type);
         //  logger.info("patientDto : {}", patientDto.toString());
 
@@ -56,12 +56,12 @@ public class MedantaGetClient {
             }
             return null;
         } else {
-            logger.warn("patientUHID not found in....{}", patientUHID);
+            logger.warn("patientUhid not found in....{}", patientUhid);
             return null;
         }
     }
 
-    public String getData(String uri, String patientUHID) {
+    public String getData(String uri, String patientUhid) {
         String data = null;
         try (CloseableHttpClient client = HttpClients.createDefault()) {
 //            .setDefaultCredentialsProvider(credsProvider).build();) {
@@ -78,8 +78,8 @@ public class MedantaGetClient {
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
             get.setHeader("MedHISAPIRead1", userId);
             get.setHeader("MedHISAPIReadPass1", password);
-            get.setHeader("MedUHID", patientUHID);
-
+            get.setHeader("MedUHID", patientUhid);
+            get.setHeader("Content-length", "0");
           /*  get.setHeader("Authorization", "Basic " + Base64Utils
                     .encodeToString((apiKey + ":").getBytes(UTF_8)));
 */
@@ -100,6 +100,5 @@ public class MedantaGetClient {
         }
         return data;
     }
-
 
 }

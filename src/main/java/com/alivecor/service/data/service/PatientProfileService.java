@@ -46,11 +46,23 @@ public class PatientProfileService {
             patientProfileRepo.save(patientProfile);
             logger.info("Patient Profile object saved---->{}", patientProfile);
             Long patientProfileId = patientProfile.getId();
-            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile, PlanStatus.ACTIVE);
+            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+                                                                                  PlanStatus.ACTIVE);
+           /*
+            For updating existing topup plan
+
             Long patientConnectionId = patientConnection.getId();
-            PatientTopup patientTopUpHistory = patientTopupRepo.findByPatientConnectionId(patientConnectionId);
-            patientTopUpHistory.setEcgTopup(patient.getEcgTopup());
-            patientTopupRepo.save(patientTopUpHistory);
+            PatientTopup patientTopup = patientTopupRepo.findByPatientConnectionId(patientConnectionId);
+            patientTopup.setEcgTopup(patient.getEcgTopup());
+            patientTopupRepo.save(patientTopup);
+            logger.info("PatientTopup Object saved -->{}", patientTopup);
+           */
+
+            PatientTopup patientTopup1 = new PatientTopup();
+            patientTopup1.setPatientConnection(patientConnection);
+            patientTopup1.setEcgTopup(patient.getEcgTopup());
+            patientTopupRepo.save(patientTopup1);
+            logger.info("PatientTopup Object saved -->{}", patientTopup1);
 
         }
     }
