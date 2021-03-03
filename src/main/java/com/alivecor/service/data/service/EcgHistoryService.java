@@ -119,7 +119,6 @@ public class EcgHistoryService {
                                     Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
                         }
                     }
-
                     EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                     String template = emailTemplate.getTemplate();
                     if (patientDto.getEmail() != null) {
@@ -136,7 +135,9 @@ public class EcgHistoryService {
                                 emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING.getMailSubject());
                             }
                         }
-                    }
+
+                }
+
                     if (isAlertNeeded) {
                         SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                         if (alertSmsTemplate != null) {
