@@ -99,17 +99,12 @@ public class PostClient {
         params.add(new BasicNameValuePair("mrn", mrn));
         params.add(new BasicNameValuePair("dob", dob));
         params.add(new BasicNameValuePair("email", email));
-        params.add(new BasicNameValuePair("firstName", firstName));
-        params.add(new BasicNameValuePair("lastName", lastName));
+        params.add(new BasicNameValuePair("firstname", firstName));
+        params.add(new BasicNameValuePair("lastname", lastName));
         params.add(new BasicNameValuePair("sex", sex));
 
         logger.info("Inside create kardia patient client --->{}", params);
 
-
-      /*  params.add(new BasicNameValuePair("firstname", "Test"));
-        params.add(new BasicNameValuePair("lastname", "Pat2"));
-        params.add(new BasicNameValuePair("sex", "1"));
-*/
         String response = postData(uri, params);
         logger.info("Inside create kardia patient client --->{}", response);
 
@@ -127,19 +122,23 @@ public class PostClient {
         }
     }
 
-    public void createKardiaMobileUser() {
+    public String createKardiaMobileUser(String email, String password, String countryCode,
+                                         String patientId) {
         String uri = "users";
         List<NameValuePair> params = new ArrayList<>();
-        params.add(new BasicNameValuePair("email", "test@gmail.com"));
-        params.add(new BasicNameValuePair("password", "12345678"));
-        params.add(new BasicNameValuePair("countryCode", "IN"));
-        params.add(new BasicNameValuePair("patientId", "Nk3AvUpEUKFh2wymUTT3c9dbsnphtzhh"));
+        params.add(new BasicNameValuePair("email", email));
+        params.add(new BasicNameValuePair("password", password));
+        params.add(new BasicNameValuePair("countryCode", countryCode));
+        params.add(new BasicNameValuePair("patientId", patientId));
 
         String response = postData(uri, params);
 
         if (StringUtils.hasLength(response)) {
             logger.info("Kardia's create mobile user Response ---> {}", response);
+            return response;
+        } else {
+            logger.warn("Couldn't create Kardia Mobile User");
+            return null;
         }
     }
-
 }

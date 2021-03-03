@@ -79,7 +79,7 @@ public class PatientProfile {
         return email;
     }
 
-    public void setEmail(String email) {
+    public void setIsEmail(String email) {
         this.email = email;
     }
 
@@ -115,19 +115,19 @@ public class PatientProfile {
         this.sex = sex;
     }
 
-    public boolean isSms() {
+    public boolean getIsSms() {
         return isSms;
     }
 
-    public void setSms(boolean sms) {
+    public void setIsSms(boolean sms) {
         isSms = sms;
     }
 
-    public boolean isEmail() {
+    public boolean getIsEmail() {
         return isEmail;
     }
 
-    public void setEmail(boolean email) {
+    public void setIsEmail(boolean email) {
         isEmail = email;
     }
 

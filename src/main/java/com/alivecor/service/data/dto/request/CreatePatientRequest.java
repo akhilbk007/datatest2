@@ -7,7 +7,7 @@ public class CreatePatientRequest {
     private String lastName;
     private String dob;
     private Integer sex;
-    private String mobile;
+    private String phone;
     private String email;
     private String password;
     private String connectionTemplateId;
@@ -23,7 +23,7 @@ public class CreatePatientRequest {
     public CreatePatientRequest() {
     }
 
-    public CreatePatientRequest(String mrn, String firstName, String lastName, String dob, Integer sex, String mobile, String email,
+    public CreatePatientRequest(String mrn, String firstName, String lastName, String dob, Integer sex, String phone, String email,
                                 String password, String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
                                 Long startDate, Long endDate, String countryCode, boolean isSms, boolean isEmail) {
         this.mrn = mrn;
@@ -31,7 +31,7 @@ public class CreatePatientRequest {
         this.lastName = lastName;
         this.dob = dob;
         this.sex = sex;
-        this.mobile = mobile;
+        this.phone = phone;
         this.email = email;
         this.password = password;
         this.connectionTemplateId = connectionTemplateId;
@@ -85,12 +85,12 @@ public class CreatePatientRequest {
         this.sex = sex;
     }
 
-    public String getMobile() {
-        return mobile;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setMobile(String mobile) {
-        this.mobile = mobile;
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getEmail() {

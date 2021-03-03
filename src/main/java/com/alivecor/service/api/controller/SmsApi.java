@@ -61,8 +61,8 @@ public class SmsApi {
         postClient.createKardiaPatient();
     }
 */
-    @PostMapping(value = "/mobile-user")
-    public void createKardiaMobileUser() {
-        postClient.createKardiaMobileUser();
-    }
+//    @PostMapping(value = "/mobile-user")
+//    public void createKardiaMobileUser() {
+//        postClient.createKardiaMobileUser();
+//    }
 }

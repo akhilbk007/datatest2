@@ -79,8 +79,8 @@ public class PatientResource {
         this.ecgLeft = patientConnection.getEcgLeft();
         this.startDate = patientConnection.getStartDate();
         this.endDate = patientConnection.getEndDate();
-        this.isEmail = patientConnection.getPatientProfile().isEmail();
-        this.isSms = patientConnection.getPatientProfile().isSms();
+        this.isEmail = patientConnection.getPatientProfile().getIsEmail();
+        this.isSms = patientConnection.getPatientProfile().getIsSms();
         if (patientTopup != null) {
             this.ecgTopup = patientTopup.getEcgTopup();
         }
