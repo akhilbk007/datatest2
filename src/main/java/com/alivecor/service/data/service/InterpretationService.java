@@ -70,66 +70,75 @@ InterpretationService {
         String remarks = request.get("remarks");
         String patientId = request.get("patientId");
 
-        logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
-        EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
-        logger.info("Id of the ecg is recieved" + ecgHistory);
-        Interpretation interpretation = new Interpretation();
-        interpretation.setHistory(ecgHistory);
-        interpretation.setTimestamp(clock.millis());
-        interpretation.setRemarks(remarks);
-        logger.info("Interpretation " + interpretation);
+        if (recordingId != null && remarks != null && patientId != null) {
 
-        interpretationRepo.save(interpretation);
-        logger.info("New Interpretation Saved " + interpretation);
+            logger.info("Inside saveInterpretation()" + recordingId + "  " + remarks);
 
-        PatientDto patientDto = patientService.getPatient(patientId);
-        if (patientDto != null) {
-            String eventCode = "";
-            String mailSubject = "";
+            EcgHistory ecgHistory = ecgHistoryRepo.findByRecordingId(recordingId);
 
-            if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue()) ||
-                remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
-                eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
-                mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
+            if (ecgHistory != null) {
+                logger.info("Id of the ecg is recieved" + ecgHistory);
+                Interpretation interpretation = new Interpretation();
+                interpretation.setHistory(ecgHistory);
+                interpretation.setTimestamp(clock.millis());
+                interpretation.setRemarks(remarks);
+                logger.info("Interpretation " + interpretation);
 
-            } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue()) ||
-                remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
-                eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
-                mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
+                interpretationRepo.save(interpretation);
+                logger.info("New Interpretation Saved " + interpretation);
 
-            } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue()) ||
-                remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
-                eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
-                mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
-            }
+                PatientDto patientDto = patientService.getPatient(patientId);
+                if (patientDto != null) {
+                    String eventCode = "";
+                    String mailSubject = "";
 
-            if (patientDto.getEmail() != null) {
-                EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
+                    if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue()) ||
+                            remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
+                        eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
+                        mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
 
-                String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
-                if (template != null) {
-                    String message = emailTemplate.getTemplate().replace("__name__",
-                        patientDto.getFirstName() + " " + patientDto.getLastName());
-                    String recieverMail = patientDto.getEmail();
-                    String ccEmail = null;
-                    MandrillMessage mandrillMessage = new MandrillMessage();
-                    mandrillMessage.setHtml(message);
-                    emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
-                    if (isEnableForOps) {
-                        emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, mailSubject);
+                    } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue()) ||
+                            remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
+                        eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
+                        mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
+
+                    } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue()) ||
+                            remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
+                        eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
+                        mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
+                    }
+
+                    if (patientDto.getEmail() != null) {
+                        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
+
+                        String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
+                        if (template != null) {
+                            String message = emailTemplate.getTemplate().replace("__name__",
+                                    patientDto.getFirstName() + " " + patientDto.getLastName());
+                            String recieverMail = patientDto.getEmail();
+                            String ccEmail = null;
+                            MandrillMessage mandrillMessage = new MandrillMessage();
+                            mandrillMessage.setHtml(message);
+                            emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
+                            if (isEnableForOps) {
+                                emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, mailSubject);
+                            }
+                        }
+                    }
+
+                    if (patientDto.getMobileNo() != null) {
+                        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
+                        String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
+                        if (templateSms != null) {
+                            String smsMessage = smsTemplate.getTemplate().replace("__name__",
+                                    patientDto.getFirstName() + " " + patientDto.getLastName());
+                            smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
+                                    Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                        }
                     }
                 }
-            }
-
-            if (patientDto.getMobileNo() != null) {
-                SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
-                String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
-                if (templateSms != null) {
-                    String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                        patientDto.getFirstName() + " " + patientDto.getLastName());
-                    smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
-                        Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
-                }
+            } else {
+                logger.warn("RecordingId ---> {} not found in ECG History", recordingId);
             }
         }
     }
