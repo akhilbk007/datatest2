@@ -41,54 +41,33 @@ public class PatientConnectionService {
         try {
             String patientId = request.get("patientId");
 
-            PatientDto patientDto = patientService.getPatient(patientId);
+            if (patientId != null) {
 
-            PatientConnection patientConnection = new PatientConnection();
-            patientConnection.setPatientId(patientDto.getPatientId());
-            patientConnection.setEcgConsumed(0);
-            ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientDto.getPlanId());
-            if (connectionPlan != null) {
-                patientConnection.setPlan(connectionPlan);
-                patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
-                patientConnection.setStartDate(clock.millis());
-                if (connectionPlan.getDuration() != -1) {
-                    patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000L);
+                PatientDto patientDto = patientService.getPatient(patientId);
+
+                if (patientDto != null) {
+
+                    PatientConnection patientConnection = new PatientConnection();
+                    patientConnection.setPatientId(patientId);
+                    ConnectionPlan connectionPlan = connectionPlanRepo
+                            .findByConnectionCode(patientDto.getPlanId());
+                    if (connectionPlan != null) {
+                        patientConnection.setPlan(connectionPlan);
+                        patientConnection.setEcgConsumed(0);
+                        patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+                        patientConnection.setStartDate(clock.millis());
+                        if (connectionPlan.getDuration() != -1) {
+                            patientConnection.setEndDate(clock.millis() + connectionPlan.getDuration() * 86400000L);
+                        }
+                        patientConnection.setActive(Boolean.TRUE);
+
+                        patientConnectionRepo.save(patientConnection);
+                        logger.info("Saved " + patientId);
+                    }
                 }
             }
-            patientConnection.setActive(Boolean.TRUE);
-
-            patientConnectionRepo.save(patientConnection);
-            logger.info("Saved " + patientId);
         } catch (Exception e) {
             e.printStackTrace();
         }
-
-
-
-
-        /*String username="55c2c173-7bb3-4528-b8df-4b2ff778cdc4";
-        String password="Alivecor123";
-        String url="https://api-staging.kardia.com/v1/patients/wMIfYmvtglhS5pn6QOkCc8tnfc8ijepx";
-        String[] command = {"curl", "-H", "Accept:application/json", "-u", username+":"+password , url};
-        ProcessBuilder process = new ProcessBuilder(command);
-        Process p;
-        try
-        {
-            p = process.start();
-            BufferedReader reader =  new BufferedReader(new InputStreamReader(p.getInputStream()));
-            StringBuilder builder = new StringBuilder();
-            String line = null;
-            while ( (line = reader.readLine()) != null) {
-                builder.append(line);
-                builder.append(System.getProperty("line.separator"));
-            }
-            String result = builder.toString();
-            System.out.print(result);
-
-        }
-        catch (IOException e)
-        {   System.out.print("error");
-            e.printStackTrace();
-        }*/
     }
 }
