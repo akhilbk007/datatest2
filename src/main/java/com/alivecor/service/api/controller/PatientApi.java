@@ -5,7 +5,6 @@ package com.alivecor.service.api.controller;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.data.dto.resources.PatientRequest;
-import com.alivecor.service.data.service.PatientProfileService;
 import com.alivecor.service.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +35,7 @@ public class PatientApi {
     @PutMapping("/{mrn}")
     public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody PatientRequest patient) {
         logger.info("Update patient --->{}", patient);
-        patientProfileService.updatePatient(mrn, patient);
+        patientService.updatePatient(mrn, patient);
     }
 
     @GetMapping("/{mrn}")
