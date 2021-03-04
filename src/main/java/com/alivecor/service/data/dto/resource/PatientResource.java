@@ -141,7 +141,7 @@ public class PatientResource {
         return email;
     }
 
-    public void setEmail(String email) {
+    public void setIsEmail(String email) {
         this.email = email;
     }
 
@@ -197,7 +197,7 @@ public class PatientResource {
         return isSms;
     }
 
-    public void setSms(boolean sms) {
+    public void setIsSms(boolean sms) {
         isSms = sms;
     }
 
@@ -205,7 +205,7 @@ public class PatientResource {
         return isEmail;
     }
 
-    public void setEmail(boolean email) {
+    public void setIsEmail(boolean email) {
         isEmail = email;
     }
 

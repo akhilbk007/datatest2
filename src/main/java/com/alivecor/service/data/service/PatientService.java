@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 @Service
 public class PatientService {
@@ -63,7 +62,35 @@ public class PatientService {
     }
 
     public PatientResource fetchPatient(String mrn) {
-        return patientConnectionRepo.fetchPatient(mrn);
+
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
+        if (patientProfile != null) {
+
+            PatientConnection patientConnection = patientConnectionRepo
+                .findCurrentPlan(patientProfile.getId());
+
+            if (patientConnection == null) {
+
+                PatientResource patientResource = new PatientResource();
+                patientResource.setMrn(mrn);
+                patientResource.setFirstName(patientProfile.getFirstName());
+                patientResource.setLastName(patientProfile.getLastName());
+                patientResource.setDob(patientProfile.getDob());
+                patientResource.setIsEmail(patientProfile.getEmail());
+                patientResource.setPhone(patientProfile.getPhone());
+                patientResource.setIsEmail(patientProfile.getIsEmail());
+                patientResource.setIsSms(patientProfile.getIsSms());
+                patientResource.setSex(patientProfile.getSex());
+
+                return patientResource;
+            } else {
+                return patientConnectionRepo.fetchPatient(mrn);
+            }
+
+        } else {
+            logger.warn("Patient with MRN ---> {} dosesn't exist", mrn);
+            return null;
+        }
     }
 
     @Transactional
@@ -84,40 +111,40 @@ public class PatientService {
                         patientRequest.getPassword(), patientRequest.getCountryCode(),
                         patientId);
 
-                   // if (StringUtils.hasLength(response)) {
-                        logger.info(response);
-                        PatientProfile patient = new PatientProfile();
-                        patient.setPatientId(patientId);
-                        patient.setMrn(patientRequest.getMrn());
-                        patient.setDob(patientRequest.getDob());
-                        patient.setIsEmail(patientRequest.getEmail());
-                        patient.setPhone(patientRequest.getPhone());
-                        patient.setFirstName(patientRequest.getFirstName());
-                        patient.setLastName(patientRequest.getLastName());
-                        patient.setSex(patientRequest.getSex());
-                        patient.setIsSms(patientRequest.getIsSms());
-                        patient.setIsEmail(patientRequest.getIsEmail());
-                        patientProfileRepo.save(patient);
+                    // if (StringUtils.hasLength(response)) {
+                    logger.info(response);
+                    PatientProfile patient = new PatientProfile();
+                    patient.setPatientId(patientId);
+                    patient.setMrn(patientRequest.getMrn());
+                    patient.setDob(patientRequest.getDob());
+                    patient.setIsEmail(patientRequest.getEmail());
+                    patient.setPhone(patientRequest.getPhone());
+                    patient.setFirstName(patientRequest.getFirstName());
+                    patient.setLastName(patientRequest.getLastName());
+                    patient.setSex(patientRequest.getSex());
+                    patient.setIsSms(patientRequest.getIsSms());
+                    patient.setIsEmail(patientRequest.getIsEmail());
+                    patientProfileRepo.save(patient);
 
-                        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientRequest.getConnectionTemplateId());
+                    ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientRequest.getConnectionTemplateId());
 
-                        if (connectionPlan != null) {
-                            PatientConnection patientConnection = new PatientConnection();
-                            patientConnection.setPatientId(patientId);
-                            patientConnection.setStartDate(patientRequest.getStartDate());
-                            patientConnection.setEndDate(patientRequest.getEndDate());
-                            patientConnection.setPlan(connectionPlan);
-                            patientConnection.setEcgConsumed(patientRequest.getEcgConsumed());
-                            patientConnection.setEcgLeft(patientRequest.getEcgLeft());
-                            patientConnection.setConnectionStatus(Boolean.TRUE);
-                            patientConnection.setStatus(PlanStatus.ACTIVE);
-                            patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
-                            patientConnection.setPatientProfile(patient);
-                            patientConnectionRepo.save(patientConnection);
+                    if (connectionPlan != null) {
+                        PatientConnection patientConnection = new PatientConnection();
+                        patientConnection.setPatientId(patientId);
+                        patientConnection.setStartDate(patientRequest.getStartDate());
+                        patientConnection.setEndDate(patientRequest.getEndDate());
+                        patientConnection.setPlan(connectionPlan);
+                        patientConnection.setEcgConsumed(patientRequest.getEcgConsumed());
+                        patientConnection.setEcgLeft(patientRequest.getEcgLeft());
+                        patientConnection.setConnectionStatus(Boolean.TRUE);
+                        patientConnection.setStatus(PlanStatus.ACTIVE);
+                        patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
+                        patientConnection.setPatientProfile(patient);
+                        patientConnectionRepo.save(patientConnection);
 
-                            //TODO : set start date end date timestamps
-                        }
-                   // }
+                        //TODO : set start date end date timestamps
+                    }
+                    // }
                 }
             }
 
