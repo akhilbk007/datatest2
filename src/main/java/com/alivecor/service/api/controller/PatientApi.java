@@ -5,7 +5,6 @@ package com.alivecor.service.api.controller;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
-import com.alivecor.service.data.dto.resources.PatientDisconnect;
 import com.alivecor.service.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,8 +51,10 @@ public class PatientApi {
     }
 
 
-    public PatientDisconnect  disconnectpatient(@RequestBody Map<String, String> request) {
+    @PostMapping("/disconnect")
+    public String  disconnectpatient(@RequestBody Map<String, String> request) {
         patientService.disconnectPatient(request);
+        return null;
     }
 
     @PostMapping("/")

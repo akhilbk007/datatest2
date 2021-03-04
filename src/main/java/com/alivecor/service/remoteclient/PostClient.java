@@ -141,4 +141,63 @@ public class PostClient {
             return null;
         }
     }
+
+    public String disconnectPatient(String patientId)
+    {
+        String uri = "patients/" + patientId +"/disconnect";
+        String response = postData(uri);
+        if (StringUtils.hasLength(response)) {
+            logger.info("Kardia's Disconnect Patient response Response ---> {}", response);
+            return response;
+        } else {
+            logger.warn("Couldn't Disconnect Kardia User");
+            return null;
+        }
+
+    }
+
+    public String postData(String uri) {
+
+        String data = null;
+
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+
+            RequestConfig requestConfig = RequestConfig.custom()
+//                .setProxy(proxy)
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
+            HttpPost httpPost = new HttpPost(url + uri);
+
+            httpPost.setConfig(requestConfig);
+            httpPost.setHeader("Accept-Charset", "utf-8");
+            httpPost.setHeader("Accept", "application/json;charset=UTF-8");
+
+            httpPost.setHeader("Authorization", "Basic " + Base64Utils
+                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
+
+            logger.info("final url from post data: {}", httpPost.getURI());
+
+          //  httpPost.setEntity(new UrlEncodedFormEntity(params));
+
+            CloseableHttpResponse response = client.execute(httpPost);
+
+            HttpEntity entity = response.getEntity();
+
+            logger.info("Status --> {}", response.getStatusLine().toString());
+            logger.info("Response --> {}", response.toString());
+
+            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                data = EntityUtils.toString(entity);
+            }
+            logger.debug("data----->{}", data);
+            return data;
+        } catch (SocketTimeoutException ex) {
+            logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
+        } catch (Throwable ex) {
+            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
+        }
+        return data;
+    }
+
 }
