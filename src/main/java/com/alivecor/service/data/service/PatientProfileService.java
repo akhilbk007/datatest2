@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class PatientProfileService {
 
@@ -45,26 +47,19 @@ public class PatientProfileService {
             patientProfile.setEmail(patient.isEmail());
             patientProfileRepo.save(patientProfile);
             logger.info("Patient Profile object saved---->{}", patientProfile);
-            Long patientProfileId = patientProfile.getId();
-            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+          //  Long patientProfileId = patientProfile.getId();
+            List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                                                                                   PlanStatus.ACTIVE);
-           /*
-            For updating existing topup plan
+          if(!patientConnection.isEmpty() && patientConnection.size() > 0) {
+              PatientConnection patientConnection1 = patientConnection.get(0);
+              PatientTopup patientTopup1 = new PatientTopup();
+              patientTopup1.setPatientConnection(patientConnection1);
+              patientTopup1.setEcgTopup(patient.getEcgTopup());
+              patientTopupRepo.save(patientTopup1);
+              logger.info("PatientTopup Object saved -->{}", patientTopup1);
+          }
 
-            Long patientConnectionId = patientConnection.getId();
-            PatientTopup patientTopup = patientTopupRepo.findByPatientConnectionId(patientConnectionId);
-            patientTopup.setEcgTopup(patient.getEcgTopup());
-            patientTopupRepo.save(patientTopup);
-            logger.info("PatientTopup Object saved -->{}", patientTopup);
-           */
-
-            PatientTopup patientTopup1 = new PatientTopup();
-            patientTopup1.setPatientConnection(patientConnection);
-            patientTopup1.setEcgTopup(patient.getEcgTopup());
-            patientTopupRepo.save(patientTopup1);
-            logger.info("PatientTopup Object saved -->{}", patientTopup1);
-
-        }
+      }
     }
 }
 
