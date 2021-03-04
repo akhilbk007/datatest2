@@ -2,17 +2,28 @@ package com.alivecor.service.data.service;
 
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
+import com.alivecor.service.data.db.model.ConnectionPlan;
+import com.alivecor.service.data.db.model.PatientConnection;
+import com.alivecor.service.data.db.model.PatientProfile;
+import com.alivecor.service.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.service.data.db.repo.PatientConnectionRepo;
 import com.alivecor.service.data.db.repo.PatientProfileRepo;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
+import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.data.dto.resources.PatientDisconnect;
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
 import com.alivecor.service.util.definition.PlanStatus;
+import com.alivecor.service.remoteclient.PostClient;
+import com.alivecor.service.util.definition.PlanStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.transaction.Status;
 import java.util.Map;
@@ -26,7 +37,15 @@ public class PatientService {
     private PatientConnectionRepo patientConnectionRepo;
 
     @Autowired
+    private PostClient postClient;
+
+    @Autowired
     private PatientProfileRepo patientProfileRepo;
+
+    @Autowired
+    private ConnectionPlanRepo connectionPlanRepo;
+
+    private Logger logger = LoggerFactory.getLogger(PatientService.class);
 
     public PatientDto getPatient(String patientId) {
     /* PatientDto patientDto = new PatientDto();
@@ -54,11 +73,12 @@ public class PatientService {
         return patientConnectionRepo.fetchPatient(mrn);
     }
 
-    public void disconnectPatient((Map<String, String> request) {
+
+    public void disconnectPatient(Map<String, String> request) {
         String uhid = request.get("uhid");
         String action = request.get("action");
 
-        if(action== "DEACTIVATE") {
+        if (action == "DEACTIVATE") {
             PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
             Long patientId = patientProfile.getId();
 
@@ -70,11 +90,69 @@ public class PatientService {
             }
         }
 
-        if(action == "ACTIVATE")
-        {
+        if (action == "ACTIVATE") {
 
         }
 
+    }
+    @Transactional
+    public void createPatient(CreatePatientRequest patientRequest) {
+
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(patientRequest.getMrn());
+        if (patientProfile == null) {
+            PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(), patientRequest.getDob(),
+                patientRequest.getFirstName(), patientRequest.getLastName(), patientRequest.getSex().toString());
+
+            if (patientDto != null) {
+                String patientId = patientDto.getPatientId();
+
+                if (patientId != null) {
+                    logger.info(patientDto.getPatientId());
+
+                    String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
+                        patientRequest.getPassword(), patientRequest.getCountryCode(),
+                        patientId);
+
+                   // if (StringUtils.hasLength(response)) {
+                        logger.info(response);
+                        PatientProfile patient = new PatientProfile();
+                        patient.setPatientId(patientId);
+                        patient.setMrn(patientRequest.getMrn());
+                        patient.setDob(patientRequest.getDob());
+                        patient.setIsEmail(patientRequest.getEmail());
+                        patient.setPhone(patientRequest.getPhone());
+                        patient.setFirstName(patientRequest.getFirstName());
+                        patient.setLastName(patientRequest.getLastName());
+                        patient.setSex(patientRequest.getSex());
+                        patient.setIsSms(patientRequest.getIsSms());
+                        patient.setIsEmail(patientRequest.getIsEmail());
+                        patientProfileRepo.save(patient);
+
+                        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientRequest.getConnectionTemplateId());
+
+                        if (connectionPlan != null) {
+                            PatientConnection patientConnection = new PatientConnection();
+                            patientConnection.setPatientId(patientId);
+                            patientConnection.setStartDate(patientRequest.getStartDate());
+                            patientConnection.setEndDate(patientRequest.getEndDate());
+                            patientConnection.setPlan(connectionPlan);
+                            patientConnection.setEcgConsumed(patientRequest.getEcgConsumed());
+                            patientConnection.setEcgLeft(patientRequest.getEcgLeft());
+                            patientConnection.setConnectionStatus(Boolean.TRUE);
+                            patientConnection.setStatus(PlanStatus.ACTIVE);
+                            patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
+                            patientConnection.setPatientProfile(patient);
+                            patientConnectionRepo.save(patientConnection);
+
+                            //TODO : set start date end date timestamps
+                        }
+                   // }
+                }
+            }
+
+        } else {
+            logger.warn("This MRN ---> {} already exists", patientRequest.getMrn());
+        }
 
     }
 }
