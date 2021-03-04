@@ -4,6 +4,7 @@ package com.alivecor.service.api.controller;
 
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.resource.PatientResource;
+import com.alivecor.service.data.dto.resources.PatientDisconnect;
 import com.alivecor.service.data.dto.resources.PatientRequest;
 import com.alivecor.service.data.service.PatientProfileService;
 import com.alivecor.service.data.service.PatientService;
@@ -13,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/patients")
@@ -42,6 +45,11 @@ public class PatientApi {
     @GetMapping("/{mrn}")
     public ResponseEntity<PatientResource> fetchPatient(@PathVariable(name = "mrn") String mrn) {
         return new ResponseEntity<>(patientService.fetchPatient(mrn), HttpStatus.OK);
+    }
+
+    public PatientDisconnect  disconnectpatient(@RequestBody Map<String, String> request)
+    {
+        patientService.disconnectPatient(request);
     }
 }
 
