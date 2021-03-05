@@ -1,24 +1,19 @@
 package com.alivecor.service.data.service;
 
-import com.alivecor.service.data.db.model.PatientConnection;
-import com.alivecor.service.data.db.model.PatientProfile;
-import com.alivecor.service.data.db.model.PatientTopup;
-import com.alivecor.service.data.db.repo.PatientConnectionRepo;
-import com.alivecor.service.data.db.repo.PatientProfileRepo;
-import com.alivecor.service.data.db.repo.PatientTopupRepo;
 import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
+import com.alivecor.service.data.db.model.PatientTopup;
 import com.alivecor.service.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.service.data.db.repo.PatientConnectionRepo;
 import com.alivecor.service.data.db.repo.PatientProfileRepo;
+import com.alivecor.service.data.db.repo.PatientTopupRepo;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.data.dto.request.AddPlanRequest;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.request.UpdatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
-
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
 import com.alivecor.service.remoteclient.PostClient;
@@ -29,8 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-
-import java.util.List;
 
 import java.util.List;
 
@@ -56,14 +49,13 @@ public class PatientService {
     PatientProfileRepo patientProfileRepo;
 
 
-
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
 
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
 
-    public PatientDto getPatient(String patientId) {
+    public PatientDto getPatient(java.lang.String patientId) {
     /* PatientDto patientDto = new PatientDto();
         patientDto.setPatientId("test-1");
         patientDto.setSex(0);
@@ -79,8 +71,8 @@ public class PatientService {
     }
 
 
-    public MedantaPatientInfoDto searchPatient(String patientUhid) {
-        return medantaGetClient.getPatient(patientUhid);
+    public MedantaPatientInfoDto searchPatient(java.lang.String patientUHID) {
+        return medantaGetClient.getPatient(patientUHID);
     }
 
     public PatientResource fetchPatient(String mrn) {
@@ -89,7 +81,7 @@ public class PatientService {
         if (patientProfile != null) {
 
             PatientConnection patientConnection = patientConnectionRepo
-                .findCurrentPlan(patientProfile.getId());
+                    .findCurrentPlan(patientProfile.getId());
 
             if (patientConnection == null) {
 
@@ -113,6 +105,34 @@ public class PatientService {
             logger.warn("Patient with MRN ---> {} dosesn't exist", mrn);
             return null;
         }
+
+    }
+
+    @Transactional
+    public void disconnectPatient(String uhid) {
+        logger.info("PatientUhid --{}", uhid);
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        if (patientProfile != null) {
+            logger.info("PatientProfile --{}", patientProfile);
+            postClient.disconnectPatient(patientProfile.getPatientId());
+            List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
+                    patientProfile, PlanStatus.ACTIVE);
+            if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
+                PatientConnection patientConnection1 = patientConnection.get(0);
+                if (patientConnection1 != null) {
+                    patientConnection1.setStatus(PlanStatus.EXPIRED);
+                    patientConnection1.setConnectionStatus(false);
+                    patientConnectionRepo.save(patientConnection1);
+                    logger.info("PatientConnection has been updated with deactivate --{}", patientConnection);
+                }
+            } else {
+                logger.info("There is currently no plan active for the user");
+            }
+
+
+        } else {
+            logger.info("There is no patient with the given Uhid", uhid);
+        }
     }
 
     @Transactional
@@ -120,18 +140,19 @@ public class PatientService {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(patientRequest.getMrn());
         if (patientProfile == null) {
-            PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(), patientRequest.getDob(),
-                patientRequest.getFirstName(), patientRequest.getLastName(), patientRequest.getSex().toString());
+            PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(),
+                    patientRequest.getDob(), patientRequest.getFirstName(), patientRequest.getLastName(),
+                    patientRequest.getSex().toString());
 
             if (patientDto != null) {
-                String patientId = patientDto.getPatientId();
+                java.lang.String patientId = patientDto.getPatientId();
 
                 if (patientId != null) {
                     logger.info(patientDto.getPatientId());
 
                     String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
-                        patientRequest.getPassword(), patientRequest.getCountryCode(),
-                        patientId);
+                            patientRequest.getPassword(), patientRequest.getCountryCode(),
+                            patientId);
 
                     // if (StringUtils.hasLength(response)) {
                     logger.info(response);
@@ -242,7 +263,7 @@ public class PatientService {
             //  Long patientProfileId = patientProfile.getId();
             List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                     PlanStatus.ACTIVE);
-            if(!patientConnection.isEmpty() && patientConnection.size() > 0) {
+            if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
                 PatientConnection patientConnection1 = patientConnection.get(0);
                 PatientTopup patientTopup = new PatientTopup();
                 patientTopup.setPatientConnection(patientConnection1);
@@ -252,5 +273,6 @@ public class PatientService {
             }
 
         }
+
     }
 }

@@ -29,6 +29,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "AND patientProfile.mrn = :mrn")
     PatientResource fetchPatient(String mrn);
 
+
+    PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile ,boolean connectionstatus);
+
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.status = 0 " +

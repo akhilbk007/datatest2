@@ -47,9 +47,17 @@ public class PatientApi {
         return new ResponseEntity<>(patientService.fetchPatient(mrn), HttpStatus.OK);
     }
 
+
+    @PostMapping("/disconnect")
+    public String  disconnectpatient(@PathVariable(name = "patientUhid") String patientUhid) {
+        patientService.disconnectPatient(patientUhid);
+        return null;
+    }
+
     @PostMapping("/")
     public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
         patientService.createPatient(patientRequest);
+
     }
 
     @PostMapping("/plan")
