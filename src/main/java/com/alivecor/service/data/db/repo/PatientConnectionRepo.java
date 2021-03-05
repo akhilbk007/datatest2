@@ -35,4 +35,11 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "AND patientConnection.patientProfile.id = :patientProfileId")
     PatientConnection findCurrentPlan(Long patientProfileId);
 
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.patientProfile.id = :patientProfileId " +
+        "GROUP BY patientConnection.patientProfile.id, patientConnection.id " +
+        "ORDER BY patientConnection.startDate DESC")
+    List<PatientConnection> findPatientConnections(Long patientProfileId);
+
 }
