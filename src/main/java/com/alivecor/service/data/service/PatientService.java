@@ -1,8 +1,8 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
-import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.service.data.db.repo.PatientConnectionRepo;
 import com.alivecor.service.data.db.repo.PatientProfileRepo;
@@ -12,8 +12,9 @@ import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
-import com.alivecor.service.util.definition.PlanStatus;
 import com.alivecor.service.remoteclient.PostClient;
+import com.alivecor.service.util.definition.PlanStatus;
+import com.alivecor.service.util.definition.kproPatient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,54 +75,58 @@ public class PatientService {
         String uhid = request.get("uhid");
         String action = request.get("action");
         logger.info("PatientUhid --{}", uhid);
-        if (action.equals("DEACTIVATE")) {
-            PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        if(patientProfile!=null) {
             logger.info("PatientProfile --{}", patientProfile);
-           postClient.disconnectPatient(patientProfile.getPatientId());
-           List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile, PlanStatus.ACTIVE);
-           if(!patientConnection.isEmpty() && patientConnection.size() > 0) {
-               PatientConnection patientConnection1 = patientConnection.get(0);
-               if (patientConnection1 != null) {
-                   patientConnection1.setStatus(PlanStatus.EXPIRED);
-                   patientConnection1.setConnectionStatus(false);
-                   patientConnectionRepo.save(patientConnection1);
-                   logger.info("PatientConnection has been updated with deactivate --{}", patientConnection);
-               }
-           }
-           else
-                {
+            if (action.equals(kproPatient.ACTIVATE)) {
+                postClient.disconnectPatient(patientProfile.getPatientId());
+                List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
+                        patientProfile, PlanStatus.ACTIVE);
+                if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
+                    PatientConnection patientConnection1 = patientConnection.get(0);
+                    if (patientConnection1 != null) {
+                        patientConnection1.setStatus(PlanStatus.EXPIRED);
+                        patientConnection1.setConnectionStatus(false);
+                        patientConnectionRepo.save(patientConnection1);
+                        logger.info("PatientConnection has been updated with deactivate --{}", patientConnection);
+                    }
+                } else {
                     logger.info("There is currently no plan active for the user");
                 }
-        }
-        if (action.equals("ACTIVATE")) {
-            PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
-            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndConnectionStatus(patientProfile, false);
-            logger.info("PatientConnection --{}", patientConnection);
-            if (patientConnection != null) {
-                patientConnection.setConnectionStatus(true);
-                List<PatientConnection> patient_Connection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile, PlanStatus.FUTURE);
-                if (!patient_Connection.isEmpty() && patient_Connection.size() > 0) {
-                    PatientConnection patientConnection1 = patient_Connection.get(0);
-                   // ConnectionPlan plan = patientConnection1.getPlan();
-                    Date startDate = patientConnection1.getStartDateTimestamp();
-                    logger.info("StartDate  -->{}", startDate);
-                    Date date = new Date();
-                    logger.info("Date -->{}", date);
-                    if (startDate.after(date)) {
-                        patientConnection1.setStartDateTimestamp(date);
-                        patientConnection1.setStatus(PlanStatus.ACTIVE);
-                    } else if (startDate.equals(date)) {
-                        logger.info("Start date are equal");
-                        patientConnection1.setStartDateTimestamp(startDate);
-                        patientConnection1.setStatus(PlanStatus.ACTIVE);
-                    }
-
-                }
-
             }
-
+            if (action.equals(kproPatient.DEACTIVATE)) {
+                PatientConnection disconnectedPatient = patientConnectionRepo.findByPatientProfileAndConnectionStatus(
+                        patientProfile, false);
+                logger.info("PatientConnection --{}", disconnectedPatient);
+                if (disconnectedPatient != null) {
+                    //disconnectedPatient.setConnectionStatus(true);
+                    List<PatientConnection> patientconnection = patientConnectionRepo.findByPatientProfileAndStatus(
+                            patientProfile, PlanStatus.FUTURE);
+                    if (!patientconnection.isEmpty() && patientconnection.size() > 0) {
+                        PatientConnection patientConnection1 = patientconnection.get(0);
+                        // ConnectionPlan plan = patientConnection1.getPlan();
+                        Date startDate = patientConnection1.getStartDateTimestamp();
+                        logger.info("StartDate  -->{}", startDate);
+                        Date date = new Date();
+                        logger.info("Date -->{}", date);
+                        if (startDate.after(date)) {
+                            patientConnection1.setStartDateTimestamp(date);
+                            patientConnection1.setStatus(PlanStatus.ACTIVE);
+                            disconnectedPatient.setConnectionStatus(true);
+                        } else if (startDate.equals(date)) {
+                            logger.info("Start date are equal");
+                            patientConnection1.setStartDateTimestamp(startDate);
+                            patientConnection1.setStatus(PlanStatus.ACTIVE);
+                            disconnectedPatient.setConnectionStatus(true);
+                        }
+                    }
+                }
+            }
         }
-
+        else
+        {
+            logger.info("There is no patient with the given Uhid", uhid);
+        }
     }
 
     @Transactional
@@ -129,8 +134,9 @@ public class PatientService {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(patientRequest.getMrn());
         if (patientProfile == null) {
-            PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(), patientRequest.getDob(),
-                    patientRequest.getFirstName(), patientRequest.getLastName(), patientRequest.getSex().toString());
+            PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(),
+                    patientRequest.getDob(), patientRequest.getFirstName(), patientRequest.getLastName(),
+                    patientRequest.getSex().toString());
 
             if (patientDto != null) {
                 String patientId = patientDto.getPatientId();
