@@ -87,11 +87,11 @@ public class PatientService {
                     PlanStatus.ACTIVE);
             if(!patientConnection.isEmpty() && patientConnection.size() > 0) {
                 PatientConnection patientConnection1 = patientConnection.get(0);
-                PatientTopup patientTopup1 = new PatientTopup();
-                patientTopup1.setPatientConnection(patientConnection1);
-                patientTopup1.setEcgTopup(patient.getEcgTopup());
-                patientTopupRepo.save(patientTopup1);
-                logger.info("PatientTopup Object saved -->{}", patientTopup1);
+                PatientTopup patientTopup = new PatientTopup();
+                patientTopup.setPatientConnection(patientConnection1);
+                patientTopup.setEcgTopup(patient.getEcgTopup());
+                patientTopupRepo.save(patientTopup);
+                logger.info("PatientTopup Object saved -->{}", patientTopup);
             }
 
         }
