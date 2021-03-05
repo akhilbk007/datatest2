@@ -3,8 +3,11 @@ package com.alivecor.service.api.controller;
 
 
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
+import com.alivecor.service.data.dto.request.AddPlanRequest;
+import com.alivecor.service.data.dto.request.CreatePatientRequest;
+import com.alivecor.service.data.dto.request.UpdatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
-import com.alivecor.service.data.dto.resources.PatientRequest;
+
 import com.alivecor.service.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,8 +25,8 @@ public class PatientApi {
     @Autowired
     private PatientService patientService;
 
-    @Autowired
-    private PatientProfileService patientProfileService;
+//    @Autowired
+//    private PatientProfileService patientProfileService;
 
     @GetMapping("/medanta-patient/{patientUhid}")
     public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) {
@@ -33,16 +36,26 @@ public class PatientApi {
 
 
     @PutMapping("/{mrn}")
-    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody PatientRequest patient) {
+    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) {
         logger.info("Update patient --->{}", patient);
         patientService.updatePatient(mrn, patient);
     }
+
 
     @GetMapping("/{mrn}")
     public ResponseEntity<PatientResource> fetchPatient(@PathVariable(name = "mrn") String mrn) {
         return new ResponseEntity<>(patientService.fetchPatient(mrn), HttpStatus.OK);
     }
 
+    @PostMapping("/")
+    public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
+        patientService.createPatient(patientRequest);
+    }
+
+    @PostMapping("/plan")
+    public void addPlan(@RequestBody AddPlanRequest planRequest) {
+        patientService.addPlan(planRequest);
+    }
 
 }
 

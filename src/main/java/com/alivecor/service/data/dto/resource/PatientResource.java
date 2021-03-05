@@ -3,6 +3,10 @@ package com.alivecor.service.data.dto.resource;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientTopup;
 
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
+
 public class PatientResource {
 
     private String mrn;
@@ -22,15 +26,19 @@ public class PatientResource {
     private boolean isEmail;
     private boolean connectionStatus;
     private Integer ecgTopup;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date startDateTimestamp;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date endDateTimestamp;
 
     public PatientResource() {
     }
 
-    public PatientResource(String mrn, String firstName, String lastName, String dob,
-                           Integer sex, String phone, String email, String connectionTemplateId,
-                           Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
-                           Long startDate, Long endDate, boolean isSms, boolean isEmail,
-                           boolean connectionStatus, Integer ecgTopup) {
+    public PatientResource(String mrn, String firstName, String lastName, String dob, Integer sex, String phone, String email,
+                           String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft, Long startDate,
+                           Long endDate, boolean isSms, boolean isEmail, boolean connectionStatus, Integer ecgTopup,
+                           Date startDateTimestamp, Date endDateTimestamp) {
         this.mrn = mrn;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -48,6 +56,8 @@ public class PatientResource {
         this.isEmail = isEmail;
         this.connectionStatus = connectionStatus;
         this.ecgTopup = ecgTopup;
+        this.startDateTimestamp = startDateTimestamp;
+        this.endDateTimestamp = endDateTimestamp;
     }
 
     public PatientResource(PatientConnection patientConnection,
@@ -69,12 +79,14 @@ public class PatientResource {
         this.ecgLeft = patientConnection.getEcgLeft();
         this.startDate = patientConnection.getStartDate();
         this.endDate = patientConnection.getEndDate();
-        this.isEmail = patientConnection.getPatientProfile().isEmail();
-        this.isSms = patientConnection.getPatientProfile().isSms();
+        this.isEmail = patientConnection.getPatientProfile().getIsEmail();
+        this.isSms = patientConnection.getPatientProfile().getIsSms();
         if (patientTopup != null) {
             this.ecgTopup = patientTopup.getEcgTopup();
         }
         this.connectionStatus = patientConnection.getConnectionStatus();
+        this.startDateTimestamp = patientConnection.getStartDateTimestamp();
+        this.endDateTimestamp = patientConnection.getEndDateTimestamp();
     }
 
     public String getMrn() {
@@ -129,7 +141,7 @@ public class PatientResource {
         return email;
     }
 
-    public void setEmail(String email) {
+    public void setIsEmail(String email) {
         this.email = email;
     }
 
@@ -185,7 +197,7 @@ public class PatientResource {
         return isSms;
     }
 
-    public void setSms(boolean sms) {
+    public void setIsSms(boolean sms) {
         isSms = sms;
     }
 
@@ -193,7 +205,7 @@ public class PatientResource {
         return isEmail;
     }
 
-    public void setEmail(boolean email) {
+    public void setIsEmail(boolean email) {
         isEmail = email;
     }
 
@@ -213,6 +225,22 @@ public class PatientResource {
         this.ecgTopup = ecgTopup;
     }
 
+    public Date getStartDateTimestamp() {
+        return startDateTimestamp;
+    }
+
+    public void setStartDateTimestamp(Date startDateTimestamp) {
+        this.startDateTimestamp = startDateTimestamp;
+    }
+
+    public Date getEndDateTimestamp() {
+        return endDateTimestamp;
+    }
+
+    public void setEndDateTimestamp(Date endDateTimestamp) {
+        this.endDateTimestamp = endDateTimestamp;
+    }
+
     @Override
     public String toString() {
         return "PatientResource{" +
@@ -223,7 +251,7 @@ public class PatientResource {
             ", sex=" + sex +
             ", phone='" + phone + '\'' +
             ", email='" + email + '\'' +
-            ", connectionCode='" + connectionTemplateId + '\'' +
+            ", connectionTemplateId='" + connectionTemplateId + '\'' +
             ", ecgAllowed=" + ecgAllowed +
             ", ecgConsumed=" + ecgConsumed +
             ", ecgLeft=" + ecgLeft +
@@ -231,8 +259,10 @@ public class PatientResource {
             ", endDate=" + endDate +
             ", isSms=" + isSms +
             ", isEmail=" + isEmail +
-            ", isActive=" + connectionStatus +
+            ", connectionStatus=" + connectionStatus +
             ", ecgTopup=" + ecgTopup +
+            ", startDateTimestamp=" + startDateTimestamp +
+            ", endDateTimestamp=" + endDateTimestamp +
             '}';
     }
 }
