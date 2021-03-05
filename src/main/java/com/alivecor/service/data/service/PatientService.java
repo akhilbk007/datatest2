@@ -1,5 +1,11 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.service.data.db.model.PatientConnection;
+import com.alivecor.service.data.db.model.PatientProfile;
+import com.alivecor.service.data.db.model.PatientTopup;
+import com.alivecor.service.data.db.repo.PatientConnectionRepo;
+import com.alivecor.service.data.db.repo.PatientProfileRepo;
+import com.alivecor.service.data.db.repo.PatientTopupRepo;
 import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
@@ -10,7 +16,9 @@ import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.data.dto.request.AddPlanRequest;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
+import com.alivecor.service.data.dto.request.UpdatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
+
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
 import com.alivecor.service.remoteclient.PostClient;
@@ -24,6 +32,8 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
+import java.util.List;
+
 @Service
 public class PatientService {
     @Autowired
@@ -33,15 +43,25 @@ public class PatientService {
     private PatientConnectionRepo patientConnectionRepo;
 
     @Autowired
+    private MedantaGetClient medantaGetClient;
+
+    @Autowired
     private PostClient postClient;
 
     @Autowired
-    private PatientProfileRepo patientProfileRepo;
+    private PatientTopupRepo patientTopupRepo;
+
+
+    @Autowired
+    PatientProfileRepo patientProfileRepo;
+
+
 
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
 
-    private Logger logger = LoggerFactory.getLogger(PatientService.class);
+    Logger logger = LoggerFactory.getLogger(PatientService.class);
+
 
     public PatientDto getPatient(String patientId) {
     /* PatientDto patientDto = new PatientDto();
@@ -58,11 +78,9 @@ public class PatientService {
         return getClient.getPatient(patientId);
     }
 
-    @Autowired
-    private MedantaGetClient medantaGetClient;
 
-    public MedantaPatientInfoDto searchMedantaPatient(String patientUHID) {
-        return medantaGetClient.getPatient(patientUHID);
+    public MedantaPatientInfoDto searchPatient(String patientUhid) {
+        return medantaGetClient.getPatient(patientUhid);
     }
 
     public PatientResource fetchPatient(String mrn) {
@@ -204,6 +222,35 @@ public class PatientService {
 
         } else {
             logger.warn("Patient with MRN ---> {} dosesn't exist", planRequest.getMrn());
+        }
+    }
+
+    public void updatePatient(String mrn, UpdatePatientRequest patient) {
+
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
+        logger.info("Patient profile -->{}", patientProfile);
+        if (patientProfile != null) {
+            String dob = patientProfile.getDob();
+            //postClient.createKardiaPatient(patient.getMrn(), patient.getPhone(), patient.getEmail(), dob);
+            patientProfile.setMrn(patient.getMrn());
+            patientProfile.setPhone(patient.getPhone());
+            patientProfile.setIsEmail(patient.getEmail());
+            patientProfile.setIsSms(patient.isSms());
+            patientProfile.setIsEmail(patient.isEmail());
+            patientProfileRepo.save(patientProfile);
+            logger.info("Patient Profile object saved---->{}", patientProfile);
+            //  Long patientProfileId = patientProfile.getId();
+            List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+                    PlanStatus.ACTIVE);
+            if(!patientConnection.isEmpty() && patientConnection.size() > 0) {
+                PatientConnection patientConnection1 = patientConnection.get(0);
+                PatientTopup patientTopup = new PatientTopup();
+                patientTopup.setPatientConnection(patientConnection1);
+                patientTopup.setEcgTopup(patient.getEcgTopup());
+                patientTopupRepo.save(patientTopup);
+                logger.info("PatientTopup Object saved -->{}", patientTopup);
+            }
+
         }
     }
 }

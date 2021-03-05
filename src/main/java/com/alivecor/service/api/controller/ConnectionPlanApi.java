@@ -60,9 +60,6 @@ public class ConnectionPlanApi {
         List<ConnectionPlan> connectionPlan = connectionPlanService.findAll();
         logger.info("Connection plan --->" + connectionPlan);
         Type listType = new TypeToken<List<ConnectionDto>>() {}.getType();
-     //   typeMap.addMapping(Source::getConnectionCode, Destination::connectionTemplateId);
-
-
         List<ConnectionDto> connectionDto = modelMapper.map(connectionPlan, listType);
         return connectionDto;
     }
