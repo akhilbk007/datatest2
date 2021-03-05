@@ -8,6 +8,7 @@ import com.alivecor.service.data.db.repo.PatientConnectionRepo;
 import com.alivecor.service.data.db.repo.PatientProfileRepo;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
+import com.alivecor.service.data.dto.request.AddPlanRequest;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.remoteclient.GetClient;
@@ -19,6 +20,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.List;
 
 @Service
 public class PatientService {
@@ -150,6 +154,56 @@ public class PatientService {
 
         } else {
             logger.warn("This MRN ---> {} already exists", patientRequest.getMrn());
+        }
+    }
+
+    @Transactional
+    public void addPlan(AddPlanRequest planRequest) {
+
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
+        if (patientProfile != null) {
+
+            if (planRequest.getEndDate() > planRequest.getStartDate()) {
+
+                List<PatientConnection> patientConnections = patientConnectionRepo.findPatientConnections(patientProfile.getId());
+                if (!CollectionUtils.isEmpty(patientConnections)) {
+
+                    logger.info("Connections of Patient ---> {}", patientConnections);
+
+                    if (planRequest.getStartDate() == patientConnections.get(0).getEndDate() + 86400000L) {
+                        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(planRequest.getConnectionTemplateId());
+
+                        if (connectionPlan != null) {
+                            PatientConnection patientConnection = new PatientConnection();
+                            patientConnection.setPatientId(patientProfile.getPatientId());
+                            patientConnection.setStartDate(planRequest.getStartDate());
+                            patientConnection.setEndDate(planRequest.getEndDate());
+                            patientConnection.setEcgConsumed(planRequest.getEcgConsumed());
+                            patientConnection.setEcgLeft(planRequest.getEcgLeft());
+                            patientConnection.setPlan(connectionPlan);
+                            patientConnection.setConnectionStatus(Boolean.TRUE);
+                            patientConnection.setPatientProfile(patientProfile);
+                            patientConnection.setStatus(PlanStatus.FUTURE);
+                            patientConnection.setEcgFromPlan(planRequest.getEcgAllowed());
+                            // TODO : Set start date and end date timestamps
+
+                            patientConnectionRepo.save(patientConnection);
+                            logger.info("New plan successfuly added for patient ---> {}", planRequest.getMrn());
+
+                        } else {
+                            logger.warn("Plan with Id ---> {} doesn't exist", planRequest.getConnectionTemplateId());
+                        }
+                    } else {
+                        logger.warn("Start date != last plan end date + 1");
+                    }
+
+                }
+            } else {
+                logger.warn("End Date > Start Date");
+            }
+
+        } else {
+            logger.warn("Patient with MRN ---> {} dosesn't exist", planRequest.getMrn());
         }
     }
 }

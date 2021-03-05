@@ -3,6 +3,7 @@ package com.alivecor.service.api.controller;
 
 
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
+import com.alivecor.service.data.dto.request.AddPlanRequest;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.data.service.PatientService;
@@ -51,6 +52,11 @@ public class PatientApi {
     @PostMapping("/")
     public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
         patientService.createPatient(patientRequest);
+    }
+
+    @PostMapping("/plan")
+    public void addPlan(@RequestBody AddPlanRequest planRequest) {
+        patientService.addPlan(planRequest);
     }
 }
 
