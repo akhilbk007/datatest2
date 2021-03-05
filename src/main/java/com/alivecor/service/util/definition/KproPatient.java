@@ -1,6 +1,6 @@
 package com.alivecor.service.util.definition;
 
-public enum kproPatient {
+public enum KproPatient {
 
     ACTIVATE,DEACTIVATE
 }

@@ -9,12 +9,13 @@ import com.alivecor.service.data.db.repo.PatientProfileRepo;
 import com.alivecor.service.data.dto.MedantaPatientInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.alivecor.service.data.dto.request.CreatePatientRequest;
+import com.alivecor.service.data.dto.request.DisconnectPatient;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.remoteclient.GetClient;
 import com.alivecor.service.remoteclient.MedantaGetClient;
 import com.alivecor.service.remoteclient.PostClient;
+import com.alivecor.service.util.definition.KproPatient;
 import com.alivecor.service.util.definition.PlanStatus;
-import com.alivecor.service.util.definition.kproPatient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,14 +72,14 @@ public class PatientService {
     }
 
     @Transactional
-    public void disconnectPatient(Map<String, String> request) {
-        String uhid = request.get("uhid");
-        String action = request.get("action");
+    public void disconnectPatient(DisconnectPatient disconnectPatient) {
+        String uhid = disconnectPatient.getUhid();
+        KproPatient action = disconnectPatient.getAction();
         logger.info("PatientUhid --{}", uhid);
         PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
-        if(patientProfile!=null) {
+        if (patientProfile != null) {
             logger.info("PatientProfile --{}", patientProfile);
-            if (action.equals(kproPatient.ACTIVATE)) {
+            if (action.equals(KproPatient.DEACTIVATE)) {
                 postClient.disconnectPatient(patientProfile.getPatientId());
                 List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
                         patientProfile, PlanStatus.ACTIVE);
@@ -94,20 +95,21 @@ public class PatientService {
                     logger.info("There is currently no plan active for the user");
                 }
             }
-            if (action.equals(kproPatient.DEACTIVATE)) {
+            if (action.equals(KproPatient.ACTIVATE)) {
                 PatientConnection disconnectedPatient = patientConnectionRepo.findByPatientProfileAndConnectionStatus(
                         patientProfile, false);
                 logger.info("PatientConnection --{}", disconnectedPatient);
                 if (disconnectedPatient != null) {
                     //disconnectedPatient.setConnectionStatus(true);
+                    Date date = new Date();
                     List<PatientConnection> patientconnection = patientConnectionRepo.findByPatientProfileAndStatus(
                             patientProfile, PlanStatus.FUTURE);
+                    logger.info("Patients with Future plans --{}", patientconnection);
                     if (!patientconnection.isEmpty() && patientconnection.size() > 0) {
                         PatientConnection patientConnection1 = patientconnection.get(0);
                         // ConnectionPlan plan = patientConnection1.getPlan();
                         Date startDate = patientConnection1.getStartDateTimestamp();
                         logger.info("StartDate  -->{}", startDate);
-                        Date date = new Date();
                         logger.info("Date -->{}", date);
                         if (startDate.after(date)) {
                             patientConnection1.setStartDateTimestamp(date);
@@ -120,11 +122,14 @@ public class PatientService {
                             disconnectedPatient.setConnectionStatus(true);
                         }
                     }
+                    {
+                        disconnectedPatient.setStatus(PlanStatus.ACTIVE);
+                        disconnectedPatient.setStartDateTimestamp(date);
+                        disconnectedPatient.setConnectionStatus(true);
+                    }
                 }
             }
-        }
-        else
-        {
+        } else {
             logger.info("There is no patient with the given Uhid", uhid);
         }
     }
