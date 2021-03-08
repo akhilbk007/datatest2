@@ -45,4 +45,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "ORDER BY patientConnection.startDate DESC")
     List<PatientConnection> findPatientConnections(Long patientProfileId);
 
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.status = 0")
+    List<PatientConnection> findActivePatientConnections();
+
 }
