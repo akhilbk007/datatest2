@@ -3,7 +3,6 @@ package com.alivecor.service.data.db.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import javax.persistence.*;
@@ -14,13 +13,13 @@ import javax.validation.constraints.NotNull;
 @Data
 @Entity
 @AllArgsConstructor
-@NoArgsConstructor
+//@NoArgsConstructor
 @Table(name = "users", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
 public class User {
 
-    public User(Object o, String email, String encode, Role user) {
-
-    }
+//    public User(Object o, String email, String encode, Role user) {
+//
+//    }
 
     public enum Role {USER, ADMIN, USER_MANAGER}
 
@@ -36,18 +35,18 @@ public class User {
     @NotNull
     @Enumerated(EnumType.STRING)
     private Role role;
-    @NotEmpty
+
     private boolean isActive;
 
     private String mobileNo;
 
     private String apiKey;
 
-
-    @NotEmpty
     private Long createdAt;
 
 
+    public User() {
+    }
 
     public User(@NotEmpty @Email String email, String password, @NotNull Role role, @NotEmpty boolean isActive,
                 String mobileNo, String apiKey, @NotEmpty Long createdAt) {

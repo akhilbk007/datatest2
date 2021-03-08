@@ -6,5 +6,6 @@ CREATE TABLE users (
     role character varying(100),
     created_at bigint,
     mobile_no character varying(100),
-    is_active boolean
+    is_active boolean,
+    UNIQUE(email)
 );

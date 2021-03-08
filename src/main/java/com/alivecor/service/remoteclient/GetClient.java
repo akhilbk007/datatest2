@@ -1,17 +1,22 @@
 package com.alivecor.service.remoteclient;
 
 import com.alivecor.service.data.db.dto.Ecg;
+import com.alivecor.service.data.dto.ApiKeyDto;
 import com.alivecor.service.data.dto.DeviceInfoDto;
 import com.alivecor.service.data.dto.PatientDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpStatus;
+import org.apache.http.NameValuePair;
 import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +27,8 @@ import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Type;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -146,5 +153,101 @@ public class GetClient {
             logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
         }
         return data;
+    }
+
+    public ApiKeyDto postAuth(String name, String password) {
+        String uri = "apikey";
+        String data = postData(uri, name, password);
+        Type type = new TypeToken<ApiKeyDto>() {
+        }.getType();
+        Gson gson = new Gson();
+        ApiKeyDto apiKeyDto = new ApiKeyDto();
+        if (StringUtils.hasLength(data)) {
+            apiKeyDto = gson.fromJson(data, type);
+        }
+
+        return apiKeyDto;
+
+    }
+
+    private String postData(String uri, String name, String password) {
+        String data = null;
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+//            .setDefaultCredentialsProvider(credsProvider).build();) {
+
+            RequestConfig requestConfig = RequestConfig.custom()
+//                .setProxy(proxy)
+                .setSocketTimeout(socketTimeOut)
+                .setConnectTimeout(connectionTimeOut)
+                .build();
+            HttpPost post = new HttpPost(url + uri);
+
+            post.setConfig(requestConfig);
+            post.setHeader("Accept-Charset", "utf-8");
+//            post.setHeader("Content-Type", "application/json;charset=UTF-8");
+
+//            postData postData = new postData(name, password);
+//            logger.info("post data : {}", postData.toString());
+//            StringEntity stringEntity = new StringEntity(String.valueOf(postData), "UTF-8");
+
+            List<NameValuePair> urlParameters = new ArrayList<>();
+            urlParameters.add(new BasicNameValuePair("email", name));
+            urlParameters.add(new BasicNameValuePair("password", password));
+            post.setEntity(new UrlEncodedFormEntity(urlParameters));
+
+//            stringEntity.setContentType("application/json");
+//            post.setEntity(stringEntity);
+
+            logger.info("final url from get data: {}", post.getURI());
+            CloseableHttpResponse response = client.execute(post);
+            logger.info("Response status is {}", response.getStatusLine().getStatusCode());
+            HttpEntity entity = response.getEntity();
+
+            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                data = EntityUtils.toString(entity);
+            }
+            logger.debug("Post data----->{}", data);
+            return data;
+        } catch (SocketTimeoutException ex) {
+            logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
+        } catch (Throwable ex) {
+            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
+        }
+        return data;
+
+    }
+
+    private static class postData {
+        String email;
+        String password;
+
+        public postData(String email, String password) {
+            this.email = email;
+            this.password = password;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public void setPassword(String password) {
+            this.password = password;
+        }
+
+        @Override
+        public String toString() {
+            return "postData{" +
+                "email='" + email + '\'' +
+                ", password='" + password + '\'' +
+                '}';
+        }
     }
 }

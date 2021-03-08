@@ -16,7 +16,7 @@ public class LoginApi {
     @Autowired
     private AuthService authService;
 
-    @PostMapping(value = "/token")
+    @PostMapping(value = "")
     @CrossOrigin
     public ApiKeyDto login(@RequestParam("username") String userName,
                            @RequestParam("password") String password) {
@@ -24,6 +24,4 @@ public class LoginApi {
         logger.info("Entered parameters username : {} and password : {}", userName, password);
         return authService.getApiKey(userName, password);
     }
-
-
 }

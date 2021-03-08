@@ -29,10 +29,11 @@ public class ResourceServerConfiguration extends ResourceServerConfigurerAdapter
             .and()
             .antMatcher("/api/**")
             .authorizeRequests()
-            .antMatchers("/api/signin**").permitAll()
-            .antMatchers("/api/signin/**").permitAll()
-            .antMatchers("/api/glee**").hasAnyAuthority("ADMIN", "USER")
-            .antMatchers("/api/users**").hasAuthority("ADMIN")
+            .antMatchers("/api/signin**", "/api/login**").permitAll()
+//            .antMatchers("/api/login**").permitAll()
+//            .antMatchers("/api/signin/**").permitAll()
+//            .antMatchers("/api/glee**").hasAnyAuthority("ADMIN", "USER")
+//            .antMatchers("/api/users**").hasAuthority("ADMIN")
             .antMatchers("/api/**").authenticated()
             .anyRequest().authenticated();
 //                .and();
