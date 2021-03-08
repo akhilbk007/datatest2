@@ -48,7 +48,18 @@ public class NotificationSchedulerService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
-    private void sendPlanExpiryAlertNotification(PatientConnection patientConnection) throws IOException {
+    @PostConstruct
+    public void fetchPatientConnectionsAndAlert() throws IOException {
+
+        List<PatientConnection> patientConnections = patientConnectionRepo.findActivePatientConnections();
+        if (!CollectionUtils.isEmpty(patientConnections)) {
+
+            for (PatientConnection patientConnection : patientConnections) {
+                sendPlanExpiryAlertNotification(patientConnection);
+            }
+        }
+    }
+    private void sendPlanExpiryAlertNotification(PatientConnection patConnection) throws IOException {
 
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.HOUR_OF_DAY, 0);
@@ -64,15 +75,16 @@ public class NotificationSchedulerService {
 
             int noOfAlertDays = alertsConfigList.get(0).getNoDayLeft();
 
-            if (patientConnection.getEndDate() <= currentDayStartTime + (noOfAlertDays - 1) * 86400000L) {
+            if (patConnection.getEndDate() <= currentDayStartTime + (noOfAlertDays - 1) * 86400000L) {
 
-                if (patientConnection.getPatientProfile() != null) {
+                if (patConnection.getPatientProfile() != null) {
 
-                    String mobileNo = patientConnection.getPatientProfile().getPhone() != null ? Utils.getTenDigitMobileNo(patientConnection.getPatientProfile().getPhone()) :
-                        patientConnection.getPatientProfile().getPhone();
-                    String email = patientConnection.getPatientProfile().getEmail();
-                    String firstName = patientConnection.getPatientProfile().getFirstName() != null ? patientConnection.getPatientProfile().getFirstName() : "";
-                    String lastName = patientConnection.getPatientProfile().getLastName() != null ? patientConnection.getPatientProfile().getLastName() : "";
+                    String mobileNo = patConnection.getPatientProfile().getPhone() != null ? Utils.
+                        getTenDigitMobileNo(patConnection.getPatientProfile().getPhone()) :
+                        patConnection.getPatientProfile().getPhone();
+                    String email = patConnection.getPatientProfile().getEmail();
+                    String firstName = patConnection.getPatientProfile().getFirstName() != null ? patConnection.getPatientProfile().getFirstName() : "";
+                    String lastName = patConnection.getPatientProfile().getLastName() != null ? patConnection.getPatientProfile().getLastName() : "";
                     String patientFullName = firstName + " " + lastName;
                     String ccEmail = "";
 
@@ -99,18 +111,6 @@ public class NotificationSchedulerService {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    @PostConstruct
-    public void fetchPatientConnectionsAndAlert() throws IOException {
-
-        List<PatientConnection> patientConnections = patientConnectionRepo.findActivePatientConnections();
-        if (!CollectionUtils.isEmpty(patientConnections)) {
-
-            for (PatientConnection patientConnection : patientConnections) {
-                sendPlanExpiryAlertNotification(patientConnection);
             }
         }
     }
