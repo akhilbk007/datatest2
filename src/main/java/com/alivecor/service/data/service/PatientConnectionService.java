@@ -1,5 +1,6 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.exception.AlivecorException;
 import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.repo.ConnectionPlanRepo;
@@ -8,6 +9,7 @@ import com.alivecor.service.data.dto.PatientDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,13 +63,21 @@ public class PatientConnectionService {
                         }
                         patientConnection.setActive(Boolean.TRUE);
 
-                        patientConnectionRepo.save(patientConnection);
+                        try {
+                            patientConnectionRepo.save(patientConnection);
+                        } catch (DataIntegrityViolationException e) {
+                            throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                                    "database constraint violation", "database constraint violation while " +
+                                    "saving patient connection");
+                        }
+
                         logger.info("Saved " + patientId);
                     }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
+            throw new AlivecorException(e.getMessage());
         }
     }
 }
