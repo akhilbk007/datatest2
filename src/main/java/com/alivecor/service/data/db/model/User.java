@@ -18,6 +18,10 @@ import javax.validation.constraints.NotNull;
 @Table(name = "users", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
 public class User {
 
+    public User(Object o, String email, String encode, Role user) {
+
+    }
+
     public enum Role {USER, ADMIN, USER_MANAGER}
 
     @Id
@@ -32,4 +36,30 @@ public class User {
     @NotNull
     @Enumerated(EnumType.STRING)
     private Role role;
+    @NotEmpty
+    private boolean isActive;
+
+    private String mobileNo;
+
+    private String apiKey;
+
+
+    @NotEmpty
+    private Long createdAt;
+
+
+
+    public User(@NotEmpty @Email String email, String password, @NotNull Role role, @NotEmpty boolean isActive,
+                String mobileNo, String apiKey, @NotEmpty Long createdAt) {
+        this.email = email;
+        this.password = password;
+        this.role = role;
+        this.isActive = isActive;
+        this.mobileNo = mobileNo;
+        this.apiKey = apiKey;
+        this.createdAt = createdAt;
+    }
 }
+
+
+
