@@ -8,16 +8,22 @@ private String email;
 private boolean isEmail;
 private boolean isSms;
 private int ecgTopup;
+private String connectionId;
+private long startDate;
+private long endDate;
 
-    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup) {
+    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
+                                String connectionId, long startDate, long endDate) {
         this.mrn = mrn;
         this.phone = phone;
         this.email = email;
         this.isEmail = isEmail;
         this.isSms = isSms;
         this.ecgTopup = ecgTopup;
+        this.connectionId = connectionId;
+        this.startDate = startDate;
+        this.endDate = endDate;
     }
-
 
     public String getMrn() {
         return mrn;
@@ -60,6 +66,30 @@ private int ecgTopup;
     }
     public int getEcgTopup() {
         return ecgTopup;
+    }
+
+    public String getConnectionId() {
+        return connectionId;
+    }
+
+    public void setConnectionId(String connectionId) {
+        this.connectionId = connectionId;
+    }
+
+    public Long getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(Long startDate) {
+        this.startDate = startDate;
+    }
+
+    public Long getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(Long endDate) {
+        this.endDate = endDate;
     }
 
     public void setEcgTopup(int ecgTopup) {
