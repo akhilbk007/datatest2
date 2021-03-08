@@ -55,7 +55,7 @@ public class PatientService {
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
 
-    public PatientDto getPatient(java.lang.String patientId) {
+    public PatientDto getPatient(String patientId) {
     /* PatientDto patientDto = new PatientDto();
         patientDto.setPatientId("test-1");
         patientDto.setSex(0);
