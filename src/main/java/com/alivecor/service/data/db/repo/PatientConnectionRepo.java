@@ -45,4 +45,11 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "ORDER BY patientConnection.startDate DESC")
     List<PatientConnection> findPatientConnections(Long patientProfileId);
 
+    List<PatientConnection> findByStatus(PlanStatus planStatus);
+
+    List<PatientConnection> findByEndDate(long endDate);
+
+    List<PatientConnection> findByStartDate(long startDate);
+
+
 }
