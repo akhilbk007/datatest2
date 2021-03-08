@@ -132,6 +132,7 @@ InterpretationService {
                                         patientDto.getFirstName() + " " + patientDto.getLastName());
                                 String recieverMail = patientDto.getEmail();
                                 String ccEmail = null;
+
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
