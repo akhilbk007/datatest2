@@ -26,14 +26,19 @@ public class PatientTopup {
     @Temporal(TemporalType.TIMESTAMP)
     private Date topupTimestamp;
 
+    @ManyToOne
+    private User user;
+
     public PatientTopup() {
     }
 
-    public PatientTopup(Long id, PatientConnection patientConnection, Integer ecgTopup, Date topupTimestamp) {
+    public PatientTopup(Long id, PatientConnection patientConnection, Integer ecgTopup,
+                        Date topupTimestamp, User user) {
         this.id = id;
         this.patientConnection = patientConnection;
         this.ecgTopup = ecgTopup;
         this.topupTimestamp = topupTimestamp;
+        this.user = user;
     }
 
     public Long getId() {
@@ -68,13 +73,22 @@ public class PatientTopup {
         this.topupTimestamp = topupTimestamp;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     @Override
     public String toString() {
         return "PatientTopup{" +
             "id=" + id +
             ", patientConnection=" + patientConnection +
             ", ecgTopup=" + ecgTopup +
-            ", timestamp=" + topupTimestamp +
+            ", topupTimestamp=" + topupTimestamp +
+            ", user=" + user +
             '}';
     }
 }

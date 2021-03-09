@@ -14,8 +14,8 @@ public class CreatePatientRequest {
     private Integer ecgAllowed;
     private Integer ecgConsumed;
     private Integer ecgLeft;
-    private Long startDate;
-    private Long endDate;
+    private long startDate;
+    private long endDate;
     private String countryCode;
     private boolean isSms;
     private boolean isEmail;
@@ -25,7 +25,7 @@ public class CreatePatientRequest {
 
     public CreatePatientRequest(String mrn, String firstName, String lastName, String dob, Integer sex, String phone, String email,
                                 String password, String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
-                                Long startDate, Long endDate, String countryCode, boolean isSms, boolean isEmail) {
+                                long startDate, long endDate, String countryCode, boolean isSms, boolean isEmail) {
         this.mrn = mrn;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -141,19 +141,19 @@ public class CreatePatientRequest {
         this.ecgLeft = ecgLeft;
     }
 
-    public Long getStartDate() {
+    public long getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(Long startDate) {
+    public void setStartDate(long startDate) {
         this.startDate = startDate;
     }
 
-    public Long getEndDate() {
+    public long getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(Long endDate) {
+    public void setEndDate(long endDate) {
         this.endDate = endDate;
     }
 

@@ -1,5 +1,7 @@
 package com.alivecor.data.dto.request;
 
+import java.sql.Date;
+
 public class AddPlanRequest {
 
     String mrn;
@@ -7,15 +9,15 @@ public class AddPlanRequest {
     Integer ecgAllowed;
     Integer ecgConsumed;
     Integer ecgLeft;
-    Long startDate;
-    Long endDate;
+    long startDate;
+    long endDate;
 
     public AddPlanRequest() {
     }
 
     public AddPlanRequest(String mrn, String connectionTemplateId, Integer ecgAllowed,
-                          Integer ecgConsumed, Integer ecgLeft, Long startDate,
-                          Long endDate) {
+                          Integer ecgConsumed, Integer ecgLeft, long startDate,
+                          long endDate) {
         this.mrn = mrn;
         this.connectionTemplateId = connectionTemplateId;
         this.ecgAllowed = ecgAllowed;

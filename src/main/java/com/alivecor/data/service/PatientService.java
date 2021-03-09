@@ -115,16 +115,14 @@ public class PatientService {
         if (patientProfile != null) {
             logger.info("PatientProfile --{}", patientProfile);
             postClient.disconnectPatient(patientProfile.getPatientId());
-            List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
+            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
                     patientProfile, PlanStatus.ACTIVE);
-            if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
-                PatientConnection patientConnection1 = patientConnection.get(0);
-                if (patientConnection1 != null) {
-                    patientConnection1.setStatus(PlanStatus.EXPIRED);
-                    patientConnection1.setConnectionStatus(false);
-                    patientConnectionRepo.save(patientConnection1);
+            if (patientConnection!=null) {
+                    patientConnection.setStatus(PlanStatus.EXPIRED);
+                    patientConnection.setConnectionStatus(false);
+                    patientConnectionRepo.save(patientConnection);
                     logger.info("PatientConnection has been updated with deactivate --{}", patientConnection);
-                }
+
             } else {
                 logger.info("There is currently no plan active for the user");
             }
@@ -261,15 +259,43 @@ public class PatientService {
             patientProfileRepo.save(patientProfile);
             logger.info("Patient Profile object saved---->{}", patientProfile);
             //  Long patientProfileId = patientProfile.getId();
-            List<PatientConnection> patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                     PlanStatus.ACTIVE);
-            if (!patientConnection.isEmpty() && patientConnection.size() > 0) {
-                PatientConnection patientConnection1 = patientConnection.get(0);
-                PatientTopup patientTopup = new PatientTopup();
-                patientTopup.setPatientConnection(patientConnection1);
-                patientTopup.setEcgTopup(patient.getEcgTopup());
-                patientTopupRepo.save(patientTopup);
-                logger.info("PatientTopup Object saved -->{}", patientTopup);
+            if (patientConnection!=null) {
+                ConnectionPlan plan = patientConnection.getPlan();
+                String connectionCode = plan.getConnectionCode();
+                int ecgTop = patient.getEcgTopup();
+               if(connectionCode.equals(patient.getConnectionId()) && ecgTop<=100)
+               {
+                   PatientTopup patientTopup = new PatientTopup();
+                   patientTopup.setPatientConnection(patientConnection);
+                   patientTopup.setEcgTopup(patient.getEcgTopup());
+                   patientTopupRepo.save(patientTopup);
+                   logger.info("PatientTopup Object saved -->{}", patientTopup);
+                 //  int ecgLeft = patientTopup.getEcgTopup();
+                   int ecgLeft =  patientConnection.getEcgLeft() + patientTopup.getEcgTopup();
+                   patientConnection.setEcgLeft(ecgLeft);
+                   patientConnectionRepo.save(patientConnection);
+               }
+               else
+               {
+                   disconnectPatient(patient.getMrn());
+                   List<PatientConnection> futurePlan = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
+                           patient.getStartDate(),patient.getEndDate());
+                 // logger.info("Future Plans " +)
+                   if(futurePlan ==null) {
+                      patientConnection.getPlan().setConnectionCode(patient.getConnectionId());
+                      patientConnection.setStartDate(patient.getStartDate());
+                      patientConnection.setEndDate(patient.getEndDate());
+                      patientConnection.setStatus(PlanStatus.ACTIVE);
+                      patientConnection.setConnectionStatus(true);
+                  }
+                  else
+                  {
+                      logger.info("Future plan already exit with the given startDate and endDate");
+                  }
+               }
+
             }
 
         }

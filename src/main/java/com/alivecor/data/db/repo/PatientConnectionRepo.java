@@ -18,7 +18,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
-    List<PatientConnection> findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
+    PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
 
     @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
         "From PatientConnection patientConnection " +
@@ -44,5 +44,12 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "GROUP BY patientConnection.patientProfile.id, patientConnection.id " +
         "ORDER BY patientConnection.startDate DESC")
     List<PatientConnection> findPatientConnections(Long patientProfileId);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.status = 2 " +
+        "AND patientConnection.patientProfile.id = :patientProfileId " +
+        "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
 
 }
