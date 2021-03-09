@@ -6,6 +6,7 @@ import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
+import com.alivecor.service.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

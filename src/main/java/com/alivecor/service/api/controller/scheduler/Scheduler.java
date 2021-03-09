@@ -1,10 +1,8 @@
 package com.alivecor.service.api.controller.scheduler;
 
 import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.repo.PatientConnectionRepo;
-import com.alivecor.service.util.definition.PlanStatus;
-import com.alivecor.service.util.definition.Utils;
+import com.alivecor.util.definition.PlanStatus;
 import com.alivecor.util.definition.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,11 +52,11 @@ public class Scheduler {
         logger.info("Inside mark plan status method ");
        /* long previousDate = calendar.getTimeInMillis() - 86400000L;
         logger.info("Previous Date --{}", previousDate);*/
-            logger.info("Before setting status --> {}", patientConnection);
-            patientConnection.setStatus(PlanStatus.EXPIRED);
-            logger.info("After setting status --> {}", patientConnection);
-            patientConnectionRepo.save(patientConnection);
-            logger.info("Making Active plan Expired");
+        logger.info("Before setting status --> {}", patientConnection);
+        patientConnection.setStatus(PlanStatus.EXPIRED);
+        logger.info("After setting status --> {}", patientConnection);
+        patientConnectionRepo.save(patientConnection);
+        logger.info("Making Active plan Expired");
 
     }
 
