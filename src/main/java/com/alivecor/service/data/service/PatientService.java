@@ -1,5 +1,6 @@
 package com.alivecor.service.data.service;
 
+import com.alivecor.exception.AlivecorException;
 import com.alivecor.service.data.db.model.ConnectionPlan;
 import com.alivecor.service.data.db.model.PatientConnection;
 import com.alivecor.service.data.db.model.PatientProfile;
@@ -21,6 +22,7 @@ import com.alivecor.service.util.definition.PlanStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -111,7 +113,14 @@ public class PatientService {
     @Transactional
     public void disconnectPatient(String uhid) {
         logger.info("PatientUhid --{}", uhid);
-        PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        PatientProfile patientProfile;
+        try {
+            patientProfile = patientProfileRepo.findByMrn(uhid);
+        } catch (DataIntegrityViolationException e) {
+            throw new AlivecorException(AlivecorException.Reason.NotFound,
+                    "database constraint violation", "database constraint violation in " +
+                    "finding patientProfile");
+        }
         if (patientProfile != null) {
             logger.info("PatientProfile --{}", patientProfile);
             postClient.disconnectPatient(patientProfile.getPatientId());
@@ -248,7 +257,15 @@ public class PatientService {
 
     public void updatePatient(String mrn, UpdatePatientRequest patient) {
 
-        PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
+       // PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
+        PatientProfile patientProfile;
+        try {
+            patientProfile = patientProfileRepo.findByMrn(mrn);
+        } catch (DataIntegrityViolationException e) {
+            throw new AlivecorException(AlivecorException.Reason.NotFound,
+                    "database constraint violation", "database constraint violation in " +
+                    "finding patientProfile");
+        }
         logger.info("Patient profile -->{}", patientProfile);
         if (patientProfile != null) {
             String dob = patientProfile.getDob();
@@ -258,6 +275,14 @@ public class PatientService {
             patientProfile.setIsEmail(patient.getEmail());
             patientProfile.setIsSms(patient.isSms());
             patientProfile.setIsEmail(patient.isEmail());
+
+            try {
+                patientProfileRepo.save(patientProfile);
+            } catch (DataIntegrityViolationException e) {
+                throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                        "database constraint violation", "database constraint violation in " +
+                        "saving patientProfile");
+            }
             patientProfileRepo.save(patientProfile);
             logger.info("Patient Profile object saved---->{}", patientProfile);
             //  Long patientProfileId = patientProfile.getId();
@@ -269,6 +294,13 @@ public class PatientService {
                 patientTopup.setPatientConnection(patientConnection1);
                 patientTopup.setEcgTopup(patient.getEcgTopup());
                 patientTopupRepo.save(patientTopup);
+                try {
+                    patientTopupRepo.save(patientTopup);
+                } catch (DataIntegrityViolationException e) {
+                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                            "database constraint violation", "database constraint violation in " +
+                            "saving topup");
+                }
                 logger.info("PatientTopup Object saved -->{}", patientTopup);
             }
 

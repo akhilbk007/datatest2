@@ -37,7 +37,7 @@ public class Scheduler {
 
     public void findAndUpdateActivePlan() {
 
-        long endDate = calendar.getTimeInMillis()- 86400000L;
+        long endDate = calendar.getTimeInMillis() - 86400000L;
         logger.info("EndDate ", endDate);
         List<PatientConnection> activePlan = patientConnectionRepo.findByEndDate(endDate);
         logger.info("Active Plan -->{}", activePlan);
@@ -50,15 +50,14 @@ public class Scheduler {
 
     public void markPlanStatusExpire(PatientConnection patientConnection) {
         logger.info("Inside mark plan status method ");
-        long previousDate = calendar.getTimeInMillis() - 86400000L;
-        logger.info("Previous Date --{}", previousDate);
-        if (previousDate == patientConnection.getEndDate()) {
+       /* long previousDate = calendar.getTimeInMillis() - 86400000L;
+        logger.info("Previous Date --{}", previousDate);*/
             logger.info("Before setting status --> {}", patientConnection);
             patientConnection.setStatus(PlanStatus.EXPIRED);
             logger.info("After setting status --> {}", patientConnection);
             patientConnectionRepo.save(patientConnection);
             logger.info("Making Active plan Expired");
-        }
+
     }
 
     public void markPlanStatusActive(PatientConnection patientConnection) {
