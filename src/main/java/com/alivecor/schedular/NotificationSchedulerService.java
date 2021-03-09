@@ -1,4 +1,4 @@
-package com.alivecor.service.data.service;
+package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.AlertsConfig;
 import com.alivecor.data.db.model.EmailTemplate;
@@ -10,8 +10,8 @@ import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.service.EmailService;
 import com.alivecor.data.service.SmsService;
-import com.alivecor.util.definition.NotificationEvent;
-import com.alivecor.util.definition.Utils;
+import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

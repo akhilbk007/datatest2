@@ -3,12 +3,11 @@ package com.alivecor.api.controller;
 
 
 import com.alivecor.data.dto.MedantaPatientInfoDto;
-import com.alivecor.data.dto.resource.PatientResource;
 import com.alivecor.data.dto.request.AddPlanRequest;
 import com.alivecor.data.dto.request.CreatePatientRequest;
 import com.alivecor.data.dto.request.UpdatePatientRequest;
-
-import com.alivecor.service.data.service.PatientService;
+import com.alivecor.data.dto.resource.PatientResource;
+import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +48,7 @@ public class PatientApi {
 
 
     @PostMapping("/disconnect/{patientUhid}")
-    public String  disconnectpatient(@PathVariable(name = "patientUhid") String patientUhid) {
+    public String disconnectpatient(@PathVariable(name = "patientUhid") String patientUhid) {
         patientService.disconnectPatient(patientUhid);
         return null;
     }

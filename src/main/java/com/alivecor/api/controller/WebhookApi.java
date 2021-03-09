@@ -3,7 +3,7 @@ package com.alivecor.api.controller;
 import com.alivecor.data.service.EcgHistoryService;
 import com.alivecor.data.service.InterpretationService;
 import com.alivecor.data.service.PatientConnectionService;
-import com.alivecor.util.definition.EventType;
+import com.alivecor.utils.EventType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

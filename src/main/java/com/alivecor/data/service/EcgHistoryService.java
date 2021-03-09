@@ -1,15 +1,12 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.repo.PatientConnectionRepo;
-import com.alivecor.exception.AlivecorException;
-import com.alivecor.service.data.db.repo.*;
 import com.alivecor.data.db.model.*;
 import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
-import com.alivecor.service.data.service.PatientService;
-import com.alivecor.util.definition.NotificationEvent;
-import com.alivecor.util.definition.Utils;
+import com.alivecor.exception.AlivecorException;
+import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,8 +94,8 @@ public class EcgHistoryService {
                     patientConnectionRepo.save(patientConnection);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving patientConnection");
+                        "database constraint violation", "database constraint violation in " +
+                        "saving patientConnection");
                 }
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
@@ -121,8 +118,8 @@ public class EcgHistoryService {
                     ecgHistoryRepo.save(ecgHistory);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving ecgHistory");
+                        "database constraint violation", "database constraint violation in " +
+                        "saving ecgHistory");
                 }
 
                 /**
@@ -130,7 +127,7 @@ public class EcgHistoryService {
                  */
                 PatientDto patientDto = patientService.getPatient(patientId);
                 String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
-                        patientDto.getMobileNo();
+                    patientDto.getMobileNo();
                 String email = patientDto.getEmail();
                 String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
                 String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
@@ -155,10 +152,10 @@ public class EcgHistoryService {
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
                             emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING
-                                    .getMailSubject());
+                                .getMailSubject());
                             if (isEnableForOps) {
                                 emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                                        NEW_RECORDING.getMailSubject());
+                                    NEW_RECORDING.getMailSubject());
                             }
                         }
                     }
@@ -181,11 +178,11 @@ public class EcgHistoryService {
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT.
-                                        getMailSubject());
+                                    getMailSubject());
                                 logger.info("Ops team emails --->{}", opsTeamEmails);
                                 if (isEnableForOps) {
                                     emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent
-                                            .ALERT.getMailSubject());
+                                        .ALERT.getMailSubject());
 
                                 }
                             }
