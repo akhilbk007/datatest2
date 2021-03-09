@@ -10,6 +10,7 @@ import com.alivecor.data.db.repo.InterpretationRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.data.dto.PatientDto;
+import com.alivecor.service.data.service.PatientService;
 import com.alivecor.util.definition.NotificationEvent;
 import com.alivecor.util.definition.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
