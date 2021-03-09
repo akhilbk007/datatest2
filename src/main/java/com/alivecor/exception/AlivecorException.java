@@ -1,5 +1,6 @@
 package com.alivecor.exception;
 
+
 import lombok.Data;
 
 @Data
