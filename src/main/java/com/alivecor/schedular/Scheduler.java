@@ -1,9 +1,9 @@
-package com.alivecor.service.api.controller.scheduler;
+package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.service.data.db.repo.PatientConnectionRepo;
-import com.alivecor.util.definition.PlanStatus;
-import com.alivecor.util.definition.Utils;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

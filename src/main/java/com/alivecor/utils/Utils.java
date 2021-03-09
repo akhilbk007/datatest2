@@ -1,4 +1,4 @@
-package com.alivecor.util.definition;
+package com.alivecor.utils;
 
 import java.util.Calendar;
 

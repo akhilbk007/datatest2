@@ -3,7 +3,7 @@ package com.alivecor.data.db.repo;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.dto.resource.PatientResource;
-import com.alivecor.util.definition.PlanStatus;
+import com.alivecor.utils.PlanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -19,6 +19,13 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findByPatientId(String patientId);
 
     PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
+
+    List<PatientConnection> findByStatus(PlanStatus planStatus);
+
+    List<PatientConnection> findByEndDate(long endDate);
+
+    List<PatientConnection> findByStartDate(long startDate);
+
 
     @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
         "From PatientConnection patientConnection " +
@@ -63,6 +70,5 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
     List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
-
 }
 

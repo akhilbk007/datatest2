@@ -17,14 +17,10 @@ import javax.validation.constraints.NotNull;
 @Table(name = "users", uniqueConstraints = {@UniqueConstraint(columnNames = "email")})
 public class User {
 
-//    public User(Object o, String email, String encode, Role user) {
-//
-//    }
-
     public enum Role {USER, ADMIN, USER_MANAGER}
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @NotEmpty
     @Email

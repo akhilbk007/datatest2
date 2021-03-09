@@ -1,4 +1,4 @@
-package com.alivecor.util.definition;
+package com.alivecor.utils;
 
 public enum EventType {
 

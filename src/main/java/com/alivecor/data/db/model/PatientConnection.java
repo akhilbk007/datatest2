@@ -1,6 +1,6 @@
 package com.alivecor.data.db.model;
 
-import com.alivecor.util.definition.PlanStatus;
+import com.alivecor.utils.PlanStatus;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
