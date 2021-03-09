@@ -9,4 +9,5 @@ CREATE TABLE patient_profile (
         last_name character varying(100),
         sex integer,
         is_sms boolean,
-        is_email boolean);
+        is_email boolean,
+        UNIQUE(mrn));

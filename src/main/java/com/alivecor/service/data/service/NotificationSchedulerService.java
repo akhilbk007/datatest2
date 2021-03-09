@@ -1,15 +1,17 @@
 package com.alivecor.service.data.service;
 
-import com.alivecor.service.data.db.model.AlertsConfig;
-import com.alivecor.service.data.db.model.EmailTemplate;
-import com.alivecor.service.data.db.model.PatientConnection;
-import com.alivecor.service.data.db.model.SmsTemplate;
-import com.alivecor.service.data.db.repo.AlertsConfigRepo;
-import com.alivecor.service.data.db.repo.EmailTemplateRepo;
-import com.alivecor.service.data.db.repo.PatientConnectionRepo;
-import com.alivecor.service.data.db.repo.SmsTemplateRepo;
-import com.alivecor.service.util.definition.NotificationEvent;
-import com.alivecor.service.util.definition.Utils;
+import com.alivecor.data.db.model.AlertsConfig;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.AlertsConfigRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.service.EmailService;
+import com.alivecor.data.service.SmsService;
+import com.alivecor.util.definition.NotificationEvent;
+import com.alivecor.util.definition.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
