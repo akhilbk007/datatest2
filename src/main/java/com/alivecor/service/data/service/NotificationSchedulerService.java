@@ -182,25 +182,30 @@ public class NotificationSchedulerService {
             String patientFullName = firstName + " " + lastName;
             String ccEmail = "";
 
-            if (mobileNo != null) {
-                SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-                if (smsTemplate != null) {
-                    String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
-                    //smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+            if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsSms())) {
+                if (mobileNo != null) {
+                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
+                    if (smsTemplate != null) {
+                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                        //smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+                    }
                 }
             }
-            if (email != null) {
-                EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-                String template = emailTemplate.getTemplate();
-                if (template != null) {
-                    String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
-                    MandrillMessage mandrillMessage = new MandrillMessage();
-                    mandrillMessage.setHtml(message);
-                    emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
-                        .getMailSubject());
-                    if (isEnableForOps) {
-                        emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                            ALERT.getMailSubject());
+
+            if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
+                if (email != null) {
+                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
+                    String template = emailTemplate.getTemplate();
+                    if (template != null) {
+                        String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
+                        MandrillMessage mandrillMessage = new MandrillMessage();
+                        mandrillMessage.setHtml(message);
+                        emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
+                            .getMailSubject());
+                        if (isEnableForOps) {
+                            emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
+                                ALERT.getMailSubject());
+                        }
                     }
                 }
             }
