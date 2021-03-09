@@ -26,19 +26,19 @@ public class Scheduler {
     @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
-        logger.info(" Scheduler Started At", calendar.getTime());
+        logger.info(" Scheduler Started At --> {}", calendar.getTimeInMillis());
 
         findAndUpdateActivePlan();
         findAndUpdateFuturePlan();
 
-        logger.info(" Scheduler Ended At", calendar.getTime());
+        logger.info(" Scheduler Ended At --> {}", calendar.getTimeInMillis());
 
     }
 
     public void findAndUpdateActivePlan() {
 
         long endDate = calendar.getTimeInMillis() - 86400000L;
-        logger.info("EndDate ", endDate);
+        logger.info("EndDate --{} ", endDate);
         List<PatientConnection> activePlan = patientConnectionRepo.findByEndDate(endDate);
         logger.info("Active Plan -->{}", activePlan);
         if (activePlan != null && !activePlan.isEmpty()) {

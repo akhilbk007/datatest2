@@ -48,7 +48,7 @@ public class PatientApi {
     }
 
 
-    @PostMapping("/disconnect")
+    @PostMapping("/disconnect/{patientUhid}")
     public String  disconnectpatient(@PathVariable(name = "patientUhid") String patientUhid) {
         patientService.disconnectPatient(patientUhid);
         return null;
