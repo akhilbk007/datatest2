@@ -25,7 +25,7 @@ public class PatientConnection {
     private String patientId;
 
     @Column(name = "start_date")
-    private long startDate;
+    private Long startDate;
 
     @Column(name = "ecg_consumed")
     private int ecgConsumed;
@@ -47,7 +47,7 @@ public class PatientConnection {
     boolean connectionStatus;
 
     @Column(name = "end_date")
-    private long endDate;
+    private Long endDate;
 
     @ManyToOne
     private PatientProfile patientProfile;
@@ -81,11 +81,11 @@ public class PatientConnection {
         this.patientId = patientId;
     }
 
-    public long getStartDate() {
+    public Long getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(long startDate) {
+    public void setStartDate(Long startDate) {
         this.startDate = startDate;
     }
 
@@ -125,11 +125,11 @@ public class PatientConnection {
         connectionStatus = active;
     }
 
-    public long getEndDate() {
+    public Long getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(long endDate) {
+    public void setEndDate(Long endDate) {
         this.endDate = endDate;
     }
 

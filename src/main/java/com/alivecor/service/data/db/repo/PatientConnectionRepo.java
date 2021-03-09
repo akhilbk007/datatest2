@@ -18,31 +18,31 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
-    List<PatientConnection> findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
+    PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
 
     @Query(value = "SELECT NEW com.alivecor.service.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
-        "From PatientConnection patientConnection " +
-        "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
-        "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
-        "LEFT JOIN PatientTopup patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
-        "WHERE patientConnection.status = 0 " +
-        "AND patientProfile.mrn = :mrn")
+            "From PatientConnection patientConnection " +
+            "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
+            "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
+            "LEFT JOIN PatientTopup patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
+            "WHERE patientConnection.status = 0 " +
+            "AND patientProfile.mrn = :mrn")
     PatientResource fetchPatient(String mrn);
 
 
-    PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile ,boolean connectionstatus);
+    PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
 
     @Query(value = "SELECT patientConnection " +
-        "FROM PatientConnection patientConnection " +
-        "WHERE patientConnection.status = 0 " +
-        "AND patientConnection.patientProfile.id = :patientProfileId")
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.status = 0 " +
+            "AND patientConnection.patientProfile.id = :patientProfileId")
     PatientConnection findCurrentPlan(Long patientProfileId);
 
     @Query(value = "SELECT patientConnection " +
-        "FROM PatientConnection patientConnection " +
-        "WHERE patientConnection.patientProfile.id = :patientProfileId " +
-        "GROUP BY patientConnection.patientProfile.id, patientConnection.id " +
-        "ORDER BY patientConnection.startDate DESC")
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.patientProfile.id = :patientProfileId " +
+            "GROUP BY patientConnection.patientProfile.id, patientConnection.id " +
+            "ORDER BY patientConnection.startDate DESC")
     List<PatientConnection> findPatientConnections(Long patientProfileId);
 
     List<PatientConnection> findByStatus(PlanStatus planStatus);
@@ -51,5 +51,12 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByStartDate(long startDate);
 
+
+    @Query(value = "SELECT patientConnection " +
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.status = 2 " +
+            "AND patientConnection.patientProfile.id = :patientProfileId " +
+            "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
 
 }
