@@ -10,8 +10,8 @@ flyway:
   enabled: true
 jpa:
   show-sql: true
-  generate-ddl: false
-  hibernate.ddl-auto: validate
+  generate-ddl: true
+  hibernate.ddl-auto: create
 
 #jpa:
 #  show-sql: false

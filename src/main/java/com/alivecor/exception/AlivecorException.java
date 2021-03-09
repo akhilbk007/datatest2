@@ -1,5 +1,9 @@
 package com.alivecor.exception;
 
+
+import lombok.Data;
+
+@Data
 public class AlivecorException extends RuntimeException {
 
     private String error;

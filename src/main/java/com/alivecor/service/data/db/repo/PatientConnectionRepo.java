@@ -1,9 +1,11 @@
 package com.alivecor.service.data.db.repo;
 
-import com.alivecor.service.data.db.model.PatientConnection;
-import com.alivecor.service.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.dto.resource.PatientResource;
 import com.alivecor.service.data.dto.resource.PatientResource;
 import com.alivecor.service.util.definition.PlanStatus;
+import com.alivecor.util.definition.PlanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
