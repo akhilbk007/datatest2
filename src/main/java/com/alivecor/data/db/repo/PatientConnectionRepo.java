@@ -45,6 +45,18 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "ORDER BY patientConnection.startDate DESC")
     List<PatientConnection> findPatientConnections(Long patientProfileId);
 
+    @Query(value = "SELECT patConnection.patientId " +
+        "FROM PatientConnection patConnection " +
+        "WHERE patConnection.startDate >= :nextDate")
+    List<String> findPatientsWithQueuedPlans(Long nextDate);
+
+    @Query(value = "SELECT patConnection " +
+        "FROM PatientConnection patConnection " +
+        "WHERE(patConnection.endDate BETWEEN :fromDate AND :toDate) " +
+        "AND patConnection.status = 0 " +
+        "AND (:size = 0 OR patConnection.patientId NOT IN :patientIds)")
+    List<PatientConnection> findPatientsToSendAlerts(Long fromDate, Long toDate, List<String> patientIds, Integer size);
+
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.status = 2 " +
@@ -53,3 +65,4 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
 
 }
+
