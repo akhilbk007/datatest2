@@ -34,25 +34,31 @@ public class AuthService {
         try {
             ApiKeyDto apiKey = getClient.postAuth(userName, password);
             logger.info("in auth service apikey : {}", apiKey.getApiKey());
+
             /*
             Store Api key in database table corresponding to a email
              */
+            if (apiKey != null && !apiKey.getApiKey().isEmpty()) {
+                Boolean isExist = userRepository.existsByEmail(userName);
+                if (!isExist) {
+                    User user = new User();
+                    user.setEmail(userName);
+                    user.setPassword(passwordEncoder.encode(apiKey.getApiKey()));
+                    user.setRole(User.Role.USER);
+                    user.setActive(true);
+                    user.setMobileNo("8527809821");
+                    user.setApiKey(apiKey.getApiKey());
+                    user.setCreatedAt(clock.millis());
+                    userRepository.save(user);
+                }
+                return apiKey;
+            }else{
+//                throw new AlicecorException(ZopHopException.Reason.NoContent, "No region", "No region exist with regionId : " + regionId);
 
-            Boolean isExist = userRepository.existsByEmail(userName);
-            if (!isExist) {
-                User user = new User();
-                user.setEmail(userName);
-                user.setPassword(passwordEncoder.encode(apiKey.getApiKey()));
-                user.setRole(User.Role.USER);
-                user.setActive(true);
-                user.setMobileNo("8527809821");
-                user.setApiKey(apiKey.getApiKey());
-                user.setCreatedAt(clock.millis());
-                userRepository.save(user);
             }
 
 //            userRepository.save(userName, apiKey, User.Role.USER, true, "8527809821", apiKey,clock.millis());
-            return apiKey;
+            return null;
 
         } catch (Throwable exception) {
             logger.error("Auth service getapikey exception", exception);
