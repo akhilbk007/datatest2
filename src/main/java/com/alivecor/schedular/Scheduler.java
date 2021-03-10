@@ -1,6 +1,7 @@
 package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
+
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;

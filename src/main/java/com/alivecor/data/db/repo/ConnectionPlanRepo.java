@@ -14,4 +14,6 @@ public interface ConnectionPlanRepo extends JpaRepository<ConnectionPlan, String
     List<ConnectionPlan> findByconnectionCode(String code);
 
     ConnectionPlan findByConnectionCode(String code);
+
+    List<ConnectionPlan> findByIsActive(boolean isActive);
 }
