@@ -21,10 +21,16 @@ server:
   port: 8080
 alivecor:
   apikey: ${KARDIA_API_KEY}
+#  sms:
+#    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
+#    username: Medantatrans
+#    password: Medanta1
+#    entityid: 1601100000000000352
+#    source: MEDNTA
   sms:
-    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
-    username: Medantatrans
-    password: Medanta1
+    url: http://103.16.101.52/bulksms/bulksms
+    username: MDTA-medanta1
+    password: medanta1
     entityid: 1601100000000000352
     source: MEDNTA
   email:
