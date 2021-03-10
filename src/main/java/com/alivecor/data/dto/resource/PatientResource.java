@@ -1,7 +1,7 @@
 package com.alivecor.data.dto.resource;
 
 import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientTopup;
+import com.alivecor.data.db.model.PatientTopupHistory;
 
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -61,7 +61,7 @@ public class PatientResource {
     }
 
     public PatientResource(PatientConnection patientConnection,
-                           PatientTopup patientTopup) {
+                           PatientTopupHistory patientTopupHistory) {
         this.mrn = patientConnection.getPatientProfile().getMrn();
         this.firstName = patientConnection.getPatientProfile().getFirstName();
         this.lastName = patientConnection.getPatientProfile().getLastName();
@@ -70,8 +70,8 @@ public class PatientResource {
         this.phone = patientConnection.getPatientProfile().getPhone();
         this.email = patientConnection.getPatientProfile().getEmail();
         this.connectionTemplateId = patientConnection.getPlan().getConnectionCode();
-        if (patientTopup != null) {
-            this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopup.getEcgTopup();
+        if (patientTopupHistory != null) {
+            this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopupHistory.getEcgTopup();
         } else {
             this.ecgAllowed = patientConnection.getEcgFromPlan();
         }
@@ -81,8 +81,8 @@ public class PatientResource {
         this.endDate = patientConnection.getEndDate();
         this.isEmail = patientConnection.getPatientProfile().getIsEmail();
         this.isSms = patientConnection.getPatientProfile().getIsSms();
-        if (patientTopup != null) {
-            this.ecgTopup = patientTopup.getEcgTopup();
+        if (patientTopupHistory != null) {
+            this.ecgTopup = patientTopupHistory.getEcgTopup();
         }
         this.connectionStatus = patientConnection.getConnectionStatus();
         this.startDateTimestamp = patientConnection.getStartDateTimestamp();
