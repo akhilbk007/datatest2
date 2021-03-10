@@ -21,7 +21,8 @@ public class ConnectionPlanService {
     private ModelMapper modelMapper;
 
     public List<ConnectionPlan> findAll() {
-        return connectionPlanRepo.findAll();
+        return connectionPlanRepo.findByIsActive(true);
+
     }
 
     public List<ConnectionPlan> findByPlanCode(String code) {
