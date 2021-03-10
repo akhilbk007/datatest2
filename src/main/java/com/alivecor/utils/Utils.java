@@ -1,5 +1,8 @@
 package com.alivecor.utils;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 
 public class Utils {
@@ -17,8 +20,7 @@ public class Utils {
         }
     }
 
-    public static Calendar getCalendar()
-    {
+    public static Calendar getCalendar() {
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.HOUR_OF_DAY, 0);
         calendar.set(Calendar.MINUTE, 0);
@@ -27,6 +29,17 @@ public class Utils {
         return calendar;
     }
 
+
+    public static long getISTTimeStamp(LocalDateTime localDateTime, long day, long hour, long minute, boolean isToPlus) {
+        if (isToPlus) {
+            localDateTime = localDateTime.plusDays(day).plusHours(hour).plusMinutes(minute);
+        } else {
+            localDateTime = localDateTime.minusDays(day).minusHours(hour).minusMinutes(minute);
+        }
+        ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Kolkata"));
+        return zonedDateTime.toInstant().toEpochMilli();
+
+    }
 //    private Utils() {
 //
 //    }
