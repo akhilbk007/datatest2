@@ -11,8 +11,8 @@ import javax.persistence.TemporalType;
 import java.util.Date;
 
 @Entity
-@Table(name = "patient_topup")
-public class PatientTopup {
+@Table(name = "patient_topup_history")
+public class PatientTopupHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,11 +29,11 @@ public class PatientTopup {
     @ManyToOne
     private User user;
 
-    public PatientTopup() {
+    public PatientTopupHistory() {
     }
 
-    public PatientTopup(Long id, PatientConnection patientConnection, Integer ecgTopup,
-                        Date topupTimestamp, User user) {
+    public PatientTopupHistory(Long id, PatientConnection patientConnection, Integer ecgTopup,
+                               Date topupTimestamp, User user) {
         this.id = id;
         this.patientConnection = patientConnection;
         this.ecgTopup = ecgTopup;
