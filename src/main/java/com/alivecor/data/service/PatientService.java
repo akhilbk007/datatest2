@@ -7,13 +7,13 @@ import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
-import com.alivecor.data.db.repo.PatientTopupRepo;
+import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.resource.PatientResource;
 import com.alivecor.remoteclient.GetClient;
 import com.alivecor.remoteclient.MedantaGetClient;
 import com.alivecor.remoteclient.PostClient;
-import com.alivecor.data.db.model.PatientTopup;
+import com.alivecor.data.db.model.PatientTopupHistory;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
 import com.alivecor.data.dto.request.CreatePatientRequest;
@@ -44,7 +44,7 @@ public class PatientService {
     private PostClient postClient;
 
     @Autowired
-    private PatientTopupRepo patientTopupRepo;
+    private PatientTopupHistoryRepo patientTopupHistoryRepo;
 
 
     @Autowired
@@ -322,19 +322,19 @@ public class PatientService {
                 String connectionCode = plan.getConnectionCode();
                 int ecgTop = patient.getEcgTopup();
                 if (connectionCode.equals(patient.getConnectionId()) && ecgTop <= 100) {
-                    PatientTopup patientTopup = new PatientTopup();
-                    patientTopup.setPatientConnection(patientConnection);
-                    patientTopup.setEcgTopup(patient.getEcgTopup());
+                    PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
+                    patientTopupHistory.setPatientConnection(patientConnection);
+                    patientTopupHistory.setEcgTopup(patient.getEcgTopup());
                     try {
-                        patientTopupRepo.save(patientTopup);
+                        patientTopupHistoryRepo.save(patientTopupHistory);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                                 "database constraint violation", "database constraint violation in " +
                                 "saving patientTopup");
                     }
-                    logger.info("PatientTopup Object saved -->{}", patientTopup);
+                    logger.info("PatientTopup Object saved -->{}", patientTopupHistory);
                     //  int ecgLeft = patientTopup.getEcgTopup();
-                    int ecgLeft = patientConnection.getEcgLeft() + patientTopup.getEcgTopup();
+                    int ecgLeft = patientConnection.getEcgLeft() + patientTopupHistory.getEcgTopup();
                     patientConnection.setEcgLeft(ecgLeft);
                     try {
                         patientConnectionRepo.save(patientConnection);

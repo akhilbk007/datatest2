@@ -31,7 +31,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "From PatientConnection patientConnection " +
         "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
         "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
-        "LEFT JOIN PatientTopup patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
+        "LEFT JOIN PatientTopupHistory patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
         "WHERE patientConnection.status = 0 " +
         "AND patientProfile.mrn = :mrn")
     PatientResource fetchPatient(String mrn);
