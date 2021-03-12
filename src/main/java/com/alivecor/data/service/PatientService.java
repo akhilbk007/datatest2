@@ -182,7 +182,7 @@ public class PatientService {
                     patient.setPatientId(patientId);
                     patient.setMrn(patientRequest.getMrn());
                     patient.setDob(patientRequest.getDob());
-                    patient.setIsEmail(patientRequest.getEmail());
+                    patient.setEmail(patientRequest.getEmail());
                     patient.setPhone(patientRequest.getPhone());
                     patient.setFirstName(patientRequest.getFirstName());
                     patient.setLastName(patientRequest.getLastName());
@@ -301,7 +301,7 @@ public class PatientService {
             //postClient.createKardiaPatient(patient.getMrn(), patient.getPhone(), patient.getEmail(), dob);
             patientProfile.setMrn(patient.getMrn());
             patientProfile.setPhone(patient.getPhone());
-            patientProfile.setIsEmail(patient.getEmail());
+            patientProfile.setEmail(patient.getEmail());
             patientProfile.setIsSms(patient.isSms());
             patientProfile.setIsEmail(patient.isEmail());
 

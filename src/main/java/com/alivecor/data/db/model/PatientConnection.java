@@ -121,10 +121,6 @@ public class PatientConnection {
         this.plan = plan;
     }
 
-    public void setActive(boolean active) {
-        connectionStatus = active;
-    }
-
     public Long getEndDate() {
         return endDate;
     }

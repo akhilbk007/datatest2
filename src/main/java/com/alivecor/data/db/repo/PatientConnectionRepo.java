@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PatientConnectionRepo extends JpaRepository<PatientConnection, String> {
@@ -70,5 +71,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
     List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
+
+    Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus status);
 }
 

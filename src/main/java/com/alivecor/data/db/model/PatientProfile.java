@@ -79,7 +79,7 @@ public class PatientProfile {
         return email;
     }
 
-    public void setIsEmail(String email) {
+    public void setEmail(String email) {
         this.email = email;
     }
 
