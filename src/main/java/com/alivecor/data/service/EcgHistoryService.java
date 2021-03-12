@@ -120,6 +120,7 @@ public class EcgHistoryService {
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
+                ecgHistory.setPatientConnection(patientConnection);
 
                 ConnectionPlan connectionPlan = patientConnection.get().getPlan();
                 if (connectionPlan != null) {
