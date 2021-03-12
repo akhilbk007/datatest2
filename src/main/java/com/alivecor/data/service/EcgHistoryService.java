@@ -55,6 +55,9 @@ public class EcgHistoryService {
     @Autowired
     private DeviceInfoService deviceInfoService;
 
+    @Autowired
+    private PatientProfileRepo patientProfileRepo;
+
     @Value("${alivecor.ops.emailids}")
     private String opsTeamEmails;
 
@@ -133,6 +136,7 @@ public class EcgHistoryService {
                 String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
                 String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
                 String patientFullName = firstName + " " + lastName;
+
 
                 /**
                  * Send sms and email for acknowledgement of ecg

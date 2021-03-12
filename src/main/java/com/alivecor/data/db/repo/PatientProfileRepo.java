@@ -8,4 +8,7 @@ import org.springframework.stereotype.Repository;
 public interface PatientProfileRepo extends JpaRepository<PatientProfile, String> {
 
     PatientProfile findByMrn(String mrn);
+
+    PatientProfile findByPatientId(String patientId);
+
 }
