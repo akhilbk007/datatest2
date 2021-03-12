@@ -9,7 +9,6 @@ import com.alivecor.data.db.repo.EmailTemplateRepo;
 import com.alivecor.data.db.repo.InterpretationRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
-
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.NotificationEvent;
 import com.alivecor.utils.Utils;
@@ -24,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -86,7 +86,8 @@ InterpretationService {
                     logger.info("Id of the ecg is recieved" + ecgHistory);
                     Interpretation interpretation = new Interpretation();
                     interpretation.setHistory(ecgHistory.get());
-                    interpretation.setTimestamp(clock.millis());
+                    //interpretation.setTimestamp(clock.millis());
+                    interpretation.setCreationDate(new Date());
                     interpretation.setRemarks(remarks);
                     logger.info("Interpretation " + interpretation);
 
@@ -122,7 +123,17 @@ InterpretationService {
                             mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
                         }
 
-                        if (patientDto.getEmail() != null) {
+                        /**
+                         * Fetch patient data and set it in variables for further use
+                         */
+                        String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
+                            patientDto.getMobileNo();
+                        String email = patientDto.getEmail();
+                        String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
+                        String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
+                        String patientFullName = firstName + " " + lastName;
+
+                        if (email != null) {
 
                             EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
@@ -130,13 +141,12 @@ InterpretationService {
 
                             if (template != null) {
                                 String message = emailTemplate.getTemplate().replace("__name__",
-                                    patientDto.getFirstName() + " " + patientDto.getLastName());
-                                String recieverMail = patientDto.getEmail();
+                                    patientFullName);
                                 String ccEmail = null;
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
-                                emailService.sendEmailExample(recieverMail, ccEmail, mandrillMessage, mailSubject);
+                                emailService.sendEmailExample(email, ccEmail, mandrillMessage, mailSubject);
                                 if (isEnableForOps) {
                                     emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, mailSubject);
                                 }
@@ -148,9 +158,9 @@ InterpretationService {
                             String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                             if (templateSms != null) {
                                 String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                    patientDto.getFirstName() + " " + patientDto.getLastName());
+                                    patientFullName);
                                 smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
-                                    Utils.getTenDigitMobileNo(patientDto.getMobileNo()));
+                                    Utils.getTenDigitMobileNo(mobileNo));
                             }
                         }
                     }

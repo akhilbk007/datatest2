@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
+import java.util.Date;
 
 public class Utils {
 
@@ -39,6 +40,17 @@ public class Utils {
         ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Kolkata"));
         return zonedDateTime.toInstant().toEpochMilli();
 
+    }
+
+    public static Date getDate(int plusDays) {
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        calendar.add(Calendar.DATE, plusDays); //minus number would decrement the days
+        return calendar.getTime();
     }
 //    private Utils() {
 //
