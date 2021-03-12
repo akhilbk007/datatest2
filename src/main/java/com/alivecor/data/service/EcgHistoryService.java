@@ -107,6 +107,7 @@ public class EcgHistoryService {
                 ecgHistory.setTimestamp(clock.millis());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
+                ecgHistory.setPatientConnection(patientConnection);
 
                 ConnectionPlan connectionPlan = patientConnection.getPlan();
                 if (connectionPlan != null) {
