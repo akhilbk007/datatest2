@@ -19,13 +19,23 @@ public interface EcgHistoryRepo extends JpaRepository<EcgHistory, String> {
     Optional<EcgHistory> findByRecordingId(String recordingId);
 
 
-    @Query(nativeQuery=true, value = "Select ecgHistory " +
-            "FROM EcgHistory ecgHistory " +
-            "LEFT JOIN Interpretation interpretation ON ecgHistory.id = interpretation.history.id " +
-            "INNER JOIN ConnectionPlan connectionPlan ON connectionPlan.id = ecgHistory.plan.id " +
-            "INNER JOIN PatientConnection patientConnection ON connectionPlan.id = patientConnection.plan.id " +
-            "INNER JOIN PatientProfile patientProfile ON patientConnection.patient.profile.id = patientProfile.id")
-             List<EcgHistory> fetchEcgReport();
+//    @Query(nativeQuery=true, value = "Select ecgHistory " +
+//            "FROM EcgHistory ecgHistory " +
+//            "LEFT JOIN Interpretation interpretation ON ecgHistory.id = interpretation.history.id " +
+//            "INNER JOIN ConnectionPlan connectionPlan ON connectionPlan.id = ecgHistory.plan.id " +
+//            "INNER JOIN PatientConnection patientConnection ON connectionPlan.id = patientConnection.plan.id " +
+//            "INNER JOIN PatientProfile patientProfile ON patientConnection.patient.profile.id = patientProfile.id")
+//             List<EcgHistory> fetchEcgReport();
 
+    @Query(value = " Select * from ecg_history  "
+            + " LEFT JOIN interpretation"
+            + " ON ecg_history.id = interpretation.history_id"
+            + " INNER JOIN connection_plan"
+            + " ON connection_plan.id = ecg_history.plan_id"
+            + " INNER JOIN patient_connection"
+            + " ON connection_plan.id = patient_connection.plan_id"
+            + " inner JOIN patient_profile"
+            + " ON patient_connection.patient_profile_id = patient_profile.id;", nativeQuery = true)
+    List<Object[]> fetchEcgReport();
 
 }

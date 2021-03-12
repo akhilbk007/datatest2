@@ -1,6 +1,5 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.EcgHistory;
 import com.alivecor.data.db.repo.EcgHistoryRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,13 +19,8 @@ public class ReportService {
 
     public void generateEcgReport() {
 
-       List<EcgHistory> ecgHistory = ecgHistoryRepo.fetchEcgReport();
-       logger.info("EcgReport -->{}", ecgHistory);
-
-
-
-
-
+        List<Object[]> data = ecgHistoryRepo.fetchEcgReport();
+        logger.info("EcgReport -->{}", data.toString());
 
 
     }
