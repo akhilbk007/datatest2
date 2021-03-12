@@ -1,11 +1,17 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.model.AlertsConfig;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.SmsTemplate;
 import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
@@ -18,8 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.Clock;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class EcgHistoryService {
@@ -83,18 +91,18 @@ public class EcgHistoryService {
 
             List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
-            List<PatientConnection> patientConnections = patientConnectionRepo.findByPatientId(patientId);
-            if (!patientConnections.isEmpty() && patientConnections.size() > 0) {
-                PatientConnection patientConnection = patientConnections.get(0);
-                int ecgConsumed = patientConnection.getEcgConsumed() + 1;
-                int ecgLeft = patientConnection.getEcgLeft() - 1;
+            Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId, PlanStatus.ACTIVE);
+            if (patientConnection.isPresent()) {
+
+                int ecgConsumed = patientConnection.get().getEcgConsumed() + 1;
+                int ecgLeft = patientConnection.get().getEcgLeft() - 1;
                 if (ecgLeft <= alertsConfigList.get(0).getNoEcgLeft()) {
                     isAlertNeeded = true;
                 }
-                patientConnection.setEcgConsumed(ecgConsumed);
-                patientConnection.setEcgLeft(ecgLeft);
+                patientConnection.get().setEcgConsumed(ecgConsumed);
+                patientConnection.get().setEcgLeft(ecgLeft);
                 try {
-                    patientConnectionRepo.save(patientConnection);
+                    patientConnectionRepo.save(patientConnection.get());
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                         "database constraint violation", "database constraint violation in " +
@@ -106,13 +114,14 @@ public class EcgHistoryService {
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
-//                ecgHistory.setDeviceSerial("test-device");
-                ecgHistory.setTimestamp(clock.millis());
+                //ecgHistory.setDeviceSerial("test-device");
+                //ecgHistory.setTimestamp(clock.millis());
+                ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
-                ecgHistory.setPatientConnection(patientConnection);
+                ecgHistory.setPatientConnection(patientConnection.get());
 
-                ConnectionPlan connectionPlan = patientConnection.getPlan();
+                ConnectionPlan connectionPlan = patientConnection.get().getPlan();
                 if (connectionPlan != null) {
                     ecgHistory.setPlan(connectionPlan);
                 }
@@ -126,22 +135,24 @@ public class EcgHistoryService {
                         "saving ecgHistory");
                 }
 
-                /**
-                 * Fetch patient data and set it in variables for further use
-                 */
                 PatientDto patientDto = patientService.getPatient(patientId);
-                String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
-                    patientDto.getMobileNo();
-                String email = patientDto.getEmail();
-                String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
-                String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
-                String patientFullName = firstName + " " + lastName;
 
 
                 /**
                  * Send sms and email for acknowledgement of ecg
                  */
                 if (patientDto != null) {
+
+                    /**
+                     * Fetch patient data and set it in variables for further use
+                     */
+                    String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
+                        patientDto.getMobileNo();
+                    String email = patientDto.getEmail();
+                    String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
+                    String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
+                    String patientFullName = firstName + " " + lastName;
+
                     if (mobileNo != null) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                         if (smsTemplate != null) {
