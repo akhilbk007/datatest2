@@ -142,9 +142,8 @@ public class PostClient {
         }
     }
 
-    public String disconnectPatient(String patientId)
-    {
-        String uri = "patients/" + patientId +"/disconnect";
+    public String disconnectPatient(String patientId) {
+        String uri = "patients/" + patientId + "/disconnect";
         String response = postData(uri);
         if (StringUtils.hasLength(response)) {
             logger.info("Kardia's Disconnect Patient response Response ---> {}", response);
@@ -164,9 +163,9 @@ public class PostClient {
 
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
-                    .setSocketTimeout(socketTimeOut)
-                    .setConnectTimeout(connectionTimeOut)
-                    .build();
+                .setSocketTimeout(socketTimeOut)
+                .setConnectTimeout(connectionTimeOut)
+                .build();
             HttpPost httpPost = new HttpPost(url + uri);
 
             httpPost.setConfig(requestConfig);
@@ -174,20 +173,22 @@ public class PostClient {
             httpPost.setHeader("Accept", "application/json;charset=UTF-8");
 
             httpPost.setHeader("Authorization", "Basic " + Base64Utils
-                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
+                .encodeToString((apiKey + ":").getBytes(UTF_8)));
 
             logger.info("final url from post data: {}", httpPost.getURI());
 
-          //  httpPost.setEntity(new UrlEncodedFormEntity(params));
+            //  httpPost.setEntity(new UrlEncodedFormEntity(params));
 
             CloseableHttpResponse response = client.execute(httpPost);
 
             HttpEntity entity = response.getEntity();
 
-            logger.info("Status --> {}", response.getStatusLine().toString());
             logger.info("Response --> {}", response.toString());
+            logger.info("Status Line --> {}", response.getStatusLine());
+            logger.info("Status Code --> {}", response.getStatusLine().getStatusCode());
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            if (response.getStatusLine().getStatusCode() >= 200 || response.getStatusLine().getStatusCode() < 300) {
+                logger.info("Inside if");
                 data = EntityUtils.toString(entity);
             }
             logger.debug("data----->{}", data);
