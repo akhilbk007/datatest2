@@ -2,6 +2,14 @@ package com.alivecor.data.service;
 
 import com.alivecor.data.db.model.*;
 import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.PatientTopupHistory;
+import com.alivecor.data.db.repo.ConnectionPlanRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
@@ -406,6 +414,7 @@ public class PatientService {
                     disconnectPatient(patient.getMrn());
                     List<PatientConnection> futurePlan = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
                         patient.getStartDate(), patient.getEndDate());
+
                     if (CollectionUtils.isEmpty(futurePlan)) {
                         patientConnection.getPlan().setConnectionCode(patient.getConnectionId());
                         patientConnection.setStartDateTimestamp(patient.getStartDate());
