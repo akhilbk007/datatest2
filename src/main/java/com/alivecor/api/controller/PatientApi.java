@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
+
 @CrossOrigin
 @RestController
 @RequestMapping("/api/patients")
@@ -36,7 +38,7 @@ public class PatientApi {
 
 
     @PutMapping("/{mrn}")
-    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) {
+    public void updatePatient(@PathVariable(name = "mrn") String mrn,  @RequestBody UpdatePatientRequest patient) {
         logger.info("Update patient --->{}", patient);
         patientService.updatePatient(mrn, patient);
     }
