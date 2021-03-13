@@ -1,13 +1,6 @@
 package com.alivecor.data.db.model;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -26,19 +19,19 @@ public class PatientTopupHistory {
     @Temporal(TemporalType.TIMESTAMP)
     private Date topupTimestamp;
 
-   /* @ManyToOne
-    private User user;*/
+    @ManyToOne
+    private User operator;
 
     public PatientTopupHistory() {
     }
 
     public PatientTopupHistory(Long id, PatientConnection patientConnection, Integer ecgTopup,
-                               Date topupTimestamp ) {
+                               Date topupTimestamp, User user) {
         this.id = id;
         this.patientConnection = patientConnection;
         this.ecgTopup = ecgTopup;
         this.topupTimestamp = topupTimestamp;
-     //   this.user = user;
+        this.operator = user;
     }
 
     public Long getId() {
@@ -73,13 +66,13 @@ public class PatientTopupHistory {
         this.topupTimestamp = topupTimestamp;
     }
 
-  /*  public User getUser() {
-        return user;
+    public User getUser() {
+        return operator;
     }
 
     public void setUser(User user) {
-        this.user = user;
-    }*/
+        this.operator = user;
+    }
 
     @Override
     public String toString() {
@@ -88,7 +81,7 @@ public class PatientTopupHistory {
             ", patientConnection=" + patientConnection +
             ", ecgTopup=" + ecgTopup +
             ", topupTimestamp=" + topupTimestamp +
-           // ", user=" + user +
+            ", user=" + operator +
             '}';
     }
 }

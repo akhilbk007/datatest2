@@ -1,8 +1,8 @@
 /*
+
 package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
-
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
@@ -15,7 +15,6 @@ import javax.annotation.PostConstruct;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -46,16 +45,14 @@ public class Scheduler {
 
     public void findAndUpdateActivePlan() {
 
-      */
-/*  DateFormat dform = new SimpleDateFormat("dd/MM/yy HH:mm:ss");
-       Date date = new Date();*//*
+        Date endDate = new Date();
+      //  Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
 
+       */
+/* SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+      //  Date date = new Date();*//*
 
-        //long endDate = calendar.getTimeInMillis() - 86400000L;
-        Date currentDate = new Date();
-        Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
-
-        logger.info("EndDate --{} ", endDate);
+        logger.info("EndDate --{}",endDate);
         List<PatientConnection> activePlan = patientConnectionRepo.findByEndDate(endDate);
         logger.info("Active Plan -->{}", activePlan);
         if (activePlan != null && !activePlan.isEmpty()) {
@@ -67,9 +64,9 @@ public class Scheduler {
 
     public void markPlanStatusExpire(PatientConnection patientConnection) {
         logger.info("Inside mark plan status method ");
-       */
-/* long previousDate = calendar.getTimeInMillis() - 86400000L;
-        logger.info("Previous Date --{}", previousDate);*//*
+
+ //long previousDate = calendar.getTimeInMillis() - 86400000L;
+       // logger.info("Previous Date --{}", previousDate);
 
         logger.info("Before setting status --> {}", patientConnection);
         patientConnection.setStatus(PlanStatus.EXPIRED);
@@ -91,8 +88,6 @@ public class Scheduler {
     public void findAndUpdateFuturePlan() {
        // long startDate = calendar.getTimeInMillis();
         Date startDate = new Date();
-
-
         List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDate(startDate);
         logger.info("Future Plans--{}", futurePlan);
         {
@@ -106,5 +101,6 @@ public class Scheduler {
     }
 
 }
+
 
 */
