@@ -24,9 +24,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByStatus(PlanStatus planStatus);
 
-    List<PatientConnection> findByEndDate(long endDate);
+    List<PatientConnection> findByEndDate(Date endDate);
 
-    List<PatientConnection> findByStartDate(long startDate);
+    List<PatientConnection> findByStartDate(Date startDate);
 
 
     @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
