@@ -17,7 +17,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,8 +31,8 @@ public class PatientConnectionService {
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
 
-    @Autowired
-    private Clock clock;
+//    @Autowired
+//    private Clock clock;
 
     @Autowired
     private PatientService patientService;
@@ -63,11 +62,10 @@ public class PatientConnectionService {
 
                     if (connectionPlanNew != null) {
 
-                        Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId,
-                            PlanStatus.ACTIVE);
+                        Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(
+                            patientId, PlanStatus.ACTIVE);
 
                         if (patientConnection.isPresent()) {
-
                             logger.info("Active Plan ---> Expired Plan And New Plan ---> Current Plan");
 
                             ConnectionPlan connectionPlanOld = patientConnection.get().getPlan();
@@ -81,15 +79,14 @@ public class PatientConnectionService {
                             patientConnection.get().setConnectionStatus(false);
 
                             patientConnectionRepo.save(patientConnection.get());
-
                         } else {
                             logger.info("No active plan found");
                         }
                         PatientConnection patConn = new PatientConnection();
 
                         /*
-                        ** Storing data in Patient Profile table if not present already
-                        */
+                         ** Storing data in Patient Profile table if not present already
+                         */
                         PatientProfile patientProfile;
                         Optional<PatientProfile> patProfile = patientProfileRepo.findByPatientId(patientId);
 
