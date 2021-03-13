@@ -72,7 +72,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
 
-    List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate);
 
     Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus status);
 }

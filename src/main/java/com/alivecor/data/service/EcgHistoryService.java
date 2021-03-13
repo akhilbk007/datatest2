@@ -1,11 +1,6 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.AlertsConfig;
-import com.alivecor.data.db.model.ConnectionPlan;
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.model.*;
 import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
@@ -105,21 +100,24 @@ public class EcgHistoryService {
                     patientConnectionRepo.save(patientConnection.get());
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in " +
-                        "saving patientConnection");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving patientConnection");
                 }
-                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+                // DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
-                if (deviceInfoDto != null) {
-                    ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
-                }
-                //ecgHistory.setDeviceSerial("test-device");
+                /*if (deviceInfoDto != null) {
+                   // ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+
+                }*/
+                ecgHistory.setDeviceSerial("test-device");
                 //ecgHistory.setTimestamp(clock.millis());
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
                 ecgHistory.setPatientConnection(patientConnection.get());
+                logger.info("Ecg has values has been set");
 
                 ConnectionPlan connectionPlan = patientConnection.get().getPlan();
                 if (connectionPlan != null) {
@@ -131,36 +129,81 @@ public class EcgHistoryService {
                     ecgHistoryRepo.save(ecgHistory);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in " +
-                        "saving ecgHistory");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving ecgHistory");
                 }
 
-                PatientDto patientDto = patientService.getPatient(patientId);
+                Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
+                PatientProfile patientProfile ;
+                if (patient.isPresent()) {
+                    logger.info("Patient present");
+                    patientProfile = patient.get();
+                } else {
+                    logger.info("Patient not present");
+
+                    PatientDto patientDto = patientService.getPatient(patientId);
+                    //  PatientProfile patientProfile = OptionalpatientProfile.get();
+                    patientProfile = new PatientProfile();
+                    patientProfile.setPatientId(patientDto.getPatientId());
+                    patientProfile.setMrn(patientDto.getMrn());
+                    patientProfile.setDob(patientDto.getDob());
+                    patientProfile.setEmail(patientDto.getEmail());
+                    patientProfile.setPhone(patientDto.getMobileNo());
+                    patientProfile.setFirstName(patientDto.getFirstName());
+                    patientProfile.setLastName(patientDto.getLastName());
+                    patientProfile.setSex(patientDto.getSex());
+                    patientProfile.setIsEmail(true);
+                    patientProfile.setIsSms(true);
+                    patientProfileRepo.save(patientProfile);
+                }
+               /* if(!patient.isPresent())
+                     {
+                  PatientProfile patientProfile = patient.get();
+
+                       PatientDto patientDto = patientService.getPatient(patientId);
+                     //  PatientProfile patientProfile = OptionalpatientProfile.get();
+                        patientProfile.setPatientId(patientDto.getPatientId());
+                        patientProfile.setMrn(patientDto.getMrn());
+                        patientProfile.setDob(patientDto.getDob());
+                        patientProfile.setDob(patientDto.getEmail());
+                        patientProfile.setPhone(patientDto.getMobileNo());
+                        patientProfile.setFirstName(patientDto.getFirstName());
+                        patientProfile.setLastName(patientDto.getLastName());
+                        patientProfile.setSex(patientDto.getSex());
+                        patientProfile.setIsEmail(true);
+                        patientProfile.setIsSms(true);
+                        patientProfileRepo.save(patientProfile);
+
+                    }*/
+
+                //  PatientDto patientDto = patientService.getPatient(patientId);
 
 
                 /**
                  * Send sms and email for acknowledgement of ecg
                  */
-                if (patientDto != null) {
+
+
+                if (patientProfile != null) {
 
                     /**
                      * Fetch patient data and set it in variables for further use
                      */
-                    String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
-                        patientDto.getMobileNo();
-                    String email = patientDto.getEmail();
-                    String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
-                    String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
+                    String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
+                            patientProfile.getPhone();
+                    String email = patientProfile.getEmail();
+                    String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
+                    String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
                     String patientFullName = firstName + " " + lastName;
 
-                    if (mobileNo != null) {
+                  /*  if (mobileNo != null && patientProfile.getIsSms()) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                         if (smsTemplate != null) {
                             String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
                             smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                         }
-                    }
-                    if (email != null) {
+                    }*/
+                    if (email != null && patientProfile.getIsEmail()) {
                         EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                         String template = emailTemplate.getTemplate();
                         if (template != null) {
@@ -168,10 +211,10 @@ public class EcgHistoryService {
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
                             emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING
-                                .getMailSubject());
+                                    .getMailSubject());
                             if (isEnableForOps) {
                                 emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                                    NEW_RECORDING.getMailSubject());
+                                        NEW_RECORDING.getMailSubject());
                             }
                         }
                     }
@@ -179,26 +222,26 @@ public class EcgHistoryService {
                      * Need to send alerts on the bass of some conditions
                      */
                     if (isAlertNeeded) {
-                        if (mobileNo != null) {
+                       /* if (mobileNo != null && patientProfile.getIsSms()==true) {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                             if (mobileNo != null && alertSmsTemplate != null) {
                                 String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
                                 smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                             }
-                        }
+                        }*/
 
-                        if (email != null) {
+                        if (email != null && patientProfile.getIsEmail() == true) {
                             EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                             if (alertEmailTemplate != null) {
                                 String message = alertEmailTemplate.getTemplate().replace("__name__", patientFullName);
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT.
-                                    getMailSubject());
+                                        getMailSubject());
                                 logger.info("Ops team emails --->{}", opsTeamEmails);
                                 if (isEnableForOps) {
                                     emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent
-                                        .ALERT.getMailSubject());
+                                            .ALERT.getMailSubject());
 
                                 }
                             }

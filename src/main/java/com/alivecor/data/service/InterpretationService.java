@@ -1,13 +1,7 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.Interpretation;
-import com.alivecor.data.db.model.SmsTemplate;
-import com.alivecor.data.db.repo.EcgHistoryRepo;
-import com.alivecor.data.db.repo.EmailTemplateRepo;
-import com.alivecor.data.db.repo.InterpretationRepo;
-import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.NotificationEvent;
@@ -57,6 +51,10 @@ InterpretationService {
     @Autowired
     private SmsService smsService;
 
+    @Autowired
+    private PatientProfileRepo patientProfileRepo;
+
+
     @Value("${alivecor.ops.emailids}")
     private String opsTeam;
 
@@ -101,9 +99,32 @@ InterpretationService {
 
                     logger.info("New Interpretation Saved " + interpretation);
 
-                    PatientDto patientDto = patientService.getPatient(patientId);
+                    Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
+                    PatientProfile patientProfile = null;
+                    if (patient.isPresent()) {
+                        logger.info("Patient present");
+                        patientProfile = patient.get();
+                    }
+                    else {
+                        logger.info("Patient not present");
 
-                    if (patientDto != null) {
+                        PatientDto patientDto = patientService.getPatient(patientId);
+                        //  PatientProfile patientProfile = OptionalpatientProfile.get();
+                        patientProfile = new PatientProfile();
+                        patientProfile.setPatientId(patientDto.getPatientId());
+                        patientProfile.setMrn(patientDto.getMrn());
+                        patientProfile.setDob(patientDto.getDob());
+                        patientProfile.setEmail(patientDto.getEmail());
+                        patientProfile.setPhone(patientDto.getMobileNo());
+                        patientProfile.setFirstName(patientDto.getFirstName());
+                        patientProfile.setLastName(patientDto.getLastName());
+                        patientProfile.setSex(patientDto.getSex());
+                        patientProfile.setIsEmail(true);
+                        patientProfile.setIsSms(true);
+                        patientProfileRepo.save(patientProfile);
+                    }
+                   // PatientDto patientDto = patientService.getPatient(patientId);
+                    if (patientProfile != null) {
                         String eventCode = "";
                         String mailSubject = "";
 
@@ -126,14 +147,14 @@ InterpretationService {
                         /**
                          * Fetch patient data and set it in variables for further use
                          */
-                        String mobileNo = patientDto.getMobileNo() != null ? Utils.getTenDigitMobileNo(patientDto.getMobileNo()) :
-                            patientDto.getMobileNo();
-                        String email = patientDto.getEmail();
-                        String firstName = patientDto.getFirstName() != null ? patientDto.getFirstName() : "";
-                        String lastName = patientDto.getLastName() != null ? patientDto.getLastName() : "";
+                        String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
+                                patientProfile.getPhone();
+                        String email = patientProfile.getEmail();
+                        String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
+                        String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
                         String patientFullName = firstName + " " + lastName;
 
-                        if (email != null) {
+                        if (email != null && patientProfile.getIsEmail()) {
 
                             EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
@@ -153,7 +174,7 @@ InterpretationService {
                             }
                         }
 
-                        if (patientDto.getMobileNo() != null) {
+                       /* if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
                             SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                             String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                             if (templateSms != null) {
@@ -162,7 +183,7 @@ InterpretationService {
                                 smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
                                     Utils.getTenDigitMobileNo(mobileNo));
                             }
-                        }
+                        }*/
                     }
                 } else {
                     logger.warn("RecordingId ---> {} not found in ECG History", recordingId);
