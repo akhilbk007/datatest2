@@ -350,8 +350,8 @@ public class PatientService {
                     // logger.info("Future Plans " +)
                     if (CollectionUtils.isEmpty(futurePlan)) {
                         patientConnection.getPlan().setConnectionCode(patient.getConnectionId());
-                        patientConnection.setStartDate(patient.getStartDate());
-                        patientConnection.setEndDate(patient.getEndDate());
+                        patientConnection.setStartDateTimestamp(patient.getStartDate());
+                        patientConnection.setEndDateTimestamp(patient.getEndDate());
                         patientConnection.setStatus(PlanStatus.ACTIVE);
                         patientConnection.setConnectionStatus(true);
 
