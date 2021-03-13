@@ -174,7 +174,7 @@ InterpretationService {
                             }
                         }
 
-                       /* if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
+                       if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
                             SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                             String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                             if (templateSms != null) {
@@ -183,7 +183,7 @@ InterpretationService {
                                 smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
                                     Utils.getTenDigitMobileNo(mobileNo));
                             }
-                        }*/
+                        }
                     }
                 } else {
                     logger.warn("RecordingId ---> {} not found in ECG History", recordingId);

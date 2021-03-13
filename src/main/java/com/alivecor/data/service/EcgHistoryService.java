@@ -103,15 +103,15 @@ public class EcgHistoryService {
                             "database constraint violation", "database constraint violation in " +
                             "saving patientConnection");
                 }
-                // DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
-                /*if (deviceInfoDto != null) {
+                if (deviceInfoDto != null) {
                    // ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                      ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
 
-                }*/
-                ecgHistory.setDeviceSerial("test-device");
+                }
+               // ecgHistory.setDeviceSerial("test-device");
                 //ecgHistory.setTimestamp(clock.millis());
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
@@ -156,25 +156,6 @@ public class EcgHistoryService {
                     patientProfile.setIsSms(true);
                     patientProfileRepo.save(patientProfile);
                 }
-               /* if(!patient.isPresent())
-                     {
-                  PatientProfile patientProfile = patient.get();
-
-                       PatientDto patientDto = patientService.getPatient(patientId);
-                     //  PatientProfile patientProfile = OptionalpatientProfile.get();
-                        patientProfile.setPatientId(patientDto.getPatientId());
-                        patientProfile.setMrn(patientDto.getMrn());
-                        patientProfile.setDob(patientDto.getDob());
-                        patientProfile.setDob(patientDto.getEmail());
-                        patientProfile.setPhone(patientDto.getMobileNo());
-                        patientProfile.setFirstName(patientDto.getFirstName());
-                        patientProfile.setLastName(patientDto.getLastName());
-                        patientProfile.setSex(patientDto.getSex());
-                        patientProfile.setIsEmail(true);
-                        patientProfile.setIsSms(true);
-                        patientProfileRepo.save(patientProfile);
-
-                    }*/
 
                 //  PatientDto patientDto = patientService.getPatient(patientId);
 
@@ -196,13 +177,13 @@ public class EcgHistoryService {
                     String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
                     String patientFullName = firstName + " " + lastName;
 
-                  /*  if (mobileNo != null && patientProfile.getIsSms()) {
+                    if (mobileNo != null && patientProfile.getIsSms()) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                         if (smsTemplate != null) {
                             String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
                             smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                         }
-                    }*/
+                    }
                     if (email != null && patientProfile.getIsEmail()) {
                         EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.NEW_RECORDING.getCode());
                         String template = emailTemplate.getTemplate();
@@ -222,13 +203,13 @@ public class EcgHistoryService {
                      * Need to send alerts on the bass of some conditions
                      */
                     if (isAlertNeeded) {
-                       /* if (mobileNo != null && patientProfile.getIsSms()==true) {
+                       if (mobileNo != null && patientProfile.getIsSms()==true) {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                             if (mobileNo != null && alertSmsTemplate != null) {
                                 String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
                                 smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                             }
-                        }*/
+                        }
 
                         if (email != null && patientProfile.getIsEmail() == true) {
                             EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
