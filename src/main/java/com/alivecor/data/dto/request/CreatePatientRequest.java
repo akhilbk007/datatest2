@@ -1,5 +1,9 @@
 package com.alivecor.data.dto.request;
 
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
+
 public class CreatePatientRequest {
 
     private String mrn;
@@ -14,8 +18,13 @@ public class CreatePatientRequest {
     private Integer ecgAllowed;
     private Integer ecgConsumed;
     private Integer ecgLeft;
-    private long startDate;
-    private long endDate;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date startDateTimestamp;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date endDateTimestamp;
+
     private String countryCode;
     private boolean isSms;
     private boolean isEmail;
@@ -25,7 +34,7 @@ public class CreatePatientRequest {
 
     public CreatePatientRequest(String mrn, String firstName, String lastName, String dob, Integer sex, String phone, String email,
                                 String password, String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
-                                long startDate, long endDate, String countryCode, boolean isSms, boolean isEmail) {
+                                Date startDateTimestamp, Date endDateTimestamp, String countryCode, boolean isSms, boolean isEmail) {
         this.mrn = mrn;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -38,8 +47,8 @@ public class CreatePatientRequest {
         this.ecgAllowed = ecgAllowed;
         this.ecgConsumed = ecgConsumed;
         this.ecgLeft = ecgLeft;
-        this.startDate = startDate;
-        this.endDate = endDate;
+        this.startDateTimestamp = startDateTimestamp;
+        this.endDateTimestamp = endDateTimestamp;
         this.countryCode = countryCode;
         this.isSms = isSms;
         this.isEmail = isEmail;
@@ -141,20 +150,20 @@ public class CreatePatientRequest {
         this.ecgLeft = ecgLeft;
     }
 
-    public long getStartDate() {
-        return startDate;
+    public Date getStartDateTimestamp() {
+        return startDateTimestamp;
     }
 
-    public void setStartDate(long startDate) {
-        this.startDate = startDate;
+    public void setStartDateTimestamp(Date startDateTimestamp) {
+        this.startDateTimestamp = startDateTimestamp;
     }
 
-    public long getEndDate() {
-        return endDate;
+    public Date getEndDateTimestamp() {
+        return endDateTimestamp;
     }
 
-    public void setEndDate(long endDate) {
-        this.endDate = endDate;
+    public void setEndDateTimestamp(Date endDateTimestamp) {
+        this.endDateTimestamp = endDateTimestamp;
     }
 
     public String getCountryCode() {
