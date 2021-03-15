@@ -1,30 +1,29 @@
 package com.alivecor.data.dto.request;
 
-import java.sql.Date;
+import java.util.Date;
 
 public class AddPlanRequest {
 
-    String mrn;
-    String connectionTemplateId;
-    Integer ecgAllowed;
-    Integer ecgConsumed;
-    Integer ecgLeft;
-    long startDate;
-    long endDate;
+    private String mrn;
+    private String connectionTemplateId;
+    private Integer ecgAllowed;
+    private Integer ecgConsumed;
+    private Integer ecgLeft;
+    private Date startDateTimestamp;
+    private Date endDateTimestamp;
 
     public AddPlanRequest() {
     }
 
-    public AddPlanRequest(String mrn, String connectionTemplateId, Integer ecgAllowed,
-                          Integer ecgConsumed, Integer ecgLeft, long startDate,
-                          long endDate) {
+    public AddPlanRequest(String mrn, String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft,
+                          Date startDateTimestamp, Date endDateTimestamp) {
         this.mrn = mrn;
         this.connectionTemplateId = connectionTemplateId;
         this.ecgAllowed = ecgAllowed;
         this.ecgConsumed = ecgConsumed;
         this.ecgLeft = ecgLeft;
-        this.startDate = startDate;
-        this.endDate = endDate;
+        this.startDateTimestamp = startDateTimestamp;
+        this.endDateTimestamp = endDateTimestamp;
     }
 
     public String getMrn() {
@@ -67,19 +66,19 @@ public class AddPlanRequest {
         this.ecgLeft = ecgLeft;
     }
 
-    public Long getStartDate() {
-        return startDate;
+    public Date getStartDateTimestamp() {
+        return startDateTimestamp;
     }
 
-    public void setStartDate(Long startDate) {
-        this.startDate = startDate;
+    public void setStartDateTimestamp(Date startDateTimestamp) {
+        this.startDateTimestamp = startDateTimestamp;
     }
 
-    public Long getEndDate() {
-        return endDate;
+    public Date getEndDateTimestamp() {
+        return endDateTimestamp;
     }
 
-    public void setEndDate(Long endDate) {
-        this.endDate = endDate;
+    public void setEndDateTimestamp(Date endDateTimestamp) {
+        this.endDateTimestamp = endDateTimestamp;
     }
 }
