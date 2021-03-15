@@ -42,36 +42,36 @@ public class PostClient {
     @Value("${alivecor.fetch.url}")
     private String url;
 
-    public String postData(String uri, List<NameValuePair> params) {
+    public String postData(String uri, List<NameValuePair> paramList) {
         String data = null;
-
         try (CloseableHttpClient client = HttpClients.createDefault()) {
             RequestConfig requestConfig = RequestConfig.custom()
-//                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
                 .setConnectTimeout(connectionTimeOut)
                 .build();
-            HttpPost httpPost = new HttpPost(url + uri);
 
+            HttpPost httpPost = new HttpPost(url + uri);
             httpPost.setConfig(requestConfig);
             httpPost.setHeader("Accept-Charset", "utf-8");
             httpPost.setHeader("Accept", "application/json;charset=UTF-8");
+            httpPost.setHeader("Authorization", "Basic " + Base64Utils.encodeToString((apiKey + ":")
+                .getBytes(UTF_8)));
 
-            httpPost.setHeader("Authorization", "Basic " + Base64Utils
-                .encodeToString((apiKey + ":").getBytes(UTF_8)));
+            if (paramList != null && paramList.size() > 0) {
+                httpPost.setEntity(new UrlEncodedFormEntity(paramList));
+            }
 
             logger.info("final url from post data: {}", httpPost.getURI());
 
-            httpPost.setEntity(new UrlEncodedFormEntity(params));
-
             CloseableHttpResponse response = client.execute(httpPost);
-
             HttpEntity entity = response.getEntity();
 
-            logger.info("Status --> {}", response.getStatusLine().toString());
             logger.info("Response --> {}", response.toString());
+            logger.info("Status Line --> {}, Status Code --> {}", response.getStatusLine(), response.getStatusLine().
+                getStatusCode());
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK || response.getStatusLine().getStatusCode()
+                < HttpStatus.SC_MULTIPLE_CHOICES) {
                 data = EntityUtils.toString(entity);
             }
             logger.debug("data----->{}", data);
@@ -84,13 +84,13 @@ public class PostClient {
         return data;
     }
 
-    public PatientDto createKardiaPatient(String mrn, String email, String dob, String firstName, String lastName, String sex) {
-
-        logger.info("Inside create kardia patient client --->{}, {}, {}, {}, {}, {}", mrn, email, dob, firstName, lastName, sex);
+    public PatientDto createKardiaPatient(String mrn, String email, String dob, String firstName, String lastName,
+                                          String sex) {
+        logger.info("Inside create kardia patient client --->{}, {}, {}, {}, {}, {}", mrn, email, dob, firstName,
+            lastName, sex);
         String uri = "patients";
         Type type = new TypeToken<PatientDto>() {
         }.getType();
-
         Gson gson = new Gson();
 
         List<NameValuePair> params = new ArrayList<>();
@@ -111,7 +111,6 @@ public class PostClient {
             if (patientDto != null) {
                 logger.info("patientDto : {}", patientDto.toString());
                 return patientDto;
-
             } else {
                 return null;
             }
@@ -120,8 +119,7 @@ public class PostClient {
         }
     }
 
-    public String createKardiaMobileUser(String email, String password, String countryCode,
-                                         String patientId) {
+    public String createKardiaMobileUser(String email, String password, String countryCode, String patientId) {
         String uri = "users";
         List<NameValuePair> params = new ArrayList<>();
         params.add(new BasicNameValuePair("email", email));
@@ -142,7 +140,7 @@ public class PostClient {
 
     public String disconnectPatient(String patientId) {
         String uri = "patients/" + patientId + "/disconnect";
-        String response = postData(uri);
+        String response = postData(uri, null);
         if (StringUtils.hasLength(response)) {
             logger.info("Kardia's Disconnect Patient response Response ---> {}", response);
             return response;
@@ -151,45 +149,46 @@ public class PostClient {
             return null;
         }
     }
-
-    public String postData(String uri) {
-        String data = null;
-
-        try (CloseableHttpClient client = HttpClients.createDefault()) {
-            RequestConfig requestConfig = RequestConfig.custom()
-//                .setProxy(proxy)
-                .setSocketTimeout(socketTimeOut)
-                .setConnectTimeout(connectionTimeOut)
-                .build();
-            HttpPost httpPost = new HttpPost(url + uri);
-
-            httpPost.setConfig(requestConfig);
-            httpPost.setHeader("Accept-Charset", "utf-8");
-            httpPost.setHeader("Accept", "application/json;charset=UTF-8");
-
-            httpPost.setHeader("Authorization", "Basic " + Base64Utils
-                .encodeToString((apiKey + ":").getBytes(UTF_8)));
-
-            logger.info("final url from post data: {}", httpPost.getURI());
-
-            CloseableHttpResponse response = client.execute(httpPost);
-            HttpEntity entity = response.getEntity();
-
-            logger.info("Response --> {}", response.toString());
-            logger.info("Status Line --> {}", response.getStatusLine());
-            logger.info("Status Code --> {}", response.getStatusLine().getStatusCode());
-
-            if (response.getStatusLine().getStatusCode() >= 200 || response.getStatusLine().getStatusCode() < 300) {
-                logger.info("Inside if");
-                data = EntityUtils.toString(entity);
-            }
-            logger.debug("data----->{}", data);
-            return data;
-        } catch (SocketTimeoutException ex) {
-            logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
-        } catch (Throwable ex) {
-            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
-        }
-        return data;
-    }
+//
+//    public String postData(String uri) {
+//        String data = null;
+//
+//        try (CloseableHttpClient client = HttpClients.createDefault()) {
+//            RequestConfig requestConfig = RequestConfig.custom()
+////                .setProxy(proxy)
+//                .setSocketTimeout(socketTimeOut)
+//                .setConnectTimeout(connectionTimeOut)
+//                .build();
+//            HttpPost httpPost = new HttpPost(url + uri);
+//
+//            httpPost.setConfig(requestConfig);
+//            httpPost.setHeader("Accept-Charset", "utf-8");
+//            httpPost.setHeader("Accept", "application/json;charset=UTF-8");
+//
+//            httpPost.setHeader("Authorization", "Basic " + Base64Utils
+//                .encodeToString((apiKey + ":").getBytes(UTF_8)));
+//
+//            logger.info("final url from post data: {}", httpPost.getURI());
+//
+//            CloseableHttpResponse response = client.execute(httpPost);
+//            HttpEntity entity = response.getEntity();
+//
+//            logger.info("Response --> {}", response.toString());
+//            logger.info("Status Line --> {}", response.getStatusLine());
+//            logger.info("Status Code --> {}", response.getStatusLine().getStatusCode());
+//
+//            if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK || response.getStatusLine().getStatusCode()
+//                < HttpStatus.SC_MULTIPLE_CHOICES) {
+//                logger.info("Inside if");
+//                data = EntityUtils.toString(entity);
+//            }
+//            logger.debug("data----->{}", data);
+//            return data;
+//        } catch (SocketTimeoutException ex) {
+//            logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
+//        } catch (Throwable ex) {
+//            logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
+//        }
+//        return data;
+//    }
 }
