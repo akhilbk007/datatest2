@@ -9,17 +9,17 @@ public class LoginDto {
     public LoginDto() {
     }
 
-    public LoginDto(String userName, String password) {
-        this.username = userName;
+    public LoginDto(String username, String password) {
+        this.username = username;
         this.password = password;
     }
 
-    public String getUserName() {
+    public String getUsername() {
         return username;
     }
 
-    public void setUserName(String userName) {
-        this.username = userName;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getPassword() {
