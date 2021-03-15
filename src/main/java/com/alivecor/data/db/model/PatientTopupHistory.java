@@ -20,7 +20,7 @@ public class PatientTopupHistory {
     private Date topupTimestamp;
 
     @ManyToOne
-    private User user;
+    private User operator;
 
     @Temporal(TemporalType.TIMESTAMP)
     private Date expireTimestamp;
@@ -34,7 +34,7 @@ public class PatientTopupHistory {
         this.patientConnection = patientConnection;
         this.ecgTopup = ecgTopup;
         this.topupTimestamp = topupTimestamp;
-        this.user = user;
+        this.operator = user;
         this.expireTimestamp = expireTimestamp;
     }
 
@@ -71,13 +71,12 @@ public class PatientTopupHistory {
     }
 
     public User getUser() {
-        return user;
+        return operator;
     }
 
     public void setUser(User user) {
-        this.user = user;
+        this.operator = user;
     }
-
 
     public Date getExpireTimestamp() {
         return expireTimestamp;
@@ -94,7 +93,7 @@ public class PatientTopupHistory {
             ", patientConnection=" + patientConnection +
             ", ecgTopup=" + ecgTopup +
             ", topupTimestamp=" + topupTimestamp +
-            ", user=" + user +
+            ", operator=" + operator +
             ", expireTimestamp=" + expireTimestamp +
             '}';
     }

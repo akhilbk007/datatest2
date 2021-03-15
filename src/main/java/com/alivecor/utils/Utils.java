@@ -1,12 +1,23 @@
 package com.alivecor.utils;
 
+import com.alivecor.data.db.model.User;
+import com.alivecor.data.db.repo.UserRepository;
+import com.alivecor.data.service.PatientService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Optional;
 
 public class Utils {
+
+    static Logger logger = LoggerFactory.getLogger(PatientService.class);
 
     @Deprecated
     public static String encodeMessage(String message) {
@@ -52,7 +63,6 @@ public class Utils {
         calendar.add(Calendar.DATE, plusDays); //minus number would decrement the days
         return calendar.getTime();
     }
-//    private Utils() {
-//
-//    }
+
+
 }
