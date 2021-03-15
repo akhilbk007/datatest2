@@ -43,11 +43,9 @@ public class PostClient {
     private String url;
 
     public String postData(String uri, List<NameValuePair> params) {
-
         String data = null;
 
         try (CloseableHttpClient client = HttpClients.createDefault()) {
-
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
@@ -152,15 +150,12 @@ public class PostClient {
             logger.warn("Couldn't Disconnect Kardia User");
             return null;
         }
-
     }
 
     public String postData(String uri) {
-
         String data = null;
 
         try (CloseableHttpClient client = HttpClients.createDefault()) {
-
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
@@ -177,10 +172,7 @@ public class PostClient {
 
             logger.info("final url from post data: {}", httpPost.getURI());
 
-            //  httpPost.setEntity(new UrlEncodedFormEntity(params));
-
             CloseableHttpResponse response = client.execute(httpPost);
-
             HttpEntity entity = response.getEntity();
 
             logger.info("Response --> {}", response.toString());
@@ -200,5 +192,4 @@ public class PostClient {
         }
         return data;
     }
-
 }
