@@ -28,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -54,6 +56,7 @@ public class PatientService {
 
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
+
 
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
@@ -232,13 +235,13 @@ public class PatientService {
                                 patientConnection.setEcgConsumed(0);
                             }
 
-                            if(patientRequest.getEcgLeft() != null) {
+                            if (patientRequest.getEcgLeft() != null) {
                                 patientConnection.setEcgLeft(patientRequest.getEcgLeft());
                             } else {
                                 patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
                             }
 
-                            if(patientRequest.getEcgAllowed() != null) {
+                            if (patientRequest.getEcgAllowed() != null) {
                                 patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
                             } else {
                                 patientConnection.setEcgFromPlan(connectionPlan.getMaxEcg());
@@ -276,10 +279,7 @@ public class PatientService {
 
     @Transactional
     public void addPlan(AddPlanRequest planRequest) {
-
         PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
-        ;
-
         if (patientProfile != null) {
 
             if (planRequest.getEndDate() > planRequest.getStartDate()) {
@@ -308,31 +308,27 @@ public class PatientService {
                             try {
                                 patientConnectionRepo.save(patientConnection);
                             } catch (DataIntegrityViolationException e) {
-                                throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                    "database constraint violation", "database constraint violation in " +
-                                    "saving patientConnection");
+                                throw new AlivecorException(AlivecorException.Reason.NotAcceptable, "database constraint" +
+                                    " violation", "database constraint violation in saving patientConnection");
                             }
                             logger.info("New plan successfuly added for patient ---> {}", planRequest.getMrn());
-
                         } else {
                             logger.warn("Plan with Id ---> {} doesn't exist", planRequest.getConnectionTemplateId());
                         }
                     } else {
                         logger.warn("Start date != last plan end date + 1");
                     }
-
                 }
             } else {
                 logger.warn("End Date > Start Date");
             }
-
         } else {
             logger.warn("Patient with MRN ---> {} dosesn't exist", planRequest.getMrn());
         }
     }
 
     public void updatePatient(String mrn, UpdatePatientRequest patient) {
-
+        logger.info("updatePatient method called mrn : {}, patient data : {}", mrn, patient.toString());
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         logger.info("Patient profile -->{}", patientProfile);
         if (patientProfile != null) {
@@ -356,14 +352,40 @@ public class PatientService {
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                 PlanStatus.ACTIVE);
 
+
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
                 String connectionCode = plan.getConnectionCode();
+//                plan.getend
                 int ecgTop = patient.getEcgTopup();
-                if (connectionCode.equals(patient.getConnectionId()) && ecgTop <= 100) {
+                logger.info("top up data : {}", ecgTop);
+                if (connectionCode.equals(patient.getConnectionId()) && ecgTop > 0 && ecgTop <= 100) {
+                    Date currentDate = new Date();
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
                     patientTopupHistory.setEcgTopup(patient.getEcgTopup());
+                    patientTopupHistory.setTopupTimestamp(currentDate);
+//                    patientTopupHistory.setUser();
+                    Date planEndDateTimestamp = patientConnection.getEndDateTimestamp();
+                    logger.info(" current date : {}, Plan end date : {}", currentDate, planEndDateTimestamp);
+                    if (planEndDateTimestamp != null) {
+                        Date dt = new Date();
+                        Calendar c = Calendar.getInstance();
+                        c.setTime(dt);
+                        c.add(Calendar.DATE, 30);
+                        dt = c.getTime();
+                        logger.info("top up expiry date with addition of 30 days : {}", dt);
+                        if (planEndDateTimestamp.before(dt)) {
+                            logger.info("plan expiry date is less then top up date");
+                            patientTopupHistory.setExpireTimestamp(planEndDateTimestamp);
+                        } else {
+                            logger.info("plan expiry date is greater then top up date");
+                            patientTopupHistory.setExpireTimestamp(planEndDateTimestamp);
+                        }
+                    }
+                    logger.info("Final top up expiry date---------> : {}", patientTopupHistory.getExpireTimestamp());
+
+                    patientTopupHistory.setExpireTimestamp(new Date());
                     try {
                         patientTopupHistoryRepo.save(patientTopupHistory);
                     } catch (DataIntegrityViolationException e) {

@@ -39,9 +39,6 @@ public class EcgHistoryService {
     @Autowired
     private SmsTemplateRepo smsTemplateRepo;
 
-//    @Autowired
-//    private Clock clock;
-
     @Autowired
     private EmailService emailService;
 
