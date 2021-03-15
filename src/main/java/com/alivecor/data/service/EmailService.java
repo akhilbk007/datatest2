@@ -52,7 +52,7 @@ public class EmailService {
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
                 final String status = messageStatusReport.getStatus();
-                logger.info("MessageStatusReports = {}", status);
+                logger.info("MessageStatusReports for user -->{} and status-->{}, ", recieverMailId.toString(), status);
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
                     logger.error("Could not send email to {} status {}" + recieverMailId.toString(), status);
                 }
@@ -64,6 +64,3 @@ public class EmailService {
         }
     }
 }
-
-
-
