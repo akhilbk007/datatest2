@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PatientConnectionRepo extends JpaRepository<PatientConnection, String> {
@@ -22,9 +24,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByStatus(PlanStatus planStatus);
 
-    List<PatientConnection> findByEndDate(long endDate);
+    List<PatientConnection> findByEndDateTimestamp(Date endDate);
 
-    List<PatientConnection> findByStartDate(long startDate);
+    List<PatientConnection> findByStartDateTimestamp(Date startDate);
 
 
     @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
@@ -68,7 +70,18 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.status = 2 " +
         "AND patientConnection.patientProfile.id = :patientProfileId " +
-        "AND patientConnection.startDate BETWEEN :startDate AND :endDate")
-    List<PatientConnection> findFuturePlan(Long patientProfileId, Long startDate, Long endDate);
+        "AND patientConnection.startDateTimestamp BETWEEN :startDate AND :endDate")
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate);
+
+    Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus status);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.patientProfile.mrn = :mrn " +
+        "AND patientConnection.connectionStatus = true " +
+        "AND patientConnection.endDateTimestamp = (SELECT max(patConnection.endDateTimestamp) " +
+        "FROM PatientConnection patConnection " +
+        "WHERE patConnection.patientProfile.mrn = :mrn)")
+    Optional<PatientConnection> findLatestPatientConnection(String mrn);
 }
 

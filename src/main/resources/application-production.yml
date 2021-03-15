@@ -35,6 +35,7 @@ alivecor:
 
   fetch:
     url: https://api.kardia.com/v1/
+  isFixieUsed : false
 
 medanta:
   url: http://ot.medanta.org/MedHISAPIDEV/api

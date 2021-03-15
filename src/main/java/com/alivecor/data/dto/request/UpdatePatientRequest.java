@@ -1,5 +1,7 @@
 package com.alivecor.data.dto.request;
 
+import java.util.Date;
+
 public class UpdatePatientRequest {
 
 private String mrn;
@@ -9,11 +11,11 @@ private boolean isEmail;
 private boolean isSms;
 private int ecgTopup;
 private String connectionId;
-private long startDate;
-private long endDate;
+private Date startDate;
+private Date endDate;
 
     public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
-                                String connectionId, long startDate, long endDate) {
+                                String connectionId, Date startDate, Date endDate) {
         this.mrn = mrn;
         this.phone = phone;
         this.email = email;
@@ -76,19 +78,19 @@ private long endDate;
         this.connectionId = connectionId;
     }
 
-    public Long getStartDate() {
+    public Date getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(Long startDate) {
+    public void setStartDate(Date startDate) {
         this.startDate = startDate;
     }
 
-    public Long getEndDate() {
+    public Date getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(Long endDate) {
+    public void setEndDate(Date endDate) {
         this.endDate = endDate;
     }
 

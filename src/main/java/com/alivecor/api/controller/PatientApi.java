@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.ParseException;
+
 @CrossOrigin
 @RestController
 @RequestMapping("/api/patients")
@@ -43,7 +45,7 @@ public class PatientApi {
 
 
     @GetMapping("/{mrn}")
-    public ResponseEntity<PatientResource> fetchPatient(@PathVariable(name = "mrn") String mrn) {
+    public ResponseEntity<PatientResource> fetchPatient(@PathVariable(name = "mrn") String mrn) throws ParseException {
         return new ResponseEntity<>(patientService.fetchPatient(mrn), HttpStatus.OK);
     }
 
