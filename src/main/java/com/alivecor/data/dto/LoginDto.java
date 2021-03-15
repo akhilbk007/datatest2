@@ -1,32 +1,25 @@
 package com.alivecor.data.dto;
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
-
 public class LoginDto {
 
-    @SerializedName("username")
-    @Expose
-    String userName;
+    private String username;
 
-    @SerializedName("password")
-    @Expose
-    String password;
+    private String password;
 
     public LoginDto() {
     }
 
     public LoginDto(String userName, String password) {
-        this.userName = userName;
+        this.username = userName;
         this.password = password;
     }
 
     public String getUserName() {
-        return userName;
+        return username;
     }
 
     public void setUserName(String userName) {
-        this.userName = userName;
+        this.username = userName;
     }
 
     public String getPassword() {
@@ -40,7 +33,7 @@ public class LoginDto {
     @Override
     public String toString() {
         return "LoginDto{" +
-            "userName='" + userName + '\'' +
+            "userName='" + username + '\'' +
             ", password='" + password + '\'' +
             '}';
     }
