@@ -41,6 +41,9 @@ public class SmsService {
     @Value("${alivecor.sms.source}")
     String source;
 
+    @Value("${alivecor.isFixieUsed}")
+    boolean isFixieUsed;
+
     public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
 
         String fixieUrl = System.getenv("FIXIE_URL");
@@ -56,8 +59,14 @@ public class SmsService {
         credsProvider.setCredentials(
             new AuthScope(fixieHost, fixiePort),
             new UsernamePasswordCredentials(fixieUser, fixiePassword));
-        CloseableHttpClient httpclient = HttpClients.custom()
-            .setDefaultCredentialsProvider(credsProvider).build();
+        CloseableHttpClient httpclient;
+
+        if (isFixieUsed) {
+            httpclient = HttpClients.custom()
+                .setDefaultCredentialsProvider(credsProvider).build();
+        } else {
+            httpclient = HttpClients.createDefault();
+        }
         try {
             HttpHost proxy = new HttpHost(fixieHost, fixiePort);
             RequestConfig config = RequestConfig.custom()
@@ -76,7 +85,7 @@ public class SmsService {
             httpget.setConfig(config);
             CloseableHttpResponse response = httpclient.execute(httpget);
             try {
-                System.out.println(EntityUtils.toString(response.getEntity()));
+                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo, EntityUtils.toString(response.getEntity()));
             } finally {
                 response.close();
             }
