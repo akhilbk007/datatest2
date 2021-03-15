@@ -7,6 +7,7 @@ import com.alivecor.exception.AlivecorException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin
@@ -19,7 +20,7 @@ public class LoginApi {
     @Autowired
     private AuthService authService;
 
-    @PostMapping(value = "")
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @CrossOrigin
     public ApiKeyDto login(@RequestBody LoginDto loginDto) {
         logger.info("Entered parameters username : {} and password : {}", loginDto.getUsername(), loginDto.getPassword());
