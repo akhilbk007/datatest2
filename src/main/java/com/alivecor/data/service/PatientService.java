@@ -135,7 +135,6 @@ public class PatientService {
         try {
             logger.info("PatientUhid --{}", uhid);
             PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
-            ;
 
             if (patientProfile != null) {
                 logger.info("PatientProfile --{}", patientProfile);
@@ -290,7 +289,7 @@ public class PatientService {
     public void addPlan(AddPlanRequest planRequest) {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
-        ;
+
 
         if (patientProfile != null) {
 
