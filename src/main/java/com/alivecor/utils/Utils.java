@@ -52,6 +52,12 @@ public class Utils {
         calendar.add(Calendar.DATE, plusDays); //minus number would decrement the days
         return calendar.getTime();
     }
+
+    public static Date addDays(Date d, int days)
+    {
+        d.setTime(d.getTime() + days * 1000 * 60 * 60 * 24);
+        return d;
+    }
 //    private Utils() {
 //
 //    }

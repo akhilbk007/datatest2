@@ -75,5 +75,13 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate);
 
     Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus status);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.patientProfile.mrn = :mrn " +
+        "AND CAST(patientConnection.endDateTimestamp AS date) = (SELECT max(CAST(patConn.endDateTimestamp AS date)) " +
+        "FROM PatientConnection patConnection " +
+        "WHERE patConnection.patientProfile.mrn = :mrn)")
+    Optional<PatientConnection> findLatestPatientConnection(String mrn);
 }
 
