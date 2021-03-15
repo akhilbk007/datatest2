@@ -307,6 +307,7 @@ public class PatientService {
                 Optional<PatientConnection> patientConnection = patientConnectionRepo.findLatestPatientConnection(planRequest.getMrn());
                 if (patientConnection.isPresent()) {
 
+                    Date latestPlanEndDate = patientConnection.get().getEndDateTimestamp();
                     logger.info("Lastest Plan end Date ---> {}", patientConnection.get().getEndDateTimestamp());
                     logger.info("Valid start Date ----> {}", Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1));
 
@@ -342,7 +343,7 @@ public class PatientService {
                     } else {
                         logger.warn("Start date != last plan end date + 1");
                         throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid start Date", "Latest Plan of this patient is " +
-                            "supposed to be ended on " + patientConnection.get().getEndDateTimestamp());
+                            "supposed to be ended on " + latestPlanEndDate);
                     }
 
                 }

@@ -78,7 +78,8 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.patientProfile.mrn = :mrn " +
-        "AND patientConnection.endDateTimestamp = (SELECT max(patConn.endDateTimestamp) " +
+        "AND patientConnection.connectionStatus = true " +
+        "AND patientConnection.endDateTimestamp = (SELECT max(patConnection.endDateTimestamp) " +
         "FROM PatientConnection patConnection " +
         "WHERE patConnection.patientProfile.mrn = :mrn)")
     Optional<PatientConnection> findLatestPatientConnection(String mrn);

@@ -53,10 +53,10 @@ public class Utils {
         return calendar.getTime();
     }
 
-    public static Date addDays(Date d, int days)
-    {
-        d.setTime(d.getTime() + days * 1000 * 60 * 60 * 24);
-        return d;
+    public static Date addDays(Date d, int days) {
+        Date d2 = new Date();
+        d2.setTime(d.getTime() + days * 1000 * 60 * 60 * 24);
+        return d2;
     }
 //    private Utils() {
 //
