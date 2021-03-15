@@ -11,7 +11,5 @@ public interface PatientProfileRepo extends JpaRepository<PatientProfile, String
 
     PatientProfile findByMrn(String mrn);
 
-
-
     Optional<PatientProfile> findByPatientId(String patientId);
 }

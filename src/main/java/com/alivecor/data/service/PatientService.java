@@ -4,10 +4,12 @@ import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.model.PatientTopupHistory;
+import com.alivecor.data.db.model.User;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
@@ -24,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -58,6 +61,9 @@ public class PatientService {
 
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
+
+    @Autowired
+    private UserRepository userRepository;
 
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
@@ -135,7 +141,6 @@ public class PatientService {
         try {
             logger.info("PatientUhid --{}", uhid);
             PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
-            ;
 
             if (patientProfile != null) {
                 logger.info("PatientProfile --{}", patientProfile);
@@ -385,13 +390,29 @@ public class PatientService {
                 PlanStatus.ACTIVE);
 
             if (patientConnection != null) {
+                logger.info("Patient Connection present --{}", patientConnection);
                 ConnectionPlan plan = patientConnection.getPlan();
                 String connectionCode = plan.getConnectionCode();
                 int ecgTop = patient.getEcgTopup();
                 if (connectionCode.equals(patient.getConnectionId()) && ecgTop <= 100) {
+                    logger.info("Setting values of topUp");
+
+                    //Fetching details from user table
+                    String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+                    logger.info("Details inside user object-->{} ", email);
+                    Optional<User> loggedInUser = userRepository.findByEmail(email);
+                    User user = new User();
+                    if (loggedInUser.isPresent()) {
+                        user = loggedInUser.get();
+                        logger.info("User details --{}", user);
+                    }
+
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
                     patientTopupHistory.setEcgTopup(patient.getEcgTopup());
+                    patientTopupHistory.setTopupTimestamp(new Date());
+                    patientTopupHistory.setUser(user);
+                    logger.info("saving user details --{}", user);
                     try {
                         patientTopupHistoryRepo.save(patientTopupHistory);
                     } catch (DataIntegrityViolationException e) {
@@ -400,7 +421,6 @@ public class PatientService {
                             "saving patientTopup");
                     }
                     logger.info("PatientTopup Object saved -->{}", patientTopupHistory);
-                    //  int ecgLeft = patientTopup.getEcgTopup();
                     int ecgLeft = patientConnection.getEcgLeft() + patientTopupHistory.getEcgTopup();
                     patientConnection.setEcgLeft(ecgLeft);
                     try {
@@ -414,7 +434,7 @@ public class PatientService {
                     disconnectPatient(patient.getMrn());
                     List<PatientConnection> futurePlan = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
                         patient.getStartDate(), patient.getEndDate());
-                    // logger.info("Future Plans " +)
+
                     if (CollectionUtils.isEmpty(futurePlan)) {
                         patientConnection.getPlan().setConnectionCode(patient.getConnectionId());
                         patientConnection.setStartDateTimestamp(patient.getStartDate());
