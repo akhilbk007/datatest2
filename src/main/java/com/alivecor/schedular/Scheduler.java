@@ -3,18 +3,14 @@ package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
-import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import javax.annotation.PostConstruct;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.Calendar;
 import java.util.Date;
@@ -41,11 +37,9 @@ public class Scheduler {
         findAndUpdateFuturePlan();
 
         logger.info(" Scheduler Ended At -->{}", calendar.getTime());
-
     }
 
     public void findAndUpdateActivePlan() {
-
         Date currentDate = calendar.getTime();
         Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
         logger.info("EndDate --{}", endDate);
@@ -55,9 +49,7 @@ public class Scheduler {
             for (PatientConnection patient : activePlan) {
                 markPlanStatusExpire(patient);
             }
-        }
-        else
-        {
+        } else {
             logger.info("There are no  Active plan to be marked expired");
         }
     }
@@ -69,7 +61,6 @@ public class Scheduler {
         logger.info("After setting status --> {}", patientConnection);
         patientConnectionRepo.save(patientConnection);
         logger.info("Making Active plan Expired");
-
     }
 
     public void markPlanStatusActive(PatientConnection patientConnection) {
@@ -78,7 +69,6 @@ public class Scheduler {
         patientConnection.setStatus(PlanStatus.ACTIVE);
         patientConnectionRepo.save(patientConnection);
         logger.info("Making Future plan as Active");
-
     }
 
     public void findAndUpdateFuturePlan() {
@@ -94,13 +84,6 @@ public class Scheduler {
             }
         } else {
             logger.info("There are no future plans to be marked Active");
-
         }
-
-
     }
-
 }
-
-
-
