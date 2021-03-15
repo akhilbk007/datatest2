@@ -1,15 +1,15 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.model.PatientTopupHistory;
+import com.alivecor.data.db.model.User;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
@@ -21,20 +21,18 @@ import com.alivecor.remoteclient.GetClient;
 import com.alivecor.remoteclient.MedantaGetClient;
 import com.alivecor.remoteclient.PostClient;
 import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -95,7 +93,7 @@ public class PatientService {
         }
     }
 
-    public PatientResource fetchPatient(String mrn) {
+    public PatientResource fetchPatient(String mrn) throws ParseException {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
 
@@ -120,12 +118,20 @@ public class PatientService {
 
                 return patientResource;
             } else {
-                return patientConnectionRepo.fetchPatient(mrn);
+                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn);
+                if (patientResource.getStartDateTimestamp() != null) {
+                    patientResource.setStartDateTimestamp(convertUtcToIst(patientResource.getStartDateTimestamp()));
+                }
+                if (patientResource.getEndDateTimestamp() != null) {
+                    patientResource.setEndDateTimestamp(convertUtcToIst(patientResource.getEndDateTimestamp()));
+                }
+                return patientResource;
             }
 
         } else {
+
             logger.warn("Patient with MRN ---> {} dosesn't exist", mrn);
-            return null;
+            throw new AlivecorException(AlivecorException.Reason.NotFound, "Patient Not Found", "Patient with this MRN doesn't exist");
         }
 
     }
@@ -169,6 +175,8 @@ public class PatientService {
 
     @Transactional
     public void createPatient(CreatePatientRequest patientRequest) {
+
+        validateCreatePatientRequest(patientRequest);
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(patientRequest.getMrn());
 
@@ -243,13 +251,13 @@ public class PatientService {
                                 patientConnection.setEcgConsumed(0);
                             }
 
-                            if(patientRequest.getEcgLeft() != null) {
+                            if (patientRequest.getEcgLeft() != null) {
                                 patientConnection.setEcgLeft(patientRequest.getEcgLeft());
                             } else {
                                 patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
                             }
 
-                            if(patientRequest.getEcgAllowed() != null) {
+                            if (patientRequest.getEcgAllowed() != null) {
                                 patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
                             } else {
                                 patientConnection.setEcgFromPlan(connectionPlan.getMaxEcg());
@@ -271,12 +279,19 @@ public class PatientService {
                         }
                     } else {
                         logger.error("Error in Kpro's create mobile user");
+                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
+                            "Error while calling Kpro's Create Mobile User");
                     }
                 } else {
                     logger.error("Error in KPro's create patient");
+                    throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Patient",
+                        "Error while calling Kpro's Create Patient");
                 }
+            } else {
+                logger.error("Error in KPro's create patient");
+                throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Patient",
+                    "Error while calling Kpro's Create Patient");
             }
-
         } else {
             logger.warn("This MRN ---> {} already exists", patientRequest.getMrn());
             throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
@@ -290,55 +305,62 @@ public class PatientService {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
 
-
         if (patientProfile != null) {
 
-            if (planRequest.getEndDate() > planRequest.getStartDate()) {
+            if (planRequest.getEndDateTimestamp().after(planRequest.getStartDateTimestamp())) {
 
-                List<PatientConnection> patientConnections = patientConnectionRepo.findPatientConnections(patientProfile.getId());
-                if (!CollectionUtils.isEmpty(patientConnections)) {
+                Optional<PatientConnection> patientConnection = patientConnectionRepo.findLatestPatientConnection(planRequest.getMrn());
+                if (patientConnection.isPresent()) {
 
-                    logger.info("Connections of Patient ---> {}", patientConnections);
+                    Date latestPlanEndDate = patientConnection.get().getEndDateTimestamp();
+                    logger.info("Lastest Plan end Date ---> {}", patientConnection.get().getEndDateTimestamp());
+                    logger.info("Valid start Date ----> {}", Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1));
 
-                    if (planRequest.getStartDate() == patientConnections.get(0).getEndDate() + 86400000L) {
+                    if (planRequest.getStartDateTimestamp().equals(Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1))) {
+
                         ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(planRequest.getConnectionTemplateId());
-
                         if (connectionPlan != null) {
-                            PatientConnection patientConnection = new PatientConnection();
-                            patientConnection.setPatientId(patientProfile.getPatientId());
-                            patientConnection.setStartDate(planRequest.getStartDate());
-                            patientConnection.setEndDate(planRequest.getEndDate());
-                            patientConnection.setEcgConsumed(planRequest.getEcgConsumed());
-                            patientConnection.setEcgLeft(planRequest.getEcgLeft());
-                            patientConnection.setPlan(connectionPlan);
-                            patientConnection.setConnectionStatus(Boolean.TRUE);
-                            patientConnection.setPatientProfile(patientProfile);
-                            patientConnection.setStatus(PlanStatus.FUTURE);
-                            patientConnection.setEcgFromPlan(planRequest.getEcgAllowed());
-                            // TODO : Set start date and end date timestamps
+                            PatientConnection patConn = new PatientConnection();
+                            patConn.setPatientId(patientProfile.getPatientId());
+                            patConn.setStartDateTimestamp(planRequest.getStartDateTimestamp());
+                            patConn.setEndDateTimestamp(planRequest.getEndDateTimestamp());
+                            patConn.setEcgConsumed(planRequest.getEcgConsumed());
+                            patConn.setEcgLeft(planRequest.getEcgLeft());
+                            patConn.setPlan(connectionPlan);
+                            patConn.setConnectionStatus(Boolean.TRUE);
+                            patConn.setPatientProfile(patientProfile);
+                            patConn.setStatus(PlanStatus.FUTURE);
+                            patConn.setEcgFromPlan(planRequest.getEcgAllowed());
                             try {
-                                patientConnectionRepo.save(patientConnection);
+                                patientConnectionRepo.save(patConn);
                             } catch (DataIntegrityViolationException e) {
                                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                                     "database constraint violation", "database constraint violation in " +
-                                    "saving patientConnection");
+                                    "saving patConn");
                             }
                             logger.info("New plan successfuly added for patient ---> {}", planRequest.getMrn());
 
                         } else {
                             logger.warn("Plan with Id ---> {} doesn't exist", planRequest.getConnectionTemplateId());
+                            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
+                                "No plan Found with this connectionTemplateId");
                         }
                     } else {
                         logger.warn("Start date != last plan end date + 1");
+                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid start Date", "Latest Plan of this patient is " +
+                            "supposed to be ended on " + latestPlanEndDate);
                     }
 
                 }
             } else {
                 logger.warn("End Date > Start Date");
+                throw new AlivecorException(AlivecorException.Reason.BadRequest,
+                    "Start Date > End Date", "Start Date can't be greater than end date");
             }
 
         } else {
             logger.warn("Patient with MRN ---> {} dosesn't exist", planRequest.getMrn());
+            throw new AlivecorException(AlivecorException.Reason.NotFound, "Patient Not Found", "Patient with this MRN doesn't exist");
         }
     }
 
@@ -377,13 +399,12 @@ public class PatientService {
 
                     //Fetching details from user table
                     String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-                    logger.info("Details inside user object-->{} ",email);
+                    logger.info("Details inside user object-->{} ", email);
                     Optional<User> loggedInUser = userRepository.findByEmail(email);
                     User user = new User();
-                    if(loggedInUser.isPresent())
-                    {
-                         user = loggedInUser.get();
-                         logger.info("User details --{}", user);
+                    if (loggedInUser.isPresent()) {
+                        user = loggedInUser.get();
+                        logger.info("User details --{}", user);
                     }
 
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
@@ -440,5 +461,45 @@ public class PatientService {
             logger.info("No Patient with the MRN exist --{}", mrn);
         }
 
+    }
+
+    private void validateCreatePatientRequest(CreatePatientRequest patientRequest) {
+
+        if (!StringUtils.hasLength(patientRequest.getMrn())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "MRN can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getEmail())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Email can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getPhone())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Phone no can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getFirstName())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "First Name can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getPassword())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Password can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getCountryCode())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Country code can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getStartDateTimestamp().toString())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getEndDateTimestamp().toString())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
+        }
+        if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
+        }
+    }
+
+    private Date convertUtcToIst(Date utcDate) throws ParseException {
+//        DateFormat formatter = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss Z");
+//        formatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+//        String istDateString = formatter.format(utcDate);
+//        return formatter.parse(istDateString);
+
+        return utcDate;
     }
 }
