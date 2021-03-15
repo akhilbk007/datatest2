@@ -27,22 +27,14 @@ public class EmailService {
 
 
     public void sendEmailExample(String toEmail, String ccEmail, MandrillMessage message, String subject) {
-
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
-
-
         message.setFromEmail("HomeECG@medanta.org");
         message.setFromName("HomeECG");
 
-        logger.info("To email in email service --> {}", toEmail);
-
-
         ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
-
         String[] recieverMailId = toEmail.split(",");
-        logger.info("Recievers' list ---> {}", recieverMailId);
         for (String mailId : recieverMailId) {
             MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
             recipient.setType(MandrillMessage.Recipient.Type.TO);
@@ -50,41 +42,23 @@ public class EmailService {
             // recipient.setName("Gayatri");
             recipients.add(recipient);
         }
-        logger.info("Recipients --> {}", recipients);
-/*
-        String[] ccMailId = ccEmail.split(",");
-        logger.info("Recievers' list ---> {}", ccMailId);
-        for (String ccMail : ccMailId) {
-            MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
-            recipient.setType(MandrillMessage.Recipient.Type.CC);
-            recipient.setEmail(ccMail);
-            // recipient.setName("Gayatri");
-            recipients.add(recipient);
-        }*/
-
+        logger.info("To email id:---->{}, Recipients --> {}", toEmail, recipients);
         message.setPreserveRecipients(true);
         message.setTo(recipients);
         message.setPreserveRecipients(true);
 
-
-        /* recipient = new MandrillMessage.Recipient();
-        recipient.setType(MandrillMessage.Recipient.Type.CC);
-        recipient.setEmail("vikram.kumar@daffodilsw.com");
-        recipient.setName("Vikram");
-        recipients.add(recipient);*/
         try {
-            logger.info("Sending email to - {} with subject {}" + recieverMailId);
+            logger.info("Sending email to - {} cc - {} with subject {}", recieverMailId.toString(), ccEmail, subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
                 final String status = messageStatusReport.getStatus();
-                logger.info("MessageStatusReports = " + status);
+                logger.info("MessageStatusReports = {}", status);
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
-                    logger.error("Could not send email to {} status {}" + recieverMailId);
+                    logger.error("Could not send email to {} status {}" + recieverMailId.toString(), status);
                 }
             }
         } catch (MandrillApiError mandrillApiError) {
-            logger.error("MandrillApiError: " + mandrillApiError.getMandrillErrorAsJson());
-            logger.error("MandrillApiError sending email - ");
+            logger.error("Error while sending email: " + mandrillApiError.getMandrillErrorAsJson());
         } catch (IOException e) {
             logger.error("IOException sending email - ");
         }
