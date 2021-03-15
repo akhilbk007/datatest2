@@ -20,7 +20,8 @@ public class LoginApi {
     @Autowired
     private AuthService authService;
 
-    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE,
+        produces = MediaType.APPLICATION_JSON_VALUE)
     @CrossOrigin
     public ApiKeyDto login(@RequestBody LoginDto loginDto) {
         logger.info("Entered parameters username : {} and password : {}", loginDto.getUsername(), loginDto.getPassword());
