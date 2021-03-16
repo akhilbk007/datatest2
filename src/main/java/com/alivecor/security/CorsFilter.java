@@ -35,12 +35,10 @@ public class CorsFilter implements Filter {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             response.setStatus(HttpServletResponse.SC_OK);
             logger.debug("This is option call, ignored.");
-
         } else {
             chain.doFilter(req, res);
             logger.debug("Proceeding to filter chain.");
         }
-
     }
 
     @Override
