@@ -1,6 +1,5 @@
 package com.alivecor.data.service;
 
-
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
@@ -145,7 +144,6 @@ public class PatientService {
                 if (patientConnection != null) {
                     patientConnection.setStatus(PlanStatus.EXPIRED);
                     patientConnection.setConnectionStatus(false);
-                    // patientConnectionRepo.save(patientConnection);
                     try {
                         patientConnectionRepo.save(patientConnection);
                     } catch (DataIntegrityViolationException e) {
