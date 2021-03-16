@@ -63,7 +63,7 @@ public class PatientConnectionService {
                     if (connectionPlanNew != null) {
 
                         Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(
-                            patientId, PlanStatus.ACTIVE);
+                            patientId, PlanStatus.ACTIVE.getValue());
 
                         if (patientConnection.isPresent()) {
                             logger.info("Active Plan ---> Expired Plan And New Plan ---> Current Plan");
@@ -75,7 +75,7 @@ public class PatientConnectionService {
                             } else {
                                 logger.info("Patient wants new plan this time");
                             }
-                            patientConnection.get().setStatus(PlanStatus.EXPIRED);
+                            patientConnection.get().setStatus(PlanStatus.EXPIRED.getValue());
                             patientConnection.get().setConnectionStatus(false);
 
                             patientConnectionRepo.save(patientConnection.get());
@@ -128,7 +128,7 @@ public class PatientConnectionService {
                             patConn.setEndDateTimestamp(Utils.getDate(connectionPlanNew.getDuration()));
                         }
                         patConn.setConnectionStatus(Boolean.TRUE);
-                        patConn.setStatus(PlanStatus.ACTIVE);
+                        patConn.setStatus(PlanStatus.ACTIVE.getValue());
                         patConn.setEcgFromPlan(connectionPlanNew.getMaxEcg());
                         patConn.setPatientProfile(patientProfile);
 
