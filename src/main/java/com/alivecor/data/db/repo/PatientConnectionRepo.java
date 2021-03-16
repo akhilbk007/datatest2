@@ -3,7 +3,6 @@ package com.alivecor.data.db.repo;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.dto.resource.PatientResource;
-import com.alivecor.utils.PlanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -36,7 +35,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "LEFT JOIN PatientTopupHistory patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
         "WHERE patientConnection.status = :planStatus " +
         "AND patientProfile.mrn = :mrn")
-    PatientResource fetchPatient(String mrn , String planStatus);
+    PatientResource fetchPatient(String mrn, String planStatus);
 
 
     PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
@@ -45,7 +44,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.status = :planStatus " +
         "AND patientConnection.patientProfile.id = :patientProfileId")
-    PatientConnection findCurrentPlan(Long patientProfileId ,String planStatus);
+    PatientConnection findCurrentPlan(Long patientProfileId, String planStatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
@@ -71,7 +70,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "WHERE patientConnection.status = :planStatus " +
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDateTimestamp BETWEEN :startDate AND :endDate")
-    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate ,String planStatus);
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate, String planStatus);
 
     Optional<PatientConnection> findByPatientIdAndStatus(String patientId, String planStatus);
 
