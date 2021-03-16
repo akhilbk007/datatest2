@@ -43,7 +43,7 @@ public class MedantaGetClient {
     public MedantaPatientInfoDto getPatient(String patientUhid) {
 
         Gson gson = new Gson();
-        String uri = "/Patient/GetPatientBasicInformation" ;
+        String uri = "/Patient/GetPatientBasicInformation";
         String patientData = getData(uri, patientUhid);
         //PatientDto patientDto = gson.fromJson(patientData, type);
         //  logger.info("patientDto : {}", patientDto.toString());
@@ -68,23 +68,26 @@ public class MedantaGetClient {
 
             RequestConfig requestConfig = RequestConfig.custom()
 //                .setProxy(proxy)
-                    .setSocketTimeout(socketTimeOut)
-                    .setConnectTimeout(connectionTimeOut)
-                    .build();
+                .setSocketTimeout(socketTimeOut)
+                .setConnectTimeout(connectionTimeOut)
+                .build();
             HttpGet get = new HttpGet(url + uri);
 
             get.setConfig(requestConfig);
-            get.setHeader("Accept-Charset", "utf-8");
-            get.setHeader("Content-Type", "application/json;charset=UTF-8");
+            //get.setHeader("Accept-Charset", "utf-8");
+            //get.setHeader("Content-Type", "application/json;charset=UTF-8");
             get.setHeader("MedHISAPIRead1", userId);
             get.setHeader("MedHISAPIReadPass1", password);
             get.setHeader("MedUHID", patientUhid);
-            get.setHeader("Content-length", "0");
+            //get.setHeader("Content-length", "0");
             get.setHeader("Connection", "keep-alive");
           /*  get.setHeader("Authorization", "Basic " + Base64Utils
                     .encodeToString((apiKey + ":").getBytes(UTF_8)));
 */
             logger.info("final url from get data: {}", get.getURI());
+
+            logger.info("http request : " + get.toString());
+
             CloseableHttpResponse response = client.execute(get);
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
