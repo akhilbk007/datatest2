@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.text.ParseException;
 
 @CrossOrigin
@@ -31,7 +32,7 @@ public class PatientApi {
 //    private PatientProfileService patientProfileService;
 
     @GetMapping("/medanta-patient/{patientUhid}")
-    public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) {
+    public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) throws IOException {
         MedantaPatientInfoDto patient = patientService.searchPatient(patientUhid);
         return patient;
     }
@@ -57,13 +58,13 @@ public class PatientApi {
     }
 
     @PostMapping("/")
-    public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
+    public void createPatient(@RequestBody CreatePatientRequest patientRequest) throws ParseException {
         patientService.createPatient(patientRequest);
 
     }
 
     @PostMapping("/plan")
-    public void addPlan(@RequestBody AddPlanRequest planRequest) {
+    public void addPlan(@RequestBody AddPlanRequest planRequest) throws ParseException {
         patientService.addPlan(planRequest);
     }
 

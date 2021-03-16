@@ -81,7 +81,7 @@ public class EcgHistoryService {
             List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
             Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId,
-                PlanStatus.ACTIVE);
+                PlanStatus.ACTIVE.getValue());
             if (patientConnection.isPresent()) {
                 int ecgConsumed = patientConnection.get().getEcgConsumed() + 1;
                 int ecgLeft = patientConnection.get().getEcgLeft() - 1;

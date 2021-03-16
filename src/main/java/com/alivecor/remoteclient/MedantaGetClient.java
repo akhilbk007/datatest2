@@ -5,10 +5,15 @@ import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
 import org.apache.http.HttpStatus;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
@@ -18,6 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.SocketTimeoutException;
 
@@ -36,14 +42,16 @@ public class MedantaGetClient {
     private String password;
     @Value("${medanta.url}")
     private String url;
+    @Value("${alivecor.isFixieUsed}")
+    boolean isFixieUsed;
 
     Type type = new TypeToken<MedantaPatientInfoDto>() {
     }.getType();
 
-    public MedantaPatientInfoDto getPatient(String patientUhid) {
+    public MedantaPatientInfoDto getPatient(String patientUhid) throws IOException {
 
         Gson gson = new Gson();
-        String uri = "/Patient/GetPatientBasicInformation" ;
+        String uri = "/Patient/GetPatientBasicInformation";
         String patientData = getData(uri, patientUhid);
         //PatientDto patientDto = gson.fromJson(patientData, type);
         //  logger.info("patientDto : {}", patientDto.toString());
@@ -61,19 +69,47 @@ public class MedantaGetClient {
         }
     }
 
-    public String getData(String uri, String patientUhid) {
-        String data = null;
-        try (CloseableHttpClient client = HttpClients.createDefault()) {
-//            .setDefaultCredentialsProvider(credsProvider).build();) {
+    public String getData(String uri, String patientUhid) throws IOException {
 
-            RequestConfig requestConfig = RequestConfig.custom()
-//                .setProxy(proxy)
+        String fixieUrl = System.getenv("FIXIE_URL");
+        logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+        String fixieUser = fixieValues[1];
+        String fixiePassword = fixieValues[2];
+        String fixieHost = fixieValues[3];
+        int fixiePort = Integer.parseInt(fixieValues[4]);
+
+        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+        credsProvider.setCredentials(
+            new AuthScope(fixieHost, fixiePort),
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+
+        String data = null;
+
+        CloseableHttpClient client = null;
+        try {
+            RequestConfig config;
+
+            if (isFixieUsed) {
+                client = HttpClients.custom()
+                    .setDefaultCredentialsProvider(credsProvider).build();
+                HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+                config = RequestConfig.custom()
+                    .setProxy(proxy)
                     .setSocketTimeout(socketTimeOut)
                     .setConnectTimeout(connectionTimeOut)
                     .build();
-            HttpGet get = new HttpGet(url + uri);
+            } else {
+                client = HttpClients.createDefault();
+                config = RequestConfig.custom()
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
+            }
 
-            get.setConfig(requestConfig);
+            HttpGet get = new HttpGet(url + uri);
+            get.setConfig(config);
             get.setHeader("Accept-Charset", "utf-8");
             get.setHeader("Content-Type", "application/json;charset=UTF-8");
             get.setHeader("MedHISAPIRead1", userId);
@@ -97,6 +133,8 @@ public class MedantaGetClient {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
         } catch (Throwable ex) {
             logger.error("Could not connect to medanta  server : {}", ex.getMessage(), ex);
+        } finally {
+            client.close();
         }
         return data;
     }

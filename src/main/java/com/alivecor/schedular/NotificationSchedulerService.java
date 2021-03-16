@@ -11,6 +11,7 @@ import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.service.EmailService;
 import com.alivecor.data.service.SmsService;
 import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
@@ -159,7 +160,7 @@ public class NotificationSchedulerService {
 
             List<PatientConnection> patientConnections = patientConnectionRepo
                 .findPatientsToSendAlerts(currentDayStartTime, currentDayStartTime + (noOfAlertDays - 1) * DAY_TO_MILLIS, patientIds,
-                    patientIds.size());
+                    patientIds.size(), PlanStatus.ACTIVE.getValue());
 
             logger.info("Patients to send Alerts --> {}", patientConnections);
 

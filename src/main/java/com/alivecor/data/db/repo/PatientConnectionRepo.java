@@ -20,9 +20,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByPatientId(String patientId);
 
-    PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, PlanStatus active);
+    PatientConnection findByPatientProfileAndStatus(PatientProfile patientProfile, String planStatus);
 
-    List<PatientConnection> findByStatus(PlanStatus planStatus);
+    List<PatientConnection> findByStatus(String planStatus);
 
     List<PatientConnection> findByEndDateTimestamp(Date endDate);
 
@@ -34,18 +34,18 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
         "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
         "LEFT JOIN PatientTopupHistory patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
-        "WHERE patientConnection.status = 0 " +
+        "WHERE patientConnection.status = :planStatus " +
         "AND patientProfile.mrn = :mrn")
-    PatientResource fetchPatient(String mrn);
+    PatientResource fetchPatient(String mrn , String planStatus);
 
 
     PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
-        "WHERE patientConnection.status = 0 " +
+        "WHERE patientConnection.status = :planStatus " +
         "AND patientConnection.patientProfile.id = :patientProfileId")
-    PatientConnection findCurrentPlan(Long patientProfileId);
+    PatientConnection findCurrentPlan(Long patientProfileId ,String planStatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
@@ -62,18 +62,18 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     @Query(value = "SELECT patConnection " +
         "FROM PatientConnection patConnection " +
         "WHERE(patConnection.endDate BETWEEN :fromDate AND :toDate) " +
-        "AND patConnection.status = 0 " +
+        "AND patConnection.status = :planStatus " +
         "AND (:size = 0 OR patConnection.patientId NOT IN :patientIds)")
-    List<PatientConnection> findPatientsToSendAlerts(Long fromDate, Long toDate, List<String> patientIds, Integer size);
+    List<PatientConnection> findPatientsToSendAlerts(Long fromDate, Long toDate, List<String> patientIds, Integer size, String planStatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
-        "WHERE patientConnection.status = 2 " +
+        "WHERE patientConnection.status = :planStatus " +
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDateTimestamp BETWEEN :startDate AND :endDate")
-    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate);
+    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate ,String planStatus);
 
-    Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus status);
+    Optional<PatientConnection> findByPatientIdAndStatus(String patientId, String planStatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
