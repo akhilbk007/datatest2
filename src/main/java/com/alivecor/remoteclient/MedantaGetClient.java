@@ -28,7 +28,7 @@ public class MedantaGetClient {
 
     @Value("${alivecor.http.socketTimeOut:6000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:10000}")
+    @Value("${alivecor.http.connectionTimeOut:7000}")
     private Integer connectionTimeOut;
     @Value("${medanta.userid}")
     private String userId;
@@ -74,20 +74,16 @@ public class MedantaGetClient {
             HttpGet get = new HttpGet(url + uri);
 
             get.setConfig(requestConfig);
-            //get.setHeader("Accept-Charset", "utf-8");
-            //get.setHeader("Content-Type", "application/json;charset=UTF-8");
+            get.setHeader("Accept-Charset", "utf-8");
+            get.setHeader("Content-Type", "application/json;charset=UTF-8");
             get.setHeader("MedHISAPIRead1", userId);
             get.setHeader("MedHISAPIReadPass1", password);
             get.setHeader("MedUHID", patientUhid);
-            //get.setHeader("Content-length", "0");
-            get.setHeader("Connection", "keep-alive");
+            get.setHeader("Content-length", "0");
           /*  get.setHeader("Authorization", "Basic " + Base64Utils
                     .encodeToString((apiKey + ":").getBytes(UTF_8)));
 */
             logger.info("final url from get data: {}", get.getURI());
-
-            logger.info("http request : " + get.toString());
-
             CloseableHttpResponse response = client.execute(get);
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
