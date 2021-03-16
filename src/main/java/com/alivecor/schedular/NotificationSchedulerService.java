@@ -131,7 +131,7 @@ public class NotificationSchedulerService {
 //        }
 //    }
 
-    @PostConstruct
+//    @PostConstruct
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
         Calendar calendar = Calendar.getInstance();
