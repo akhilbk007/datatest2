@@ -59,19 +59,24 @@ public class SmsService {
         credsProvider.setCredentials(
             new AuthScope(fixieHost, fixiePort),
             new UsernamePasswordCredentials(fixieUser, fixiePassword));
-        CloseableHttpClient httpclient;
+        CloseableHttpClient httpclient = null;
 
-        if (isFixieUsed) {
-            httpclient = HttpClients.custom()
-                .setDefaultCredentialsProvider(credsProvider).build();
-        } else {
-            httpclient = HttpClients.createDefault();
-        }
         try {
-            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
-            RequestConfig config = RequestConfig.custom()
-                .setProxy(proxy)
-                .build();
+            RequestConfig config;
+            if (isFixieUsed) {
+                httpclient = HttpClients.custom()
+                    .setDefaultCredentialsProvider(credsProvider).build();
+                HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+                config = RequestConfig.custom()
+                    .setProxy(proxy)
+                    .build();
+
+            } else {
+                httpclient = HttpClients.createDefault();
+                config = RequestConfig.custom()
+                    .build();
+            }
+
             logger.info("before encoding message : {}", message);
             message = URLEncoder.encode(message, StandardCharsets.UTF_8);
             logger.info("Encoded message----->{}" + message);
