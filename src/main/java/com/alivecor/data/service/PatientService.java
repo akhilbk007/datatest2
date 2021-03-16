@@ -1,6 +1,5 @@
 package com.alivecor.data.service;
 
-
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
@@ -99,7 +98,8 @@ public class PatientService {
 
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                .findCurrentPlan(patientProfile.getId());
+                    .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
+
 
             if (patientConnection == null) {
                 PatientResource patientResource = new PatientResource();
@@ -114,12 +114,12 @@ public class PatientService {
                 patientResource.setSex(patientProfile.getSex());
                 return patientResource;
             } else {
-                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn);
+                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn,PlanStatus.ACTIVE.getValue());
                 if (patientResource.getStartDateTimestamp() != null) {
-                    patientResource.setStartDateTimestamp(convertUtcToIst(patientResource.getStartDateTimestamp()));
+                    patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
                 }
                 if (patientResource.getEndDateTimestamp() != null) {
-                    patientResource.setEndDateTimestamp(convertUtcToIst(patientResource.getEndDateTimestamp()));
+                    patientResource.setEndDateTimestamp(Utils.convertUtcToIst(patientResource.getEndDateTimestamp()));
                 }
                 return patientResource;
             }
@@ -139,13 +139,13 @@ public class PatientService {
             if (patientProfile != null) {
                 logger.info("PatientProfile --{}", patientProfile);
                 postClient.disconnectPatient(patientProfile.getPatientId());
-                PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(
-                    patientProfile, PlanStatus.ACTIVE);
+                PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+                        PlanStatus.ACTIVE.getValue());
+
 
                 if (patientConnection != null) {
-                    patientConnection.setStatus(PlanStatus.EXPIRED);
+                    patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
                     patientConnection.setConnectionStatus(false);
-                    // patientConnectionRepo.save(patientConnection);
                     try {
                         patientConnectionRepo.save(patientConnection);
                     } catch (DataIntegrityViolationException e) {
@@ -165,7 +165,7 @@ public class PatientService {
     }
 
     @Transactional
-    public void createPatient(CreatePatientRequest patientRequest) {
+    public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
 
         validateCreatePatientRequest(patientRequest);
 
@@ -224,8 +224,8 @@ public class PatientService {
                             patientConnection.setPatientId(patientId);
                             //patientConnection.setStartDate(patientRequest.getStartDate());
                             //patientConnection.setEndDate(patientRequest.getEndDate());
-                            patientConnection.setStartDateTimestamp(patientRequest.getStartDateTimestamp());
-                            patientConnection.setEndDateTimestamp(patientRequest.getEndDateTimestamp());
+                            patientConnection.setStartDateTimestamp(Utils.convertUtcToIst(patientRequest.getStartDateTimestamp()));
+                            patientConnection.setEndDateTimestamp(Utils.convertUtcToIst(patientRequest.getEndDateTimestamp()));
                             patientConnection.setPlan(connectionPlan);
 
                             if (patientRequest.getEcgConsumed() != null) {
@@ -247,7 +247,7 @@ public class PatientService {
                             }
 
                             patientConnection.setConnectionStatus(Boolean.TRUE);
-                            patientConnection.setStatus(PlanStatus.ACTIVE);
+                            patientConnection.setStatus(PlanStatus.ACTIVE.getValue());
                             patientConnection.setPatientProfile(patient);
                             try {
                                 patientConnectionRepo.save(patientConnection);
@@ -284,7 +284,7 @@ public class PatientService {
     }
 
     @Transactional
-    public void addPlan(AddPlanRequest planRequest) {
+    public void addPlan(AddPlanRequest planRequest) throws ParseException {
         PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
         if (patientProfile != null) {
 
@@ -296,23 +296,23 @@ public class PatientService {
                     Optional<PatientConnection> patientConnection = patientConnectionRepo.findLatestPatientConnection(planRequest.getMrn());
                     if (patientConnection.isPresent()) {
 
-                        Date latestPlanEndDate = patientConnection.get().getEndDateTimestamp();
-                        logger.info("Lastest Plan end Date ---> {}", patientConnection.get().getEndDateTimestamp());
-                        logger.info("Valid start Date ----> {}", Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1));
+                        Date latestPlanEndDate = Utils.convertUtcToIst(patientConnection.get().getEndDateTimestamp());
+                        logger.info("Lastest Plan end Date ---> {}", Utils.convertUtcToIst(patientConnection.get().getEndDateTimestamp()));
+                        logger.info("Valid start Date ----> {}", Utils.convertUtcToIst(Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1)));
                         if (planRequest.getStartDateTimestamp().equals(Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1))) {
 
                             ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(planRequest.getConnectionTemplateId());
                             if (connectionPlan != null) {
                                 PatientConnection patConn = new PatientConnection();
                                 patConn.setPatientId(patientProfile.getPatientId());
-                                patConn.setStartDateTimestamp(planRequest.getStartDateTimestamp());
-                                patConn.setEndDateTimestamp(planRequest.getEndDateTimestamp());
+                                patConn.setStartDateTimestamp(Utils.convertUtcToIst(planRequest.getStartDateTimestamp()));
+                                patConn.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
                                 patConn.setEcgConsumed(planRequest.getEcgConsumed());
                                 patConn.setEcgLeft(planRequest.getEcgLeft());
                                 patConn.setPlan(connectionPlan);
                                 patConn.setConnectionStatus(Boolean.TRUE);
                                 patConn.setPatientProfile(patientProfile);
-                                patConn.setStatus(PlanStatus.FUTURE);
+                                patConn.setStatus(PlanStatus.FUTURE.getValue());
                                 patConn.setEcgFromPlan(planRequest.getEcgAllowed());
                                 try {
                                     patientConnectionRepo.save(patConn);
@@ -370,7 +370,8 @@ public class PatientService {
             logger.info("Patient Profile object saved---->{}", patientProfile);
             //  Long patientProfileId = patientProfile.getId();
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                PlanStatus.ACTIVE);
+                    PlanStatus.ACTIVE.getValue());
+
             logger.info("Patient Connection present --{}", patientConnection);
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
@@ -425,7 +426,7 @@ public class PatientService {
                 } else {
                     disconnectPatient(patient.getMrn());
                     List<PatientConnection> futurePlan = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
-                        patient.getStartDate(), patient.getEndDate());
+                            patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
 
                     if (CollectionUtils.isEmpty(futurePlan)) {
                         ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
@@ -435,7 +436,7 @@ public class PatientService {
                         patientPlan.setPlan(connectionPlan);
                         patientPlan.setStartDateTimestamp(patient.getStartDate());
                         patientPlan.setEndDateTimestamp(patient.getEndDate());
-                        patientPlan.setStatus(PlanStatus.ACTIVE);
+                        patientPlan.setStatus(PlanStatus.ACTIVE.getValue());
                         patientPlan.setConnectionStatus(true);
                         patientPlan.setPatientProfile(patientProfile);
                         patientPlan.setPatientId(patientProfile.getPatientId());
@@ -511,14 +512,5 @@ public class PatientService {
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
-    }
-
-    private Date convertUtcToIst(Date utcDate) throws ParseException {
-//        DateFormat formatter = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss Z");
-//        formatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-//        String istDateString = formatter.format(utcDate);
-//        return formatter.parse(istDateString);
-
-        return utcDate;
     }
 }

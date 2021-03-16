@@ -57,7 +57,7 @@ public class Scheduler {
     public void markPlanStatusExpire(PatientConnection patientConnection) {
         logger.info("Inside mark plan status method ");
         logger.info("Before setting status --> {}", patientConnection);
-        patientConnection.setStatus(PlanStatus.EXPIRED);
+        patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
         logger.info("After setting status --> {}", patientConnection);
         patientConnectionRepo.save(patientConnection);
         logger.info("Making Active plan Expired");
@@ -66,7 +66,7 @@ public class Scheduler {
     public void markPlanStatusActive(PatientConnection patientConnection) {
         long currentDate = calendar.getTimeInMillis();
         long startDate = patientConnection.getStartDate();
-        patientConnection.setStatus(PlanStatus.ACTIVE);
+        patientConnection.setStatus(PlanStatus.ACTIVE.getValue());
         patientConnectionRepo.save(patientConnection);
         logger.info("Making Future plan as Active");
     }
