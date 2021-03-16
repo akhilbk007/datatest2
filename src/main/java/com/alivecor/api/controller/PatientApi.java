@@ -57,13 +57,13 @@ public class PatientApi {
     }
 
     @PostMapping("/")
-    public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
+    public void createPatient(@RequestBody CreatePatientRequest patientRequest) throws ParseException {
         patientService.createPatient(patientRequest);
 
     }
 
     @PostMapping("/plan")
-    public void addPlan(@RequestBody AddPlanRequest planRequest) {
+    public void addPlan(@RequestBody AddPlanRequest planRequest) throws ParseException {
         patientService.addPlan(planRequest);
     }
 

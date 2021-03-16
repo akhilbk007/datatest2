@@ -2,6 +2,7 @@ package com.alivecor.data.dto.resource;
 
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientTopupHistory;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -24,9 +25,12 @@ public class PatientResource {
     private boolean isEmail;
     private boolean connectionStatus;
     private Integer ecgTopup;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date startDateTimestamp;
 
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDateTimestamp;
 
