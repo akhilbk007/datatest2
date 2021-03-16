@@ -28,7 +28,7 @@ public class MedantaGetClient {
 
     @Value("${alivecor.http.socketTimeOut:6000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:7000}")
+    @Value("${alivecor.http.connectionTimeOut:20000}")
     private Integer connectionTimeOut;
     @Value("${medanta.userid}")
     private String userId;
