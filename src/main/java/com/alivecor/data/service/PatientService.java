@@ -380,15 +380,6 @@ public class PatientService {
                 if (connectionCode.equals(patient.getConnectionId()) && ecgTop <= 100) {
                     logger.info("Setting values of topUp");
 
-                    //Fetching details from user table
-                  /*  String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-                    logger.info("Details inside user object-->{} ", email);
-                    Optional<User> loggedInUser = userRepository.findByEmail(email);
-                    User user = new User();
-                    if (loggedInUser.isPresent()) {
-                        user = loggedInUser.get();
-                        logger.info("User details --{}", user);
-                    }*/
                     if (connectionCode.equals(patient.getConnectionId()) && ecgTop > 0 && ecgTop <= 100) {
                         Date currentDate = new Date();
                         PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
@@ -437,13 +428,23 @@ public class PatientService {
                             patient.getStartDate(), patient.getEndDate());
 
                     if (CollectionUtils.isEmpty(futurePlan)) {
-                        patientConnection.getPlan().setConnectionCode(patient.getConnectionId());
-                        patientConnection.setStartDateTimestamp(patient.getStartDate());
-                        patientConnection.setEndDateTimestamp(patient.getEndDate());
-                        patientConnection.setStatus(PlanStatus.ACTIVE);
-                        patientConnection.setConnectionStatus(true);
+                        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
+                        logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);
+                        PatientConnection patientPlan = new PatientConnection();
+                        patientPlan.setPlan(connectionPlan);
+                        patientPlan.setPlan(connectionPlan);
+                        patientPlan.setStartDateTimestamp(patient.getStartDate());
+                        patientPlan.setEndDateTimestamp(patient.getEndDate());
+                        patientPlan.setStatus(PlanStatus.ACTIVE);
+                        patientPlan.setConnectionStatus(true);
+                        patientPlan.setPatientProfile(patientProfile);
+                        patientPlan.setPatientId(patientProfile.getPatientId());
+                        patientPlan.setEcgLeft(connectionPlan.getMaxEcg());
+                        patientPlan.setEcgFromPlan(connectionPlan.getMaxEcg());
                         try {
-                            patientConnectionRepo.save(patientConnection);
+                            patientConnectionRepo.save(patientPlan);
+                            logger.info("New plan has been added for the patient");
+
                         } catch (DataIntegrityViolationException e) {
                             throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                                     "database constraint violation", "database constraint violation in " +
