@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import java.io.IOException;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
@@ -82,7 +83,7 @@ public class PatientService {
         return getClient.getPatient(patientId);
     }
 
-    public MedantaPatientInfoDto searchPatient(String patientUHID) {
+    public MedantaPatientInfoDto searchPatient(String patientUHID) throws IOException {
         if (patientUHID.length() == 10) {
             return medantaGetClient.getPatient(patientUHID);
         } else {
