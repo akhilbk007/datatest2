@@ -1,3 +1,4 @@
+/*
 package com.alivecor.security;
 
 import org.slf4j.Logger;
@@ -51,3 +52,4 @@ public class CorsFilter implements Filter {
     public void destroy() {
     }
 }
+*/
