@@ -1,7 +1,5 @@
 package com.alivecor.data.db.model;
 
-import com.alivecor.utils.PlanStatus;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -52,7 +50,7 @@ public class PatientConnection {
     @ManyToOne
     private PatientProfile patientProfile;
 
-    private PlanStatus status;
+     private String status;
 
     private Integer ecgFromPlan;
 
@@ -145,15 +143,7 @@ public class PatientConnection {
         this.patientProfile = patientProfile;
     }
 
-    public PlanStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PlanStatus status) {
-        this.status = status;
-    }
-
-    public Integer getEcgFromPlan() {
+       public Integer getEcgFromPlan() {
         return ecgFromPlan;
     }
 
@@ -173,6 +163,14 @@ public class PatientConnection {
         return endDateTimestamp;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public void setEndDateTimestamp(Date endDateTimestamp) {
         this.endDateTimestamp = endDateTimestamp;
     }
@@ -180,20 +178,20 @@ public class PatientConnection {
     @Override
     public String toString() {
         return "PatientConnection{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", startDate=" + startDate +
-            ", ecgConsumed=" + ecgConsumed +
-            ", ecgLeft=" + ecgLeft +
-            ", plan=" + plan +
-            ", connectionStatus=" + connectionStatus +
-            ", endDate=" + endDate +
-            ", patientProfile=" + patientProfile +
-            ", status=" + status +
-            ", ecgFromPlan=" + ecgFromPlan +
-            ", startDateTimestamp=" + startDateTimestamp +
-            ", endDateTimestamp=" + endDateTimestamp +
-            '}';
+                "id=" + id +
+                ", patientId='" + patientId + '\'' +
+                ", startDate=" + startDate +
+                ", ecgConsumed=" + ecgConsumed +
+                ", ecgLeft=" + ecgLeft +
+                ", plan=" + plan +
+                ", connectionStatus=" + connectionStatus +
+                ", endDate=" + endDate +
+                ", patientProfile=" + patientProfile +
+                ", planStatus='" + status + '\'' +
+                ", ecgFromPlan=" + ecgFromPlan +
+                ", startDateTimestamp=" + startDateTimestamp +
+                ", endDateTimestamp=" + endDateTimestamp +
+                '}';
     }
 }
 
