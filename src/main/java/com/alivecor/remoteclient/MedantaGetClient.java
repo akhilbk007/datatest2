@@ -28,7 +28,7 @@ public class MedantaGetClient {
 
     @Value("${alivecor.http.socketTimeOut:6000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:20000}")
+    @Value("${alivecor.http.connectionTimeOut:10000}")
     private Integer connectionTimeOut;
     @Value("${medanta.userid}")
     private String userId;
@@ -80,6 +80,7 @@ public class MedantaGetClient {
             get.setHeader("MedHISAPIReadPass1", password);
             get.setHeader("MedUHID", patientUhid);
             get.setHeader("Content-length", "0");
+            get.setHeader("Connection", "keep-alive");
           /*  get.setHeader("Authorization", "Basic " + Base64Utils
                     .encodeToString((apiKey + ":").getBytes(UTF_8)));
 */
