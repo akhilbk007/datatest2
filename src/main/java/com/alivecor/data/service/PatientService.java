@@ -141,8 +141,6 @@ public class PatientService {
                 postClient.disconnectPatient(patientProfile.getPatientId());
                 PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                         PlanStatus.ACTIVE.getValue());
-
-
                 if (patientConnection != null) {
                     patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
                     patientConnection.setConnectionStatus(false);
@@ -345,7 +343,7 @@ public class PatientService {
         }
     }
 
-    public void updatePatient(String mrn, UpdatePatientRequest patient) {
+    public void updatePatient(String mrn, UpdatePatientRequest patient) throws ParseException {
         logger.info("updatePatient method called mrn : {}, patient data : {}", mrn, patient.toString());
         User user = getUser();
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
@@ -386,8 +384,8 @@ public class PatientService {
                         PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                         patientTopupHistory.setPatientConnection(patientConnection);
                         patientTopupHistory.setEcgTopup(patient.getEcgTopup());
-                        patientTopupHistory.setTopupTimestamp(currentDate);
-                        Date planEndDateTimestamp = patientConnection.getEndDateTimestamp();
+                        patientTopupHistory.setTopupTimestamp(Utils.convertUtcToIst(currentDate));
+                        Date planEndDateTimestamp = Utils.convertUtcToIst(patientConnection.getEndDateTimestamp());
                         patientTopupHistory.setUser(user);
                         logger.info(" current date : {}, Plan end date : {}", currentDate, planEndDateTimestamp);
 
@@ -397,10 +395,10 @@ public class PatientService {
                             logger.info("top up expiry date with addition of 30 days : {}", dt);
                             if (planEndDateTimestamp.before(dt)) {
                                 logger.info("plan expiry date is less then top up date");
-                                patientTopupHistory.setExpireTimestamp(planEndDateTimestamp);
+                                patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(planEndDateTimestamp));
                             } else {
                                 logger.info("plan expiry date is greater then top up date");
-                                patientTopupHistory.setExpireTimestamp(dt);
+                                patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(dt));
                             }
                         }
                         logger.info("Final top up expiry date---------> : {}", patientTopupHistory.getExpireTimestamp());
@@ -434,8 +432,8 @@ public class PatientService {
                         PatientConnection patientPlan = new PatientConnection();
                         patientPlan.setPlan(connectionPlan);
                         patientPlan.setPlan(connectionPlan);
-                        patientPlan.setStartDateTimestamp(patient.getStartDate());
-                        patientPlan.setEndDateTimestamp(patient.getEndDate());
+                        patientPlan.setStartDateTimestamp(Utils.convertUtcToIst(patient.getStartDate()));
+                        patientPlan.setEndDateTimestamp(Utils.convertUtcToIst(patient.getEndDate()));
                         patientPlan.setStatus(PlanStatus.ACTIVE.getValue());
                         patientPlan.setConnectionStatus(true);
                         patientPlan.setPatientProfile(patientProfile);
