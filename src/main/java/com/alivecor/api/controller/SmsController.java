@@ -17,9 +17,9 @@ import java.io.IOException;
 
 @RestController
 @RequestMapping("/api/sms")
-public class SmsApi {
+public class SmsController {
 
-    private static final Logger logger = LoggerFactory.getLogger(SmsApi.class);
+    private static final Logger logger = LoggerFactory.getLogger(SmsController.class);
 
     @Autowired
     private SmsService smsService;

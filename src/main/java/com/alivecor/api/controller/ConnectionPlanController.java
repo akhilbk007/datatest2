@@ -19,9 +19,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/connectionplan")
-public class ConnectionPlanApi {
+public class ConnectionPlanController {
 
-    private static final Logger logger = LoggerFactory.getLogger(ConnectionPlanApi.class);
+    private static final Logger logger = LoggerFactory.getLogger(ConnectionPlanController.class);
 
     @Autowired
     private ConnectionPlanService connectionPlanService;
@@ -29,7 +29,7 @@ public class ConnectionPlanApi {
     @Autowired
     private ModelMapper modelMapper;
 
-    public ConnectionPlanApi(ModelMapper modelMapper) {
+    public ConnectionPlanController(ModelMapper modelMapper) {
         this.modelMapper = modelMapper;
         this.modelMapper.typeMap(ConnectionPlan.class, ConnectionDto.class).addMapping(ConnectionPlan::getConnectionCode, ConnectionDto::setConnectionTemplateId);
     }

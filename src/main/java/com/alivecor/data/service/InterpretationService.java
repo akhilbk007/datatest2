@@ -167,9 +167,9 @@ InterpretationService {
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
-                                emailService.sendEmailExample(email, ccEmail, mandrillMessage, mailSubject);
+                                emailService.sendEmail(email, ccEmail, mandrillMessage, mailSubject);
                                 if (isEnableForOps) {
-                                    emailService.sendEmailExample(opsTeam, ccEmail, mandrillMessage, mailSubject);
+                                    emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, mailSubject);
                                 }
                             }
                         }

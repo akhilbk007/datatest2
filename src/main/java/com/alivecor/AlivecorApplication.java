@@ -9,10 +9,10 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.time.Clock;
 
 @SpringBootApplication
-public class AlivecoreApplication {
+public class AlivecorApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(AlivecoreApplication.class, args);
+        SpringApplication.run(AlivecorApplication.class, args);
     }
 
     @Bean

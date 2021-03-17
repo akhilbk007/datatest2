@@ -75,20 +75,20 @@ public class Utils {
 
     public static Date convertUtcToIst(Date utcDate) throws ParseException {
 
-        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        utcFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-        String utcTime = utcFormatter.format(utcDate);
-        logger.info("utcTime: ---> {} ", utcTime);
-
-        Date utcTimeInstance = utcFormatter.parse(utcTime);
-        SimpleDateFormat indianFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        indianFormatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        String indianTime = indianFormatter.format(utcTimeInstance);
-        logger.info("indianTime: ---> {}", indianTime);
-
-        logger.info("IST Date object ---> {}", indianFormatter.parse(indianTime));
-        return indianFormatter.parse(indianTime);
-        //return utcDate;
+//        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//        utcFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+//        String utcTime = utcFormatter.format(utcDate);
+//        logger.info("utcTime: ---> {} ", utcTime);
+//
+//        Date utcTimeInstance = utcFormatter.parse(utcTime);
+//        SimpleDateFormat indianFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//        indianFormatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+//        String indianTime = indianFormatter.format(utcTimeInstance);
+//        logger.info("indianTime: ---> {}", indianTime);
+//
+//        logger.info("IST Date object ---> {}", indianFormatter.parse(indianTime));
+//        return indianFormatter.parse(indianTime);
+        return utcDate;
     }
 //    private Utils() {
 //

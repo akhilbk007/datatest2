@@ -21,9 +21,9 @@ import java.text.ParseException;
 @CrossOrigin
 @RestController
 @RequestMapping("/api/patients")
-public class PatientApi {
+public class PatientController {
 
-    private static final Logger logger = LoggerFactory.getLogger(PatientApi.class);
+    private static final Logger logger = LoggerFactory.getLogger(PatientController.class);
 
     @Autowired
     private PatientService patientService;

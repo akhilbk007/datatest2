@@ -26,7 +26,7 @@ public class EmailService {
     MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
 
 
-    public void sendEmailExample(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+    public void sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);

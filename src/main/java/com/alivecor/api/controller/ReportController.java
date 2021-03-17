@@ -7,5 +7,5 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/report")
-public class ReportApi {
+public class ReportController {
 }

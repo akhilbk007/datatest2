@@ -17,9 +17,9 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/webhook")
-public class WebhookApi {
+public class WebhookController {
 
-    private static final Logger logger = LoggerFactory.getLogger(WebhookApi.class);
+    private static final Logger logger = LoggerFactory.getLogger(WebhookController.class);
 
     @Autowired
     private PatientConnectionService patientConnectionService;
