@@ -6,7 +6,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import javax.annotation.PostConstruct;
 import java.time.Clock;
+import java.util.TimeZone;
 
 @SpringBootApplication
 public class AlivecoreApplication {
@@ -29,5 +31,11 @@ public class AlivecoreApplication {
     @Bean
     public ModelMapper modelMapper() {
         return new ModelMapper();
+    }
+
+    @PostConstruct
+    public void init()
+    {
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
     }
 }
