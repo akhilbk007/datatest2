@@ -21,11 +21,11 @@ public class CreatePatientRequest {
     private Integer ecgConsumed;
     private Integer ecgLeft;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date startDateTimestamp;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDateTimestamp;
 
