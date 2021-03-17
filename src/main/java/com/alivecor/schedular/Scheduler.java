@@ -28,7 +28,7 @@ public class Scheduler {
 
     private Date date;
 
-    @PostConstruct
+//    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());
