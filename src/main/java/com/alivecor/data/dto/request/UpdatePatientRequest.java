@@ -1,5 +1,9 @@
 package com.alivecor.data.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 import java.util.Date;
 
 public class UpdatePatientRequest {
@@ -11,7 +15,12 @@ public class UpdatePatientRequest {
     private boolean isSms;
     private int ecgTopup;
     private String connectionId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
     private Date startDate;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
     private Date endDate;
 
     public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
