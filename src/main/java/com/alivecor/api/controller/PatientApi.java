@@ -39,7 +39,7 @@ public class PatientApi {
 
 
     @PutMapping("/{mrn}")
-    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) {
+    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) throws ParseException {
         logger.info("Update patient --->{}", patient);
         patientService.updatePatient(mrn, patient);
     }
@@ -58,13 +58,13 @@ public class PatientApi {
     }
 
     @PostMapping("/")
-    public void createPatient(@RequestBody CreatePatientRequest patientRequest) {
+    public void createPatient(@RequestBody CreatePatientRequest patientRequest) throws ParseException {
         patientService.createPatient(patientRequest);
 
     }
 
     @PostMapping("/plan")
-    public void addPlan(@RequestBody AddPlanRequest planRequest) {
+    public void addPlan(@RequestBody AddPlanRequest planRequest) throws ParseException {
         patientService.addPlan(planRequest);
     }
 

@@ -1,18 +1,27 @@
 package com.alivecor.data.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 import java.util.Date;
 
 public class UpdatePatientRequest {
 
-private String mrn;
-private String phone;
-private String email;
-private boolean isEmail;
-private boolean isSms;
-private int ecgTopup;
-private String connectionId;
-private Date startDate;
-private Date endDate;
+    private String mrn;
+    private String phone;
+    private String email;
+    private boolean isEmail;
+    private boolean isSms;
+    private int ecgTopup;
+    private String connectionId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date startDate;
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date endDate;
 
     public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
                                 String connectionId, Date startDate, Date endDate) {
@@ -66,6 +75,7 @@ private Date endDate;
     public void setSms(boolean sms) {
         isSms = sms;
     }
+
     public int getEcgTopup() {
         return ecgTopup;
     }
@@ -97,6 +107,7 @@ private Date endDate;
     public void setEcgTopup(int ecgTopup) {
         this.ecgTopup = ecgTopup;
     }
+
     @Override
     public String toString() {
         return "PatientRequest{" +
