@@ -75,7 +75,6 @@ public class PlanStatusUpdateScheduler {
     }
 
     public void findAndUpdateFuturePlan() {
-        // long startDate = calendar.getTimeInMillis();
         Date startDate = calendar.getTime();
         logger.info("StartDate --{}", startDate);
         List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate);

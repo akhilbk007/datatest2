@@ -65,6 +65,10 @@ InterpretationService {
         return interpretationRepo.findAll();
     }
 
+
+    /*Save interpretation details and
+     * Send sms and email based on interpretation*/
+
     @Transactional
     public void saveInterpretation(Map<String, String> request) throws IOException {
 
@@ -93,8 +97,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving interpretation");
+                                "database constraint violation", "database constraint violation in " +
+                                "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -104,8 +108,7 @@ InterpretationService {
                     if (patient.isPresent()) {
                         logger.info("Patient present");
                         patientProfile = patient.get();
-                    }
-                    else {
+                    } else {
                         logger.info("Patient not present");
 
                         PatientDto patientDto = patientService.getPatient(patientId);
@@ -123,23 +126,23 @@ InterpretationService {
                         patientProfile.setIsSms(true);
                         patientProfileRepo.save(patientProfile);
                     }
-                   // PatientDto patientDto = patientService.getPatient(patientId);
+                    // PatientDto patientDto = patientService.getPatient(patientId);
                     if (patientProfile != null) {
                         String eventCode = "";
                         String mailSubject = "";
 
                         if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue()) ||
-                            remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
+                                remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
                             eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
                             mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
 
                         } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue()) ||
-                            remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
+                                remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
                             eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
                             mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
 
                         } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue()) ||
-                            remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
+                                remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
                             eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
                             mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
                         }
@@ -162,7 +165,7 @@ InterpretationService {
 
                             if (template != null) {
                                 String message = emailTemplate.getTemplate().replace("__name__",
-                                    patientFullName);
+                                        patientFullName);
                                 String ccEmail = null;
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
@@ -174,14 +177,14 @@ InterpretationService {
                             }
                         }
 
-                       if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
+                        if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
                             SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                             String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                             if (templateSms != null) {
                                 String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                    patientFullName);
+                                        patientFullName);
                                 smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
-                                    Utils.getTenDigitMobileNo(mobileNo));
+                                        Utils.getTenDigitMobileNo(mobileNo));
                             }
                         }
                     }

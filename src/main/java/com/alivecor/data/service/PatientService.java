@@ -7,7 +7,6 @@ import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
 import com.alivecor.data.dto.request.CreatePatientRequest;
 import com.alivecor.data.dto.request.UpdatePatientRequest;
-import com.alivecor.data.dto.resource.OverlappingPlanResource;
 import com.alivecor.data.dto.resource.PatientResource;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.remoteclient.GetClient;
@@ -452,17 +451,10 @@ public class PatientService {
                         }
                     } else {
 
-                        List<OverlappingPlanResource> overlappingPlans = new ArrayList<>();
-
-                        for (PatientConnection patConn : futurePlanList) {
-                            OverlappingPlanResource planResource = new OverlappingPlanResource();
-                            planResource.setStartDateTimestamp(patConn.getStartDateTimestamp());
-                            planResource.setEndDateTimestamp(patConn.getEndDateTimestamp());
-                            overlappingPlans.add(planResource);
-                        }
-                        logger.info("Future plan already exit with the given startDate and endDate ---->{}", futurePlanList);
-                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in this date range",
-                                overlappingPlans.toString());
+                         logger.info("Future plan already exit with the given startDate and endDate ---->{}", futurePlanList);
+                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in this " +
+                                "date range","Future plan exist between the date range"
+                                );
                     }
                 }
             }
