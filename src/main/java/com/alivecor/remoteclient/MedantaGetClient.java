@@ -2,6 +2,7 @@ package com.alivecor.remoteclient;
 
 
 import com.alivecor.data.dto.MedantaPatientInfoDto;
+import com.alivecor.exception.AlivecorException;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
@@ -71,7 +72,7 @@ public class MedantaGetClient {
 
     public String getData(String uri, String patientUhid) throws IOException {
 
-        String fixieUrl = System.getenv("FIXIE_URL");
+    /*    String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());
 
         String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
@@ -83,23 +84,23 @@ public class MedantaGetClient {
         CredentialsProvider credsProvider = new BasicCredentialsProvider();
         credsProvider.setCredentials(
             new AuthScope(fixieHost, fixiePort),
-            new UsernamePasswordCredentials(fixieUser, fixiePassword));
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));*/
 
         String data = null;
 
         CloseableHttpClient client = null;
         try {
-            RequestConfig config;
+            RequestConfig config = null;
 
             if (isFixieUsed) {
-                client = HttpClients.custom()
+               /* client = HttpClients.custom()
                     .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
                 config = RequestConfig.custom()
                     .setProxy(proxy)
                     .setSocketTimeout(socketTimeOut)
                     .setConnectTimeout(connectionTimeOut)
-                    .build();
+                    .build();*/
             } else {
                 client = HttpClients.createDefault();
                 config = RequestConfig.custom()
@@ -124,8 +125,11 @@ public class MedantaGetClient {
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
+            } else if (response.getStatusLine().getStatusCode() == 202) {
+                throw new AlivecorException(AlivecorException.Reason.NotFound,
+                        "Not Found", "Invalid UHID");
             }
             logger.debug("data----->{}", data);
             return data;
