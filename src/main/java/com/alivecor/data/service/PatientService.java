@@ -38,6 +38,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class PatientService {
@@ -514,6 +516,15 @@ public class PatientService {
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
+        if (isValid(patientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
+        }
+    }
+
+    private static boolean isValid(String value, String regex) {
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(value);
+        return matcher.matches();
     }
 
     private void validateAddPlanRequest(AddPlanRequest planRequest) {
