@@ -10,8 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import java.text.ParseException;
 import java.time.Duration;
 import java.util.Calendar;
 import java.util.Date;
@@ -29,8 +27,8 @@ public class Scheduler {
 
     private Date date;
 
-    @PostConstruct
-    public void start()  {
+    //    @PostConstruct
+    public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());
 
@@ -40,7 +38,7 @@ public class Scheduler {
         logger.info(" Scheduler Ended At -->{}", calendar.getTime());
     }
 
-    public void findAndUpdateActivePlan()  {
+    public void findAndUpdateActivePlan() {
         Date currentDate = calendar.getTime();
         Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
         logger.info("EndDate --{}", endDate);
@@ -72,7 +70,7 @@ public class Scheduler {
         logger.info("Making Future plan as Active");
     }
 
-    public void findAndUpdateFuturePlan()  {
+    public void findAndUpdateFuturePlan() {
         // long startDate = calendar.getTimeInMillis();
         Date startDate = calendar.getTime();
         logger.info("StartDate --{}", startDate);

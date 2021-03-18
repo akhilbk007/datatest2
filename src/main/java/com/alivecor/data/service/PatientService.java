@@ -98,7 +98,7 @@ public class PatientService {
 
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                    .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
+                .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
 
 
             if (patientConnection == null) {
@@ -114,7 +114,7 @@ public class PatientService {
                 patientResource.setSex(patientProfile.getSex());
                 return patientResource;
             } else {
-                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn,PlanStatus.ACTIVE.getValue());
+                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.ACTIVE.getValue());
                 if (patientResource.getStartDateTimestamp() != null) {
                     patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
                 }
@@ -140,7 +140,8 @@ public class PatientService {
                 logger.info("PatientProfile --{}", patientProfile);
                 postClient.disconnectPatient(patientProfile.getPatientId());
                 PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                        PlanStatus.ACTIVE.getValue());
+                    PlanStatus.ACTIVE.getValue());
+
                 if (patientConnection != null) {
                     patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
                     patientConnection.setConnectionStatus(false);
@@ -283,6 +284,8 @@ public class PatientService {
 
     @Transactional
     public void addPlan(AddPlanRequest planRequest) throws ParseException {
+
+        validateAddPlanRequest(planRequest);
         PatientProfile patientProfile = patientProfileRepo.findByMrn(planRequest.getMrn());
         if (patientProfile != null) {
 
@@ -368,7 +371,7 @@ public class PatientService {
             logger.info("Patient Profile object saved---->{}", patientProfile);
             //  Long patientProfileId = patientProfile.getId();
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                    PlanStatus.ACTIVE.getValue());
+                PlanStatus.ACTIVE.getValue());
 
             logger.info("Patient Connection present --{}", patientConnection);
             if (patientConnection != null) {
@@ -424,7 +427,7 @@ public class PatientService {
                 } else {
                     disconnectPatient(patient.getMrn());
                     List<PatientConnection> futurePlan = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
-                            patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
+                        patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
 
                     if (CollectionUtils.isEmpty(futurePlan)) {
                         ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
@@ -508,6 +511,22 @@ public class PatientService {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
         }
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
+        }
+    }
+
+    private void validateAddPlanRequest(AddPlanRequest planRequest) {
+
+        if (!StringUtils.hasLength(planRequest.getMrn())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "MRN can't be null or empty");
+        }
+        if (!StringUtils.hasLength(planRequest.getStartDateTimestamp().toString())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
+        }
+        if (!StringUtils.hasLength(planRequest.getEndDateTimestamp().toString())) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
+        }
+        if (!StringUtils.hasLength(planRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
     }
