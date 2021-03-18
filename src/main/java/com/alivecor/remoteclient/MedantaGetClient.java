@@ -2,6 +2,7 @@ package com.alivecor.remoteclient;
 
 
 import com.alivecor.data.dto.MedantaPatientInfoDto;
+import com.alivecor.exception.AlivecorException;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
@@ -89,7 +90,7 @@ public class MedantaGetClient {
 
         CloseableHttpClient client = null;
         try {
-            RequestConfig config;
+            RequestConfig config ;
 
             if (isFixieUsed) {
                 client = HttpClients.custom()
@@ -124,8 +125,11 @@ public class MedantaGetClient {
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
+            } else if (response.getStatusLine().getStatusCode() == 202) {
+                throw new AlivecorException(AlivecorException.Reason.NotFound,
+                        "Not Found", "Invalid UHID");
             }
             logger.debug("data----->{}", data);
             return data;

@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import java.time.Duration;
 import java.util.Calendar;
 import java.util.Date;
@@ -28,7 +27,6 @@ public class Scheduler {
 
     private Date date;
 
-    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());

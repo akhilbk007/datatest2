@@ -16,10 +16,10 @@ public class UpdatePatientRequest {
     private int ecgTopup;
     private String connectionId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date startDate;
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss", timezone = "Asia/Kolkata")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDate;
 

@@ -18,4 +18,12 @@ public interface PatientTopupHistoryRepo extends JpaRepository<PatientTopupHisto
         "(expire_timestamp<=:endDate) ", nativeQuery = true)
     Optional<PatientTopupHistory> findTopByExpiry(@Param("startDate") Date startDate,
                                                   @Param("endDate") Date endDate);
+
+    @Query(value = "select * from patient_topup_history where " +
+        "(patient_connection_id =:patientConnId) and " +
+        "(id !=:topupId) and " +
+        "(expire_timestamp <=:endDate) ", nativeQuery = true)
+    Optional<PatientTopupHistory> findByPrevTopup(@Param("patientConnId") Long patientConnId,
+                                                  @Param("topupId") Long topupId,
+                                                  @Param("endDate") Date endDate);
 }
