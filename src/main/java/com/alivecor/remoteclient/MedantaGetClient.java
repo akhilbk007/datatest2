@@ -72,7 +72,7 @@ public class MedantaGetClient {
 
     public String getData(String uri, String patientUhid) throws IOException {
 
-    /*    String fixieUrl = System.getenv("FIXIE_URL");
+        String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());
 
         String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
@@ -84,23 +84,23 @@ public class MedantaGetClient {
         CredentialsProvider credsProvider = new BasicCredentialsProvider();
         credsProvider.setCredentials(
             new AuthScope(fixieHost, fixiePort),
-            new UsernamePasswordCredentials(fixieUser, fixiePassword));*/
+            new UsernamePasswordCredentials(fixieUser, fixiePassword));
 
         String data = null;
 
         CloseableHttpClient client = null;
         try {
-            RequestConfig config = null;
+            RequestConfig config ;
 
             if (isFixieUsed) {
-               /* client = HttpClients.custom()
+                client = HttpClients.custom()
                     .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
                 config = RequestConfig.custom()
                     .setProxy(proxy)
                     .setSocketTimeout(socketTimeOut)
                     .setConnectTimeout(connectionTimeOut)
-                    .build();*/
+                    .build();
             } else {
                 client = HttpClients.createDefault();
                 config = RequestConfig.custom()
