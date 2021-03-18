@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Optional;
 
@@ -22,10 +23,41 @@ public class TopupStatusUpdateScheduler {
     @PostConstruct
     public void start() {
         Date currentDate = new Date();
-        logger.info("Start method called at time....{}", currentDate);
-        Optional<PatientTopupHistory> topByExpiry = patientTopupHistoryRepo.findTopByExpiry(currentDate, currentDate);
+//        Date endDate = currentDate;
+        Date startDate = updateDate(currentDate, -1);
+        Date endDate = updateDate(currentDate, 0);
+        logger.info("Start method called at time currentDate--->{}, endDate---->{}, startDate: {}", currentDate,
+            endDate, startDate);
+        Optional<PatientTopupHistory> topByExpiry = patientTopupHistoryRepo.findTopByExpiry(startDate, endDate);
         if (!topByExpiry.isEmpty()) {
-
+            topByExpiry.stream().forEach(
+                topup -> {
+                    logger.info("topup data->{}", topup.toString());
+//                    {id=1, patientConnection=PatientConnection{id=1, patientId='ddddd', startDate=454545545, ecgConsumed=10, ecgLeft=10, plan=ConnectionPlan{id=1, connectionCode='med-001', maxEcg=20, duration=30, name='med-001', isActive=true}, connectionStatus=true, endDate=44444444, patientProfile=null, planStatus='null', ecgFromPlan=20, startDateTimestamp=2021-03-17 10:49:48.0, endDateTimestamp=2021-04-16 10:48:00.0}, ecgTopup=5, topupTimestamp=2021-03-16 17:59:48.428, operator=User(id=1, email=vikram.kumar@daffodilsw.com, role=USER, isActive=true, mobileNo=8527809821, apiKey=45389c8c-10f0-41a9-a9f3-8ed98add4afb, createdAt=1615980257920), expireTimestamp=2021-03-17 05:30:00.0}
+                    String status = topup.getPatientConnection().getStatus();
+                }
+            );
+//            topByExpiry.forEach(
+//                topup -> {
+//                    logger.info("topup data->{}", topup.toString());
+//
+//
+//                }
+//            );
         }
+    }
+
+    private Date updateDate(Date dt, int days) {
+        Date date = new Date();
+        Calendar c = Calendar.getInstance();
+        c.setTime(dt);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.add(Calendar.DATE, days);
+        date = c.getTime();
+        return date;
     }
 }

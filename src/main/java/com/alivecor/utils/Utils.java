@@ -1,22 +1,15 @@
 package com.alivecor.utils;
 
-import com.alivecor.data.db.model.User;
-import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Optional;
-import java.util.TimeZone;
 
 public class Utils {
 
@@ -75,20 +68,20 @@ public class Utils {
 
     public static Date convertUtcToIst(Date utcDate) throws ParseException {
 
-        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        utcFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-        String utcTime = utcFormatter.format(utcDate);
-        logger.info("utcTime: ---> {} ", utcTime);
-
-        Date utcTimeInstance = utcFormatter.parse(utcTime);
-        SimpleDateFormat indianFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        indianFormatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        String indianTime = indianFormatter.format(utcTimeInstance);
-        logger.info("indianTime: ---> {}", indianTime);
-
-        logger.info("IST Date object ---> {}", indianFormatter.parse(indianTime));
-        return indianFormatter.parse(indianTime);
-        //return utcDate;
+//        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//        utcFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
+//        String utcTime = utcFormatter.format(utcDate);
+//        logger.info("utcTime: ---> {} ", utcTime);
+//
+//        Date utcTimeInstance = utcFormatter.parse(utcTime);
+//        SimpleDateFormat indianFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//        indianFormatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+//        String indianTime = indianFormatter.format(utcTimeInstance);
+//        logger.info("indianTime: ---> {}", indianTime);
+//
+//        logger.info("IST Date object ---> {}", indianFormatter.parse(indianTime));
+//        return indianFormatter.parse(indianTime);
+        return utcDate;
     }
 //    private Utils() {
 //
