@@ -1,22 +1,15 @@
 package com.alivecor.utils;
 
-import com.alivecor.data.db.model.User;
-import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Optional;
-import java.util.TimeZone;
 
 public class Utils {
 

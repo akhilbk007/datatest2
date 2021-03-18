@@ -29,7 +29,8 @@ public class PlanStatusUpdateScheduler {
 
     private Date date;
 
-    @PostConstruct
+
+    //    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());
@@ -75,7 +76,7 @@ public class PlanStatusUpdateScheduler {
     }
 
     public void findAndUpdateFuturePlan() {
-        Date startDate = calendar.getTime();
+           Date startDate = calendar.getTime();
         logger.info("StartDate --{}", startDate);
         List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate);
         logger.info("Future Plans--{}", futurePlan);
