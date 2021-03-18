@@ -39,7 +39,7 @@ public class PatientApi {
 
 
     @PutMapping("/{mrn}")
-    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) {
+    public void updatePatient(@PathVariable(name = "mrn") String mrn, @RequestBody UpdatePatientRequest patient) throws ParseException {
         logger.info("Update patient --->{}", patient);
         patientService.updatePatient(mrn, patient);
     }
