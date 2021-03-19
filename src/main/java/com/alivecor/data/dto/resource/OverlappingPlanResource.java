@@ -1,14 +1,22 @@
 package com.alivecor.data.dto.resource;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
 import java.util.Date;
 
 public class OverlappingPlanResource {
 
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
     private Date startDateTimestamp;
-    private  Date endDateTimestamp;
 
-    public OverlappingPlanResource()
-    {
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date endDateTimestamp;
+
+    public OverlappingPlanResource() {
 
     }
 
@@ -36,8 +44,8 @@ public class OverlappingPlanResource {
     @Override
     public String toString() {
         return "OverlappingPlanResource{" +
-                "startDateTimestamp=" + startDateTimestamp +
-                ", endDateTimestamp=" + endDateTimestamp +
-                '}';
+            "startDateTimestamp=" + startDateTimestamp +
+            ", endDateTimestamp=" + endDateTimestamp +
+            '}';
     }
 }

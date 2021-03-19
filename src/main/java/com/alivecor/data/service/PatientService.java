@@ -483,6 +483,7 @@ public class PatientService {
                 }
 
             } else {
+                logger.info("No Active Plan found for the patient ----> {}", mrn);
                 ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                 logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);
                 PatientConnection patientPlan = new PatientConnection();
@@ -497,7 +498,7 @@ public class PatientService {
                 patientPlan.setEcgFromPlan(connectionPlan.getMaxEcg());
                 try {
                     patientConnectionRepo.save(patientPlan);
-                    logger.info("New plan has been added for the patient");
+                    logger.info("Active plan has been added for the patient ---> {}", mrn);
 
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
