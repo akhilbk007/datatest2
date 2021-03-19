@@ -383,10 +383,10 @@ public class PatientService {
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
                 String connectionCode = plan.getConnectionCode();
-                int ecgTop = patient.getEcgTopup();
+                Integer ecgTop = patient.getEcgTopup();
                 logger.info("top up data : {}", ecgTop);
 
-                if (connectionCode.equals(patient.getConnectionId()) && ecgTop > 0 && ecgTop <= 100) {
+                if (connectionCode.equals(patient.getConnectionId()) && ecgTop != null && ecgTop > 0 && ecgTop <= 100) {
                     Date currentDate = new Date();
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
@@ -427,7 +427,7 @@ public class PatientService {
                             "database constraint violation", "database constraint violation in " +
                             "saving patientConnectionRepo");
                     }
-                } else {
+                } else if (!connectionCode.equals(patient.getConnectionId())) {
                     ConnectionPlan connPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                     if (connPlan != null) {
                         patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
