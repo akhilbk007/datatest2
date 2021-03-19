@@ -355,7 +355,6 @@ public class PatientService {
     /**
      * Updates the patient details , plans & topup
      */
-
     public void updatePatient(String mrn, UpdatePatientRequest patient) throws ParseException {
 
         validateUpdatePlan(patient);
@@ -449,8 +448,8 @@ public class PatientService {
                                     "database constraint violation", "database constraint violation in " +
                                     "saving patientConnection");
                         }
-                        List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
-                                patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
+                        List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile
+                                .getId(),patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
 
                         if (CollectionUtils.isEmpty(futurePlanList)) {
                             ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
@@ -484,9 +483,10 @@ public class PatientService {
                                 planResource.setEndDateTimestamp(patConn.getEndDateTimestamp());
                                 overlappingPlans.add(planResource);
                             }
-                            logger.info("Future plan already exit with the given startDate and endDate ---->{}", futurePlanList);
-                            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in this date range",
-                                    overlappingPlans.toString());
+                            logger.info("Future plan already exit with the given startDate and endDate ---->{}",
+                                    futurePlanList);
+                            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in " +
+                                    "this date range",overlappingPlans.toString());
                         }
                     }
                 }

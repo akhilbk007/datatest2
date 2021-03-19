@@ -27,8 +27,6 @@ public class SignInApi {
 
     @PostMapping
     public User signin(@RequestParam String email, @RequestParam String password) {
-//        User u = new User(null, email, passwordEncoder.encode(password), User.Role.USER);
-//        return repository.save(u);
         return null;
     }
 

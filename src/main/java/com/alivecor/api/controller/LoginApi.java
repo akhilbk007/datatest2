@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin
 @RestController
 @RequestMapping("/api/login")
-public class LoginController {
+public class LoginApi {
 
-    private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
+    private static final Logger logger = LoggerFactory.getLogger(LoginApi.class);
 
     @Autowired
     private AuthService authService;

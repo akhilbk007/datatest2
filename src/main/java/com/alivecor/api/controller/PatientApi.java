@@ -21,15 +21,12 @@ import java.text.ParseException;
 @CrossOrigin
 @RestController
 @RequestMapping("/api/patients")
-public class PatientController {
+public class PatientApi {
 
-    private static final Logger logger = LoggerFactory.getLogger(PatientController.class);
+    private static final Logger logger = LoggerFactory.getLogger(PatientApi.class);
 
     @Autowired
     private PatientService patientService;
-
-//    @Autowired
-//    private PatientProfileService patientProfileService;
 
     @GetMapping("/medanta-patient/{patientUhid}")
     public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) throws IOException {

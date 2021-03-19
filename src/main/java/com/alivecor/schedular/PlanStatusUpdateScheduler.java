@@ -29,7 +29,6 @@ public class PlanStatusUpdateScheduler {
 
     private Date date;
 
-
     //    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
@@ -60,7 +59,6 @@ public class PlanStatusUpdateScheduler {
 
     public void markPlanStatusExpire(PatientConnection patientConnection) {
         logger.info("Inside mark plan status method ");
-        logger.info("Before setting status --> {}", patientConnection);
         patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
         logger.info("After setting status --> {}", patientConnection);
         patientConnectionRepo.save(patientConnection);
