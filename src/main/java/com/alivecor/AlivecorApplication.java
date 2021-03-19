@@ -11,10 +11,10 @@ import java.time.Clock;
 import java.util.TimeZone;
 
 @SpringBootApplication
-public class AlivecoreApplication {
+public class AlivecorApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(AlivecoreApplication.class, args);
+        SpringApplication.run(AlivecorApplication.class, args);
     }
 
     @Bean

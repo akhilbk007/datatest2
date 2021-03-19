@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -203,10 +202,10 @@ public class NotificationSchedulerService {
                         String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
-                        emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
+                        emailService.sendEmail(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
                             .getMailSubject());
                         if (isEnableForOps) {
-                            emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
+                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
                                 ALERT.getMailSubject());
                         }
                     }

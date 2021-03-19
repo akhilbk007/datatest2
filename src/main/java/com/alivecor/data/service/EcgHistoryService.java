@@ -67,6 +67,11 @@ public class EcgHistoryService {
         return ecgHistoryRepo.findAll();
     }
 
+
+    /*
+    Save ECG details in daffodil DB and
+    Send sms and email whenever new recording webhook has been triggered
+    */
     @Transactional
     public void saveEcgHistory(Map<String, String> request) throws IOException {
 
@@ -74,14 +79,14 @@ public class EcgHistoryService {
         String recordingId = request.get("recordingId");
 
         if (patientId != null && recordingId != null) {
-            logger.info("NewRecording Ecg has been triggered:");
+            logger.info("NewRecording Ecg has been triggered: ---{}", patientId);
 
             boolean isAlertNeeded = false;
             String ccEmail = null;
             List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
             Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId,
-                PlanStatus.ACTIVE.getValue());
+                    PlanStatus.ACTIVE.getValue());
             if (patientConnection.isPresent()) {
                 int ecgConsumed = patientConnection.get().getEcgConsumed() + 1;
                 int ecgLeft = patientConnection.get().getEcgLeft() - 1;
@@ -94,7 +99,7 @@ public class EcgHistoryService {
                     patientConnectionRepo.save(patientConnection.get());
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in saving patientConnection");
+                            "database constraint violation", "database constraint violation in saving patientConnection");
                 }
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
@@ -121,7 +126,7 @@ public class EcgHistoryService {
                     ecgHistoryRepo.save(ecgHistory);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in saving ecgHistory");
+                            "database constraint violation", "database constraint violation in saving ecgHistory");
                 }
 
                 Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
@@ -154,7 +159,7 @@ public class EcgHistoryService {
                      * Fetch patient data and set it in variables for further use
                      */
                     String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
-                        patientProfile.getPhone();
+                            patientProfile.getPhone();
                     String email = patientProfile.getEmail();
                     String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                     String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
@@ -174,11 +179,11 @@ public class EcgHistoryService {
                             String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
-                            emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING
-                                .getMailSubject());
+                            emailService.sendEmail(email, ccEmail, mandrillMessage, NotificationEvent.NEW_RECORDING
+                                    .getMailSubject());
                             if (isEnableForOps) {
-                                emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                                    NEW_RECORDING.getMailSubject());
+                                emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
+                                        NEW_RECORDING.getMailSubject());
                             }
                         }
                     }
@@ -200,12 +205,12 @@ public class EcgHistoryService {
                                 String message = alertEmailTemplate.getTemplate().replace("__name__", patientFullName);
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
-                                emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT.
-                                    getMailSubject());
+                                emailService.sendEmail(email, ccEmail, mandrillMessage, NotificationEvent.ALERT.
+                                        getMailSubject());
                                 logger.info("Ops team emails --->{}", opsTeamEmails);
                                 if (isEnableForOps) {
-                                    emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent
-                                        .ALERT.getMailSubject());
+                                    emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent
+                                            .ALERT.getMailSubject());
                                 }
                             }
                         }
