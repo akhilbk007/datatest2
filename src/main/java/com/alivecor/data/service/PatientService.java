@@ -394,11 +394,14 @@ public class PatientService {
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
                 String connectionCode = plan.getConnectionCode();
-                int ecgTop = patient.getEcgTopup();
+                Integer ecgTop = patient.getEcgTopup();
                 logger.info("top up data : {}", ecgTop);
+
                 /* update the topup if connection code of the active
                 plan and the connection code in request are same */
-                if (connectionCode.equals(patient.getConnectionId()) && ecgTop > 0 && ecgTop <= 100) {
+
+                if (connectionCode.equals(patient.getConnectionId()) && ecgTop != null && ecgTop > 0 && ecgTop <= 100) {
+
                     Date currentDate = new Date();
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
@@ -442,7 +445,7 @@ public class PatientService {
                 }
                 /*if connection code are different then it expire the
                 current plan  and adds the new plan for patient*/
-                else {
+                else if (!connectionCode.equals(patient.getConnectionId())) {
                     ConnectionPlan connPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                     if (connPlan != null) {
                         patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
