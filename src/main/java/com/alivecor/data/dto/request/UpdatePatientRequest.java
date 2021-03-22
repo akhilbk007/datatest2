@@ -13,7 +13,7 @@ public class UpdatePatientRequest {
     private String email;
     private boolean isEmail;
     private boolean isSms;
-    private int ecgTopup;
+    private Integer ecgTopup;
     private String connectionId;
 
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "Asia/Kolkata")
@@ -23,7 +23,7 @@ public class UpdatePatientRequest {
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDate;
 
-    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
+    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, Integer ecgTopup,
                                 String connectionId, Date startDate, Date endDate) {
         this.mrn = mrn;
         this.phone = phone;
@@ -76,7 +76,7 @@ public class UpdatePatientRequest {
         isSms = sms;
     }
 
-    public int getEcgTopup() {
+    public Integer getEcgTopup() {
         return ecgTopup;
     }
 
@@ -104,7 +104,7 @@ public class UpdatePatientRequest {
         this.endDate = endDate;
     }
 
-    public void setEcgTopup(int ecgTopup) {
+    public void setEcgTopup(Integer ecgTopup) {
         this.ecgTopup = ecgTopup;
     }
 

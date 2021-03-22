@@ -108,7 +108,7 @@ public class PatientService {
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                    .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
+                    .findCurrentPlan(patientProfile.getId(), PlanStatus.Active);
 
             if (patientConnection == null) {
                 PatientResource patientResource = new PatientResource();
@@ -123,7 +123,7 @@ public class PatientService {
                 patientResource.setSex(patientProfile.getSex());
                 return patientResource;
             } else {
-                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.ACTIVE.getValue());
+                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.Active);
                 if (patientResource.getStartDateTimestamp() != null) {
                     patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
                 }
@@ -151,9 +151,9 @@ public class PatientService {
             /*Calling kardia disconnect patient*/
             postClient.disconnectPatient(patientProfile.getPatientId());
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                    PlanStatus.ACTIVE.getValue());
+                    PlanStatus.Active);
             if (patientConnection != null) {
-                patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
+                patientConnection.setStatus(PlanStatus.Expire);
                 patientConnection.setConnectionStatus(false);
                 try {
                     patientConnectionRepo.save(patientConnection);
@@ -256,7 +256,7 @@ public class PatientService {
                             }
 
                             patientConnection.setConnectionStatus(Boolean.TRUE);
-                            patientConnection.setStatus(PlanStatus.ACTIVE.getValue());
+                            patientConnection.setStatus(PlanStatus.Active);
                             patientConnection.setPatientProfile(patient);
                             try {
                                 patientConnectionRepo.save(patientConnection);
@@ -325,7 +325,7 @@ public class PatientService {
                                 patConn.setPlan(connectionPlan);
                                 patConn.setConnectionStatus(Boolean.TRUE);
                                 patConn.setPatientProfile(patientProfile);
-                                patConn.setStatus(PlanStatus.FUTURE.getValue());
+                                patConn.setStatus(PlanStatus.Future);
                                 patConn.setEcgFromPlan(planRequest.getEcgAllowed());
                                 try {
                                     patientConnectionRepo.save(patConn);
@@ -389,7 +389,7 @@ public class PatientService {
 
 
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                PlanStatus.ACTIVE.getValue());
+                PlanStatus.Active);
             logger.info("Patient Connection present --{}", patientConnection);
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
@@ -445,7 +445,7 @@ public class PatientService {
                 else {
                     ConnectionPlan connPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                     if (connPlan != null) {
-                        patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
+                        patientConnection.setStatus(PlanStatus.Expire);
                         try {
                             patientConnectionRepo.save(patientConnection);
                             logger.info("Plan of the patient has been marked expired", patientConnection);
@@ -456,7 +456,7 @@ public class PatientService {
                                 "saving patientConnection");
                         }
                         List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile
-                                .getId(),patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
+                                .getId(),patient.getStartDate(), patient.getEndDate(), PlanStatus.Future);
 
 
                         if (CollectionUtils.isEmpty(futurePlanList)) {
@@ -466,7 +466,7 @@ public class PatientService {
                             patientPlan.setPlan(connectionPlan);
                             patientPlan.setStartDateTimestamp(Utils.convertUtcToIst(patient.getStartDate()));
                             patientPlan.setEndDateTimestamp(Utils.convertUtcToIst(patient.getEndDate()));
-                            patientPlan.setStatus(PlanStatus.ACTIVE.getValue());
+                            patientPlan.setStatus(PlanStatus.Active);
                             patientPlan.setConnectionStatus(true);
                             patientPlan.setPatientProfile(patientProfile);
                             patientPlan.setPatientId(patientProfile.getPatientId());
@@ -510,7 +510,7 @@ public class PatientService {
                 patientPlan.setPlan(connectionPlan);
                 patientPlan.setStartDateTimestamp(Utils.convertUtcToIst(patient.getStartDate()));
                 patientPlan.setEndDateTimestamp(Utils.convertUtcToIst(patient.getEndDate()));
-                patientPlan.setStatus(PlanStatus.ACTIVE.getValue());
+                patientPlan.setStatus(PlanStatus.Active);
                 patientPlan.setConnectionStatus(true);
                 patientPlan.setPatientProfile(patientProfile);
                 patientPlan.setPatientId(patientProfile.getPatientId());

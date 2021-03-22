@@ -159,7 +159,7 @@ public class NotificationSchedulerService {
 
             List<PatientConnection> patientConnections = patientConnectionRepo
                 .findPatientsToSendAlerts(currentDayStartTime, currentDayStartTime + (noOfAlertDays - 1) * DAY_TO_MILLIS, patientIds,
-                    patientIds.size(), PlanStatus.ACTIVE.getValue());
+                    patientIds.size(), PlanStatus.Active);
 
             logger.info("Patients to send Alerts --> {}", patientConnections);
 
