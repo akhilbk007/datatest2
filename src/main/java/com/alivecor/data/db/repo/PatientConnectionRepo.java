@@ -55,15 +55,15 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     @Query(value = "SELECT patConnection.patientId " +
         "FROM PatientConnection patConnection " +
-        "WHERE patConnection.startDate >= :nextDate")
-    List<String> findPatientsWithQueuedPlans(Long nextDate);
+        "WHERE patConnection.startDateTimestamp >= :nextDate")
+    List<String> findPatientsWithQueuedPlans(Date nextDate);
 
     @Query(value = "SELECT patConnection " +
         "FROM PatientConnection patConnection " +
-        "WHERE(patConnection.endDate BETWEEN :fromDate AND :toDate) " +
+        "WHERE(patConnection.endDateTimestamp >= :fromDate AND patConnection.endDateTimestamp < :toDate) " +
         "AND patConnection.status = :planStatus " +
         "AND (:size = 0 OR patConnection.patientId NOT IN :patientIds)")
-    List<PatientConnection> findPatientsToSendAlerts(Long fromDate, Long toDate, List<String> patientIds, Integer size, String planStatus);
+    List<PatientConnection> findPatientsToSendAlerts(Date fromDate, Date toDate, List<String> patientIds, Integer size, String planStatus);
 
     @Query(value = "SELECT patientConnection " +
         "FROM PatientConnection patientConnection " +
