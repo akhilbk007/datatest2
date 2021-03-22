@@ -123,13 +123,16 @@ public class PatientService {
                 patientResource.setSex(patientProfile.getSex());
                 return patientResource;
             } else {
-                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.Active);
-                if (patientResource.getStartDateTimestamp() != null) {
-                    patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
-                }
-                if (patientResource.getEndDateTimestamp() != null) {
-                    patientResource.setEndDateTimestamp(Utils.convertUtcToIst(patientResource.getEndDateTimestamp()));
-                }
+//                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.Active);
+//                if (patientResource.getStartDateTimestamp() != null) {
+//                    patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
+//                }
+//                if (patientResource.getEndDateTimestamp() != null) {
+//                    patientResource.setEndDateTimestamp(Utils.convertUtcToIst(patientResource.getEndDateTimestamp()));
+//                }
+                Object[] result = patientConnectionRepo.fetchPatient(mrn, PlanStatus.Active);
+                PatientResource patientResource = new PatientResource();
+                patientResource.setConnectionTemplateId(result[1]);
                 return patientResource;
             }
         } else {
