@@ -86,9 +86,13 @@ public class PatientService {
         return getClient.getPatient(patientId);
     }
 
-    public MedantaPatientInfoDto searchPatient(String patientUHID) throws IOException {
-        if (patientUHID.length() == 10) {
-            return medantaGetClient.getPatient(patientUHID);
+    /**
+     * Fetch patient from Medanta based upon the given uhid
+     */
+    public MedantaPatientInfoDto searchPatient(String patientUhid) throws IOException {
+        if (patientUhid.length() == 10) {
+            logger.info("Fetching info of patient for uhid---{}", patientUhid);
+            return medantaGetClient.getPatient(patientUhid);
         } else {
             throw new AlivecorException(AlivecorException.Reason.NotAcceptable, "Invalid UHID",
                 "Length of UHID should be 10 characters");
@@ -96,14 +100,15 @@ public class PatientService {
     }
 
 
+    /**
+     * Fetch existing patient from Daffodil DB
+     */
     public PatientResource fetchPatient(String mrn) throws ParseException {
 
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
-
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
-
+                    .findCurrentPlan(patientProfile.getId(), PlanStatus.ACTIVE.getValue());
 
             if (patientConnection == null) {
                 PatientResource patientResource = new PatientResource();
@@ -128,52 +133,53 @@ public class PatientService {
                 return patientResource;
             }
         } else {
-
             logger.warn("Patient with MRN ---> {} dosesn't exist", mrn);
             throw new AlivecorException(AlivecorException.Reason.NotFound, "Patient Not Found", "Patient with this MRN doesn't exist");
         }
     }
 
+    /**
+     * Deactivate patient and marks the current plan expire
+     */
     @Transactional
     public void disconnectPatient(String uhid) {
-        try {
-            logger.info("disconnectPatient method called with param PatientUhid -->>>>{}", uhid);
-            PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        logger.info("disconnectPatient method called with param PatientUhid -->>>>{}", uhid);
+        PatientProfile patientProfile = patientProfileRepo.findByMrn(uhid);
+        if (patientProfile != null) {
+            logger.info("PatientProfile --{}", patientProfile);
 
-            if (patientProfile != null) {
-                logger.info("PatientProfile --{}", patientProfile);
-                postClient.disconnectPatient(patientProfile.getPatientId());
-                PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
+            /*Calling kardia disconnect patient*/
+            postClient.disconnectPatient(patientProfile.getPatientId());
+            PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                     PlanStatus.ACTIVE.getValue());
-
-                if (patientConnection != null) {
-                    patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
-                    patientConnection.setConnectionStatus(false);
-                    try {
-                        patientConnectionRepo.save(patientConnection);
-                    } catch (DataIntegrityViolationException e) {
-                        throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+            if (patientConnection != null) {
+                patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
+                patientConnection.setConnectionStatus(false);
+                try {
+                    patientConnectionRepo.save(patientConnection);
+                } catch (DataIntegrityViolationException e) {
+                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                             "database constraint violation", "database constraint violation in " +
                             "saving patientConnection");
-                    }
-                    logger.info("PatientConnection has been updated with deactivate --{}", patientConnection);
-                } else {
-                    logger.info("There is currently no plan active for the user");
                 }
+                logger.info("PatientConnection has been deactivated --{}", patientConnection);
+            } else {
+                logger.info("There is currently no plan active for the user");
+                throw new AlivecorException(AlivecorException.Reason.BadRequest, "No Active plans",
+                        "Currently there is no active plan available to be marked expired");
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new AlivecorException(e.getMessage());
         }
     }
 
+
+    /*
+     * Create patient in Kpro, mobile , Daffodil DB
+     */
     @Transactional
     public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
 
         validateCreatePatientRequest(patientRequest);
-
         PatientProfile patientProfile = patientProfileRepo.findByMrn(patientRequest.getMrn());
-
         if (patientProfile == null) {
             /* Calling Kpro's create patient      */
             PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(),
@@ -286,6 +292,9 @@ public class PatientService {
         }
     }
 
+    /*
+     * Update Daffodil DB with the added plan
+     */
     @Transactional
     public void addPlan(AddPlanRequest planRequest) throws ParseException {
 
@@ -300,7 +309,6 @@ public class PatientService {
 
                     Optional<PatientConnection> patientConnection = patientConnectionRepo.findLatestPatientConnection(planRequest.getMrn());
                     if (patientConnection.isPresent()) {
-
                         Date latestPlanEndDate = Utils.convertUtcToIst(patientConnection.get().getEndDateTimestamp());
                         logger.info("Lastest Plan end Date ---> {}", Utils.convertUtcToIst(patientConnection.get().getEndDateTimestamp()));
                         logger.info("Valid start Date ----> {}", Utils.convertUtcToIst(Utils.addDays(patientConnection.get().getEndDateTimestamp(), 1)));
@@ -350,6 +358,10 @@ public class PatientService {
         }
     }
 
+
+    /**
+     * Updates the patient details , plans & topup
+     */
     public void updatePatient(String mrn, UpdatePatientRequest patient) throws ParseException {
 
         validateUpdatePlan(patient);
@@ -376,7 +388,6 @@ public class PatientService {
             logger.info("Patient Profile object saved---->{}", patientProfile);
 
 
-            //  Long patientProfileId = patientProfile.getId();
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                 PlanStatus.ACTIVE.getValue());
             logger.info("Patient Connection present --{}", patientConnection);
@@ -386,7 +397,11 @@ public class PatientService {
                 Integer ecgTop = patient.getEcgTopup();
                 logger.info("top up data : {}", ecgTop);
 
+                /* update the topup if connection code of the active
+                plan and the connection code in request are same */
+
                 if (connectionCode.equals(patient.getConnectionId()) && ecgTop != null && ecgTop > 0 && ecgTop <= 100) {
+
                     Date currentDate = new Date();
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
@@ -427,7 +442,10 @@ public class PatientService {
                             "database constraint violation", "database constraint violation in " +
                             "saving patientConnectionRepo");
                     }
-                } else if (!connectionCode.equals(patient.getConnectionId())) {
+                }
+                /*if connection code are different then it expire the
+                current plan  and adds the new plan for patient*/
+                else if (!connectionCode.equals(patient.getConnectionId())) {
                     ConnectionPlan connPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                     if (connPlan != null) {
                         patientConnection.setStatus(PlanStatus.EXPIRED.getValue());
@@ -440,8 +458,9 @@ public class PatientService {
                                 "database constraint violation", "database constraint violation in " +
                                 "saving patientConnection");
                         }
-                        List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile.getId(),
-                            patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
+                        List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile
+                                .getId(),patient.getStartDate(), patient.getEndDate(), PlanStatus.FUTURE.getValue());
+
 
                         if (CollectionUtils.isEmpty(futurePlanList)) {
                             ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
@@ -475,14 +494,18 @@ public class PatientService {
                                 planResource.setEndDateTimestamp(patConn.getEndDateTimestamp());
                                 overlappingPlans.add(planResource);
                             }
-                            logger.info("Future plan already exit with the given startDate and endDate ---->{}", futurePlanList);
-                            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in this date range",
-                                overlappingPlans.toString());
+                            logger.info("Future plan already exit with the given startDate and endDate ---->{}",
+                                    futurePlanList);
+                            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in " +
+                                    "this date range",overlappingPlans.toString());
+
                         }
                     }
                 }
-
-            } else {
+            }
+            /*if currently there is no active plan for the user
+             then make the current updated plan as active */
+       else {
                 logger.info("No Active Plan found for the patient ----> {}", mrn);
                 ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                 logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);
@@ -511,7 +534,6 @@ public class PatientService {
                 "Invalid mrn", "patient does not exist with the given mrn");
         }
     }
-
 
     private Date updateDate(Date dt, int days) {
         Date date = new Date();
