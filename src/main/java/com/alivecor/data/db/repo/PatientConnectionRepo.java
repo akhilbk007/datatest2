@@ -27,25 +27,6 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
 
     List<PatientConnection> findByStartDateTimestamp(Date startDate);
 
-
-//    @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
-//        "From PatientConnection patientConnection " +
-//        "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
-//        "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
-//        "LEFT JOIN PatientTopupHistory patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
-//        "WHERE patientConnection.status = :planStatus " +
-//        "AND patientProfile.mrn = :mrn")
-//    PatientResource fetchPatient(String mrn, PlanStatus planStatus);
-
-    @Query("SELECT SUM(patientTopup.ecgTopup), patientConnection " +
-        "FROM PatientTopupHistory patientTopup " +
-        "RIGHT JOIN PatientConnection patientConnection ON patientTopup.patientConnection.id = patientConnection.id " +
-        "WHERE patientConnection.patientProfile.mrn = :mrn " +
-        "AND patientConnection.status = :planStatus" +
-        "GROUP BY patientConnection.id")
-    Object[] fetchPatient(String mrn, PlanStatus planStatus);
-
-
     PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
 
     @Query(value = "SELECT patientConnection " +
