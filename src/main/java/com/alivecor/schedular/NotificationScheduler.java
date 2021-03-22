@@ -62,7 +62,7 @@ public class NotificationScheduler {
 
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    @Scheduled(cron = "0 0 12 * * ?", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 10 12 * * ?", zone = "Asia/Kolkata")
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
         Calendar calendar = Calendar.getInstance();
@@ -124,7 +124,7 @@ public class NotificationScheduler {
                     SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                     if (smsTemplate != null) {
                         String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
-                        //smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+                        smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                     }
                 }
             }
