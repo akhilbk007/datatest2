@@ -124,7 +124,7 @@ public class NotificationScheduler {
                     SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
                     if (smsTemplate != null) {
                         String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
-                        //smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+                        smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                     }
                 }
             }
