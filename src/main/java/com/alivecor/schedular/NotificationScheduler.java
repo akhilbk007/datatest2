@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -30,7 +31,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
-public class NotificationSchedulerService {
+public class NotificationScheduler {
 
     @Autowired
     private AlertsConfigRepo alertsConfigRepo;
@@ -59,78 +60,9 @@ public class NotificationSchedulerService {
     @Autowired
     private Clock clock;
 
-    private Logger logger = LoggerFactory.getLogger(NotificationSchedulerService.class);
+    private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    private static long DAY_TO_MILLIS = 86400000L;
-
-//    @PostConstruct
-//    public void fetchPatientConnectionsAndAlert() throws IOException {
-//
-//        List<PatientConnection> patientConnections = patientConnectionRepo.findActivePatientConnections();
-//        if (!CollectionUtils.isEmpty(patientConnections)) {
-//
-//            for (PatientConnection patientConnection : patientConnections) {
-//                sendPlanExpiryAlertNotification(patientConnection);
-//            }
-//        }
-//    }
-//    private void sendPlanExpiryAlertNotification(PatientConnection patConnection) throws IOException {
-//
-//        Calendar calendar = Calendar.getInstance();
-//        calendar.set(Calendar.HOUR_OF_DAY, 0);
-//        calendar.set(Calendar.MINUTE, 0);
-//        calendar.set(Calendar.SECOND, 0);
-//        calendar.set(Calendar.MILLISECOND, 0);
-//
-//        long currentDayStartTime = calendar.getTimeInMillis();
-//
-//        List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
-//
-//        if (!CollectionUtils.isEmpty(alertsConfigList)) {
-//
-//            int noOfAlertDays = alertsConfigList.get(0).getNoDayLeft();
-//
-//            if (patConnection.getEndDate() <= currentDayStartTime + (noOfAlertDays - 1) * 86400000L) {
-//
-//                if (patConnection.getPatientProfile() != null) {
-//
-//                    String mobileNo = patConnection.getPatientProfile().getPhone() != null ? Utils.
-//                        getTenDigitMobileNo(patConnection.getPatientProfile().getPhone()) :
-//                        patConnection.getPatientProfile().getPhone();
-//                    String email = patConnection.getPatientProfile().getEmail();
-//                    String firstName = patConnection.getPatientProfile().getFirstName() != null ? patConnection.getPatientProfile().getFirstName() : "";
-//                    String lastName = patConnection.getPatientProfile().getLastName() != null ? patConnection.getPatientProfile().getLastName() : "";
-//                    String patientFullName = firstName + " " + lastName;
-//                    String ccEmail = "";
-//
-//                    if (mobileNo != null) {
-//                        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-//                        if (smsTemplate != null) {
-//                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
-//                            //smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
-//                        }
-//                    }
-//                    if (email != null) {
-//                        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-//                        String template = emailTemplate.getTemplate();
-//                        if (template != null) {
-//                            String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
-//                            MandrillMessage mandrillMessage = new MandrillMessage();
-//                            mandrillMessage.setHtml(message);
-//                            emailService.sendEmailExample(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
-//                                .getMailSubject());
-//                            if (isEnableForOps) {
-//                                emailService.sendEmailExample(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-//                                    ALERT.getMailSubject());
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-
-//    @PostConstruct
+    @Scheduled(cron = "0 0 12 * * ?", zone = "Asia/Kolkata")
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
         Calendar calendar = Calendar.getInstance();
@@ -139,11 +71,11 @@ public class NotificationSchedulerService {
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
 
-        long currentDayStartTime = calendar.getTimeInMillis();
+        Date currentDayStartTime = calendar.getTime();
 
         DateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy HH:mm:ss:SSS Z");
 
-        Date date = new Date(clock.millis());
+        Date date = new Date();
 
         logger.info("Scheduler running on ---> {}", dateFormat.format(date));
 
@@ -151,14 +83,17 @@ public class NotificationSchedulerService {
 
         if (!CollectionUtils.isEmpty(alertsConfigList)) {
 
-            List<String> patientIds = patientConnectionRepo.findPatientsWithQueuedPlans(currentDayStartTime + DAY_TO_MILLIS);
+            List<String> patientIds = patientConnectionRepo.findPatientsWithQueuedPlans(Utils.addDays(currentDayStartTime, 1));
 
             logger.info("Patients with plan queued --> {}", patientIds.toString());
 
             int noOfAlertDays = alertsConfigList.get(0).getNoDayLeft();
 
+            logger.info("From Date ---> {}", currentDayStartTime);
+            logger.info("To Date ---> {}", Utils.addDays(currentDayStartTime, noOfAlertDays - 1));
+
             List<PatientConnection> patientConnections = patientConnectionRepo
-                .findPatientsToSendAlerts(currentDayStartTime, currentDayStartTime + (noOfAlertDays - 1) * DAY_TO_MILLIS, patientIds,
+                .findPatientsToSendAlerts(currentDayStartTime, Utils.addDays(currentDayStartTime, noOfAlertDays), patientIds,
                     patientIds.size(), PlanStatus.Active);
 
             logger.info("Patients to send Alerts --> {}", patientConnections);
