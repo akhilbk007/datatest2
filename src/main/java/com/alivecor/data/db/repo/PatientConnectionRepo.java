@@ -71,5 +71,11 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "FROM PatientConnection patConnection " +
         "WHERE patConnection.patientProfile.mrn = :mrn)")
     Optional<PatientConnection> findLatestPatientConnection(String mrn);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.patientProfile = :patientProfile " +
+        "AND patientConnection.status = :planStatus")
+    List<PatientConnection> findByProfileAndStatus(PatientProfile patientProfile, PlanStatus planStatus);
 }
 

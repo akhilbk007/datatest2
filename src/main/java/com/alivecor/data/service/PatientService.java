@@ -157,21 +157,43 @@ public class PatientService {
         if (patientProfile != null) {
             logger.info("PatientProfile --{}", patientProfile);
 
-            /*Calling kardia disconnect patient*/
-            postClient.disconnectPatient(patientProfile.getPatientId());
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
                 PlanStatus.Active);
+
             if (patientConnection != null) {
-                patientConnection.setStatus(PlanStatus.Expire);
-                patientConnection.setConnectionStatus(false);
-                try {
-                    patientConnectionRepo.save(patientConnection);
-                } catch (DataIntegrityViolationException e) {
-                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in " +
-                        "saving patientConnection");
+
+                List<PatientConnection> futureConnections = patientConnectionRepo.findByProfileAndStatus(patientProfile, PlanStatus.Future);
+                if (!CollectionUtils.isEmpty(futureConnections)) {
+                    /*Not disconnecting from Kpro in case of queued plans*/
+                    /*Marking plan expire and connection status false in DF DB*/
+                    patientConnection.setStatus(PlanStatus.Expire);
+                    patientConnection.setConnectionStatus(false);
+                    try {
+                        patientConnectionRepo.save(patientConnection);
+                    } catch (DataIntegrityViolationException e) {
+                        throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                            "database constraint violation", "database constraint violation in " +
+                            "saving patientConnection");
+                    }
+                    logger.info("PatientConnection has been deactivated --{}", patientConnection);
+                } else {
+                    /*Calling kardia disconnect patient*/
+                    String response = postClient.disconnectPatient(patientProfile.getPatientId());
+
+                    if (response != null) {
+                        /*Marking plan expire and connection status false in DF DB*/
+                        patientConnection.setStatus(PlanStatus.Expire);
+                        patientConnection.setConnectionStatus(false);
+                        try {
+                            patientConnectionRepo.save(patientConnection);
+                        } catch (DataIntegrityViolationException e) {
+                            throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                                "database constraint violation", "database constraint violation in " +
+                                "saving patientConnection");
+                        }
+                        logger.info("PatientConnection has been deactivated --{}", patientConnection);
+                    }
                 }
-                logger.info("PatientConnection has been deactivated --{}", patientConnection);
             } else {
                 logger.info("There is currently no plan active for the user");
                 throw new AlivecorException(AlivecorException.Reason.BadRequest, "No Active plans",
