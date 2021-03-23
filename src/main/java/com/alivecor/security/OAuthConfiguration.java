@@ -28,13 +28,13 @@ public class OAuthConfiguration extends AuthorizationServerConfigurerAdapter {
     @Value("${jwt.client-secret:secret}")
     private String clientSecret;
 
-    @Value("${jwt.accessTokenValidititySeconds:43200}") // 12 hours
+    @Value("${jwt.accessTokenValidititySeconds:1200}") // 20 minutes
     private int accessTokenValiditySeconds;
 
     @Value("${jwt.authorizedGrantTypes:password,authorization_code,refresh_token}")
     private String[] authorizedGrantTypes;
 
-    @Value("${jwt.refreshTokenValiditySeconds:2592000}") // 30 days
+    @Value("${jwt.refreshTokenValiditySeconds:86400}") // 1 day
     private int refreshTokenValiditySeconds;
 
     public OAuthConfiguration(AuthenticationManager authenticationManager, PasswordEncoder passwordEncoder, UserDetailsService userService) {
@@ -46,21 +46,21 @@ public class OAuthConfiguration extends AuthorizationServerConfigurerAdapter {
     @Override
     public void configure(ClientDetailsServiceConfigurer clients) throws Exception {
         clients.inMemory()
-                .withClient(clientId)
-                .secret(passwordEncoder.encode(clientSecret))
-                .accessTokenValiditySeconds(accessTokenValiditySeconds)
-                .refreshTokenValiditySeconds(refreshTokenValiditySeconds)
-                .authorizedGrantTypes(authorizedGrantTypes)
-                .scopes("read", "write")
-                .resourceIds("api");
+            .withClient(clientId)
+            .secret(passwordEncoder.encode(clientSecret))
+            .accessTokenValiditySeconds(accessTokenValiditySeconds)
+            .refreshTokenValiditySeconds(refreshTokenValiditySeconds)
+            .authorizedGrantTypes(authorizedGrantTypes)
+            .scopes("read", "write")
+            .resourceIds("api");
     }
 
     @Override
     public void configure(final AuthorizationServerEndpointsConfigurer endpoints) {
         endpoints
-                .accessTokenConverter(accessTokenConverter())
-                .userDetailsService(userService)
-                .authenticationManager(authenticationManager);
+            .accessTokenConverter(accessTokenConverter())
+            .userDetailsService(userService)
+            .authenticationManager(authenticationManager);
     }
 
     @Bean

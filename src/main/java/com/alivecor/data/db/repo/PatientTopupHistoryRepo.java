@@ -1,5 +1,6 @@
 package com.alivecor.data.db.repo;
 
+import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientTopupHistory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,4 +27,10 @@ public interface PatientTopupHistoryRepo extends JpaRepository<PatientTopupHisto
     Optional<PatientTopupHistory> findByPrevTopup(@Param("patientConnId") Long patientConnId,
                                                   @Param("topupId") Long topupId,
                                                   @Param("endDate") Date endDate);
+
+    @Query(value = "SELECT SUM(patientTopup.ecgTopup) " +
+        "FROM PatientTopupHistory patientTopup " +
+        "WHERE patientTopup.patientConnection = :patientConnection " +
+        "GROUP BY patientTopup.patientConnection")
+    Integer getTopupForConnection(PatientConnection patientConnection);
 }

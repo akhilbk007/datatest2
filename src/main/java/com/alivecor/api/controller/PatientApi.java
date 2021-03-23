@@ -28,9 +28,6 @@ public class PatientApi {
     @Autowired
     private PatientService patientService;
 
-//    @Autowired
-//    private PatientProfileService patientProfileService;
-
     @GetMapping("/medanta-patient/{patientUhid}")
     public MedantaPatientInfoDto searchPatient(@PathVariable(name = "patientUhid") String patientUhid) throws IOException {
         MedantaPatientInfoDto patient = patientService.searchPatient(patientUhid);
