@@ -34,6 +34,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
+import java.net.http.HttpResponse;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -95,7 +96,7 @@ public class PatientService {
             return medantaGetClient.getPatient(patientUhid);
         } else {
             throw new AlivecorException(AlivecorException.Reason.NotAcceptable, "Invalid UHID",
-                "Length of UHID should be 10 characters");
+                    "Length of UHID should be 10 characters");
         }
     }
 
@@ -108,7 +109,7 @@ public class PatientService {
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                .findCurrentPlan(patientProfile.getId(), PlanStatus.Active);
+                    .findCurrentPlan(patientProfile.getId(), PlanStatus.Active);
 
             PatientResource patientResource = new PatientResource();
 
@@ -160,7 +161,7 @@ public class PatientService {
             /*Calling kardia disconnect patient*/
             postClient.disconnectPatient(patientProfile.getPatientId());
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                PlanStatus.Active);
+                    PlanStatus.Active);
             if (patientConnection != null) {
                 patientConnection.setStatus(PlanStatus.Expire);
                 patientConnection.setConnectionStatus(false);
@@ -168,14 +169,14 @@ public class PatientService {
                     patientConnectionRepo.save(patientConnection);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in " +
-                        "saving patientConnection");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving patientConnection");
                 }
                 logger.info("PatientConnection has been deactivated --{}", patientConnection);
             } else {
                 logger.info("There is currently no plan active for the user");
                 throw new AlivecorException(AlivecorException.Reason.BadRequest, "No Active plans",
-                    "Currently there is no active plan available to be marked expired");
+                        "Currently there is no active plan available to be marked expired");
             }
         }
     }
@@ -192,8 +193,8 @@ public class PatientService {
         if (patientProfile == null) {
             /* Calling Kpro's create patient      */
             PatientDto patientDto = postClient.createKardiaPatient(patientRequest.getMrn(), patientRequest.getEmail(),
-                patientRequest.getDob(), patientRequest.getFirstName(), patientRequest.getLastName(),
-                patientRequest.getSex().toString());
+                    patientRequest.getDob(), patientRequest.getFirstName(), patientRequest.getLastName(),
+                    patientRequest.getSex().toString());
 
             if (patientDto != null) {
                 String patientId = patientDto.getPatientId();
@@ -205,8 +206,8 @@ public class PatientService {
                      * Calling Kpro's create Kardia Mobile User
                      */
                     String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
-                        patientRequest.getPassword(), patientRequest.getCountryCode(),
-                        patientId);
+                            patientRequest.getPassword(), patientRequest.getCountryCode(),
+                            patientId);
 
                     if (StringUtils.hasLength(response)) {
                         logger.info("Kpro's create mobile user --> {}", response);
@@ -229,8 +230,8 @@ public class PatientService {
                             patientProfileRepo.save(patient);
                         } catch (DataIntegrityViolationException e) {
                             throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving PatientProfile");
+                                    "database constraint violation", "database constraint violation in " +
+                                    "saving PatientProfile");
                         }
                         /*
                          * Storing Data in patient_connection table
@@ -271,33 +272,33 @@ public class PatientService {
                                 patientConnectionRepo.save(patientConnection);
                             } catch (DataIntegrityViolationException e) {
                                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                    "database constraint violation", "database constraint violation in " +
-                                    "saving patientConnection");
+                                        "database constraint violation", "database constraint violation in " +
+                                        "saving patientConnection");
                             }
                         } else {
                             throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
-                                "No plan Found with this connectionTemplateId");
+                                    "No plan Found with this connectionTemplateId");
                         }
                     } else {
                         logger.error("Error in Kpro's create mobile user");
                         throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
-                            "Error while calling Kpro's Create Mobile User");
+                                "Error while calling Kpro's Create Mobile User");
                     }
                 } else {
                     logger.error("Error in KPro's create patient");
                     throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Patient",
-                        "Error while calling Kpro's Create Patient");
+                            "Error while calling Kpro's Create Patient");
                 }
             } else {
                 logger.error("Error in KPro's create patient");
                 throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Patient",
-                    "Error while calling Kpro's Create Patient");
+                        "Error while calling Kpro's Create Patient");
             }
         } else {
             logger.warn("This MRN ---> {} already exists", patientRequest.getMrn());
             throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                "database constraint violation", "Patient wih this MRN " +
-                "already exists");
+                    "database constraint violation", "Patient wih this MRN " +
+                    "already exists");
         }
     }
 
@@ -340,26 +341,26 @@ public class PatientService {
                                     patientConnectionRepo.save(patConn);
                                 } catch (DataIntegrityViolationException e) {
                                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable, "database constraint" +
-                                        " violation", "database constraint violation in saving patientConnection");
+                                            " violation", "database constraint violation in saving patientConnection");
 
                                 }
                                 logger.info("New plan successfuly added for patient ---> {}", planRequest.getMrn());
                             } else {
                                 logger.warn("Plan with Id ---> {} doesn't exist", planRequest.getConnectionTemplateId());
                                 throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
-                                    "No plan Found with this connectionTemplateId");
+                                        "No plan Found with this connectionTemplateId");
                             }
                         } else {
                             logger.warn("Start date != last plan end date + 1");
                             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid start Date", "Latest Plan of this patient is " +
-                                "supposed to be ended on " + latestPlanEndDate);
+                                    "supposed to be ended on " + latestPlanEndDate);
                         }
                     }
                 }
             } else {
                 logger.warn("End Date > Start Date");
                 throw new AlivecorException(AlivecorException.Reason.BadRequest,
-                    "Start Date > End Date", "Start Date can't be greater than end date");
+                        "Start Date > End Date", "Start Date can't be greater than end date");
             }
         } else {
             logger.warn("Patient with MRN ---> {} dosesn't exist", planRequest.getMrn());
@@ -391,14 +392,14 @@ public class PatientService {
                 patientProfileRepo.save(patientProfile);
             } catch (DataIntegrityViolationException e) {
                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                    "database constraint violation", "database constraint violation in " +
-                    "saving patientProfile");
+                        "database constraint violation", "database constraint violation in " +
+                        "saving patientProfile");
             }
             logger.info("Patient Profile object saved---->{}", patientProfile);
 
 
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                PlanStatus.Active);
+                    PlanStatus.Active);
             logger.info("Patient Connection present --{}", patientConnection);
             if (patientConnection != null) {
                 ConnectionPlan plan = patientConnection.getPlan();
@@ -438,8 +439,8 @@ public class PatientService {
                         patientTopupHistoryRepo.save(patientTopupHistory);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving patientTopup");
+                                "database constraint violation", "database constraint violation in " +
+                                "saving patientTopup");
                     }
                     logger.info("PatientTopup Object saved -->{}", patientTopupHistory);
                     int ecgLeft = patientConnection.getEcgLeft() + patientTopupHistory.getEcgTopup();
@@ -448,8 +449,8 @@ public class PatientService {
                         patientConnectionRepo.save(patientConnection);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving patientConnectionRepo");
+                                "database constraint violation", "database constraint violation in " +
+                                "saving patientConnectionRepo");
                     }
                 }
                 /*if connection code are different then it expire the
@@ -464,11 +465,11 @@ public class PatientService {
 
                         } catch (DataIntegrityViolationException e) {
                             throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving patientConnection");
+                                    "database constraint violation", "database constraint violation in " +
+                                    "saving patientConnection");
                         }
                         List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile
-                            .getId(), patient.getStartDate(), patient.getEndDate(), PlanStatus.Future);
+                                .getId(), patient.getStartDate(), patient.getEndDate(), PlanStatus.Future);
 
 
                         if (CollectionUtils.isEmpty(futurePlanList)) {
@@ -490,8 +491,8 @@ public class PatientService {
 
                             } catch (DataIntegrityViolationException e) {
                                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                    "database constraint violation", "database constraint violation in " +
-                                    "saving patientConnectionRepo");
+                                        "database constraint violation", "database constraint violation in " +
+                                        "saving patientConnectionRepo");
                             }
                         } else {
 
@@ -504,9 +505,9 @@ public class PatientService {
                                 overlappingPlans.add(planResource);
                             }
                             logger.info("Future plan already exit with the given startDate and endDate ---->{}",
-                                futurePlanList);
+                                    futurePlanList);
                             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in " +
-                                "this date range", overlappingPlans.toString());
+                                    "this date range", overlappingPlans.toString());
 
                         }
                     }
@@ -534,13 +535,13 @@ public class PatientService {
 
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in " +
-                        "saving patientConnectionRepo");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving patientConnectionRepo");
                 }
             }
         } else {
             throw new AlivecorException(AlivecorException.Reason.NotFound,
-                "Invalid mrn", "patient does not exist with the given mrn");
+                    "Invalid mrn", "patient does not exist with the given mrn");
         }
     }
 
