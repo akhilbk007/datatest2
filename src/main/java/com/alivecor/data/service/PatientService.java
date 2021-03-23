@@ -108,30 +108,39 @@ public class PatientService {
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         if (patientProfile != null) {
             PatientConnection patientConnection = patientConnectionRepo
-                    .findCurrentPlan(patientProfile.getId(), PlanStatus.Active);
+                .findCurrentPlan(patientProfile.getId(), PlanStatus.Active);
 
-            if (patientConnection == null) {
-                PatientResource patientResource = new PatientResource();
-                patientResource.setMrn(mrn);
-                patientResource.setFirstName(patientProfile.getFirstName());
-                patientResource.setLastName(patientProfile.getLastName());
-                patientResource.setDob(patientProfile.getDob());
-                patientResource.setIsEmail(patientProfile.getEmail());
-                patientResource.setPhone(patientProfile.getPhone());
-                patientResource.setIsEmail(patientProfile.getIsEmail());
-                patientResource.setIsSms(patientProfile.getIsSms());
-                patientResource.setSex(patientProfile.getSex());
-                return patientResource;
-            } else {
-                PatientResource patientResource = patientConnectionRepo.fetchPatient(mrn, PlanStatus.Active);
-                if (patientResource.getStartDateTimestamp() != null) {
-                    patientResource.setStartDateTimestamp(Utils.convertUtcToIst(patientResource.getStartDateTimestamp()));
+            PatientResource patientResource = new PatientResource();
+
+            if (patientConnection != null) {
+
+                patientResource.setEcgConsumed(patientConnection.getEcgConsumed());
+                patientResource.setEcgLeft(patientConnection.getEcgLeft());
+                patientResource.setStartDateTimestamp(patientConnection.getStartDateTimestamp());
+                patientResource.setEndDateTimestamp(patientConnection.getEndDateTimestamp());
+                patientResource.setConnectionTemplateId(patientConnection.getPlan().getConnectionCode());
+                patientResource.setConnectionStatus(patientConnection.getConnectionStatus());
+
+                Integer ecgTopup = patientTopupHistoryRepo.getTopupForConnection(patientConnection);
+                if (ecgTopup != null) {
+                    patientResource.setEcgTopup(ecgTopup);
+                    patientResource.setEcgAllowed(patientConnection.getEcgFromPlan() + ecgTopup);
+                } else {
+                    patientResource.setEcgAllowed(patientConnection.getEcgFromPlan());
                 }
-                if (patientResource.getEndDateTimestamp() != null) {
-                    patientResource.setEndDateTimestamp(Utils.convertUtcToIst(patientResource.getEndDateTimestamp()));
-                }
-                return patientResource;
             }
+            patientResource.setMrn(mrn);
+            patientResource.setFirstName(patientProfile.getFirstName());
+            patientResource.setLastName(patientProfile.getLastName());
+            patientResource.setDob(patientProfile.getDob());
+            patientResource.setIsEmail(patientProfile.getEmail());
+            patientResource.setPhone(patientProfile.getPhone());
+            patientResource.setIsEmail(patientProfile.getIsEmail());
+            patientResource.setIsSms(patientProfile.getIsSms());
+            patientResource.setSex(patientProfile.getSex());
+
+            return patientResource;
+
         } else {
             logger.warn("Patient with MRN ---> {} dosesn't exist", mrn);
             throw new AlivecorException(AlivecorException.Reason.NotFound, "Patient Not Found", "Patient with this MRN doesn't exist");
@@ -151,7 +160,7 @@ public class PatientService {
             /*Calling kardia disconnect patient*/
             postClient.disconnectPatient(patientProfile.getPatientId());
             PatientConnection patientConnection = patientConnectionRepo.findByPatientProfileAndStatus(patientProfile,
-                    PlanStatus.Active);
+                PlanStatus.Active);
             if (patientConnection != null) {
                 patientConnection.setStatus(PlanStatus.Expire);
                 patientConnection.setConnectionStatus(false);
@@ -159,14 +168,14 @@ public class PatientService {
                     patientConnectionRepo.save(patientConnection);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving patientConnection");
+                        "database constraint violation", "database constraint violation in " +
+                        "saving patientConnection");
                 }
                 logger.info("PatientConnection has been deactivated --{}", patientConnection);
             } else {
                 logger.info("There is currently no plan active for the user");
                 throw new AlivecorException(AlivecorException.Reason.BadRequest, "No Active plans",
-                        "Currently there is no active plan available to be marked expired");
+                    "Currently there is no active plan available to be marked expired");
             }
         }
     }
@@ -459,7 +468,7 @@ public class PatientService {
                                 "saving patientConnection");
                         }
                         List<PatientConnection> futurePlanList = patientConnectionRepo.findFuturePlan(patientProfile
-                                .getId(),patient.getStartDate(), patient.getEndDate(), PlanStatus.Future);
+                            .getId(), patient.getStartDate(), patient.getEndDate(), PlanStatus.Future);
 
 
                         if (CollectionUtils.isEmpty(futurePlanList)) {
@@ -495,9 +504,9 @@ public class PatientService {
                                 overlappingPlans.add(planResource);
                             }
                             logger.info("Future plan already exit with the given startDate and endDate ---->{}",
-                                    futurePlanList);
+                                futurePlanList);
                             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Plans will overlap in " +
-                                    "this date range",overlappingPlans.toString());
+                                "this date range", overlappingPlans.toString());
 
                         }
                     }
@@ -505,7 +514,7 @@ public class PatientService {
             }
             /*if currently there is no active plan for the user
              then make the current updated plan as active */
-       else {
+            else {
                 logger.info("No Active Plan found for the patient ----> {}", mrn);
                 ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patient.getConnectionId());
                 logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);

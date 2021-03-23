@@ -2,7 +2,6 @@ package com.alivecor.data.db.repo;
 
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
-import com.alivecor.data.dto.resource.PatientResource;
 import com.alivecor.utils.PlanStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -27,17 +26,6 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findByEndDateTimestamp(Date endDate);
 
     List<PatientConnection> findByStartDateTimestamp(Date startDate);
-
-
-    @Query(value = "SELECT NEW com.alivecor.data.dto.resource.PatientResource(patientConnection, patientTopup) " +
-        "From PatientConnection patientConnection " +
-        "INNER JOIN PatientProfile patientProfile ON patientConnection.patientProfile.id = patientProfile.id " +
-        "INNER JOIN ConnectionPlan connectionPlan ON patientConnection.plan.id = connectionPlan.id " +
-        "LEFT JOIN PatientTopupHistory patientTopup ON patientConnection.id = patientTopup.patientConnection.id " +
-        "WHERE patientConnection.status = :planStatus " +
-        "AND patientProfile.mrn = :mrn")
-    PatientResource fetchPatient(String mrn, PlanStatus planStatus);
-
 
     PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
 
