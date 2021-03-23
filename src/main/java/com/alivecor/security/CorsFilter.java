@@ -1,3 +1,4 @@
+/*
 
 package com.alivecor.security;
 
@@ -56,3 +57,4 @@ public class CorsFilter implements Filter {
     }
 }
 
+*/
