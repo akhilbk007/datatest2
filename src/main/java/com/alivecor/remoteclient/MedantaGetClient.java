@@ -73,9 +73,7 @@ public class MedantaGetClient {
 
     public String getData(String uri, String patientUhid) throws IOException {
 
-
         String data = null;
-
         CloseableHttpClient client = null;
         try {
             RequestConfig config;
@@ -134,8 +132,8 @@ public class MedantaGetClient {
                 throw new AlivecorException(AlivecorException.Reason.NotFound,
                         "Invalid UHID", "Patient with given uhid does not exist");
             }
-           /* logger.debug("data----->{}", data);
-            return data;*/
+           logger.debug("data----->{}", data);
+            return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
         } /*catch (Throwable ex) {
