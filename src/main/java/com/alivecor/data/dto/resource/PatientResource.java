@@ -1,7 +1,5 @@
 package com.alivecor.data.dto.resource;
 
-import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientTopupHistory;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import javax.persistence.Temporal;
@@ -57,33 +55,6 @@ public class PatientResource {
         this.ecgTopup = ecgTopup;
         this.startDateTimestamp = startDateTimestamp;
         this.endDateTimestamp = endDateTimestamp;
-    }
-
-    public PatientResource(PatientConnection patientConnection,
-                           PatientTopupHistory patientTopupHistory) {
-        this.mrn = patientConnection.getPatientProfile().getMrn();
-        this.firstName = patientConnection.getPatientProfile().getFirstName();
-        this.lastName = patientConnection.getPatientProfile().getLastName();
-        this.dob = patientConnection.getPatientProfile().getDob();
-        this.sex = patientConnection.getPatientProfile().getSex();
-        this.phone = patientConnection.getPatientProfile().getPhone();
-        this.email = patientConnection.getPatientProfile().getEmail();
-        this.connectionTemplateId = patientConnection.getPlan().getConnectionCode();
-        if (patientTopupHistory != null) {
-            this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopupHistory.getEcgTopup();
-        } else {
-            this.ecgAllowed = patientConnection.getEcgFromPlan();
-        }
-        this.ecgConsumed = patientConnection.getEcgConsumed();
-        this.ecgLeft = patientConnection.getEcgLeft();
-        this.isEmail = patientConnection.getPatientProfile().getIsEmail();
-        this.isSms = patientConnection.getPatientProfile().getIsSms();
-        if (patientTopupHistory != null) {
-            this.ecgTopup = patientTopupHistory.getEcgTopup();
-        }
-        this.connectionStatus = patientConnection.getConnectionStatus();
-        this.startDateTimestamp = patientConnection.getStartDateTimestamp();
-        this.endDateTimestamp = patientConnection.getEndDateTimestamp();
     }
 
     public String getMrn() {

@@ -23,7 +23,7 @@ public class UpdatePatientRequest {
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDate;
 
-    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, int ecgTopup,
+    public UpdatePatientRequest(String mrn, String phone, String email, boolean isEmail, boolean isSms, Integer ecgTopup,
                                 String connectionId, Date startDate, Date endDate) {
         this.mrn = mrn;
         this.phone = phone;
