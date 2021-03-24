@@ -3,7 +3,6 @@ package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
-import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
@@ -45,8 +44,9 @@ public class PlanStatusUpdateScheduler {
     public void findAndUpdateActivePlan() {
         Date currentDate = calendar.getTime();
         Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
+        endDate = Utils.getDayStartTime(endDate, 0);
         logger.info("EndDate --{}", endDate);
-        List<PatientConnection> activePlan = patientConnectionRepo.findByEndDateTimestamp(endDate);
+        List<PatientConnection> activePlan = patientConnectionRepo.findByEndDateTimestamp(endDate, currentDate);
         logger.info("Active Plan -->{}", activePlan);
         if (activePlan != null && !activePlan.isEmpty()) {
             for (PatientConnection patient : activePlan) {
@@ -54,8 +54,6 @@ public class PlanStatusUpdateScheduler {
             }
         } else {
             logger.info("There are no  Active plan to be marked expired");
-            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Active plans",
-                    "Currently there is no active plans available to be marked expired");
         }
     }
 
@@ -76,9 +74,11 @@ public class PlanStatusUpdateScheduler {
     }
 
     public void findAndUpdateFuturePlan() {
-           Date startDate = calendar.getTime();
+
+        Date startDate = calendar.getTime();
+        Date nextDate = Utils.getDayStartTime(startDate, 1);
         logger.info("StartDate --{}", startDate);
-        List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate);
+        List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate, nextDate);
         logger.info("Future Plans--{}", futurePlan);
 
         if (futurePlan != null && !futurePlan.isEmpty()) {
@@ -87,8 +87,6 @@ public class PlanStatusUpdateScheduler {
             }
         } else {
             logger.info("There are no future plans to be marked Active");
-            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Future plans",
-                    "Currently there is no future plans available to be marked active");
         }
     }
 }

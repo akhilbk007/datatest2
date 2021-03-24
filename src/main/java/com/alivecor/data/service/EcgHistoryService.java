@@ -151,6 +151,9 @@ public class EcgHistoryService {
                     patientProfile.setIsSms(true);
                     patientProfileRepo.save(patientProfile);
                 }
+                patientConnection.get().setPatientProfile(patientProfile);
+                patientConnectionRepo.save(patientConnection.get());
+
                 /**
                  * Send sms and email for acknowledgement of ecg
                  */
