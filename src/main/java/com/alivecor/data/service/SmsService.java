@@ -46,24 +46,23 @@ public class SmsService {
 
     public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
 
-        String fixieUrl = System.getenv("FIXIE_URL");
-        logger.info("Web hook called ....data : {}", fixieUrl.toString());
-
-        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
-        String fixieUser = fixieValues[1];
-        String fixiePassword = fixieValues[2];
-        String fixieHost = fixieValues[3];
-        int fixiePort = Integer.parseInt(fixieValues[4]);
-
-        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-        credsProvider.setCredentials(
-            new AuthScope(fixieHost, fixiePort),
-            new UsernamePasswordCredentials(fixieUser, fixiePassword));
         CloseableHttpClient httpclient = null;
-
         try {
             RequestConfig config;
             if (isFixieUsed) {
+                String fixieUrl = System.getenv("FIXIE_URL");
+                logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+                String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+                String fixieUser = fixieValues[1];
+                String fixiePassword = fixieValues[2];
+                String fixieHost = fixieValues[3];
+                int fixiePort = Integer.parseInt(fixieValues[4]);
+
+                CredentialsProvider credsProvider = new BasicCredentialsProvider();
+                credsProvider.setCredentials(
+                        new AuthScope(fixieHost, fixiePort),
+                        new UsernamePasswordCredentials(fixieUser, fixiePassword));
                 httpclient = HttpClients.custom()
                     .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
