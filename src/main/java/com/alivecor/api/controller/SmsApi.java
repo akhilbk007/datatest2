@@ -54,14 +54,4 @@ public class SmsApi {
         logger.info("Device info object : {}", deviceInfoDto.toString());
         logger.info(deviceInfoDto.getSerialNumber());
     }
-
-   /* @PostMapping(value = "/patient")
-    public void createPatientInKardia() {
-        postClient.createKardiaPatient();
-    }
-*/
-//    @PostMapping(value = "/mobile-user")
-//    public void createKardiaMobileUser() {
-//        postClient.createKardiaMobileUser();
-//    }
 }

@@ -25,7 +25,6 @@ import org.springframework.util.CollectionUtils;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.Clock;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -57,12 +56,9 @@ public class NotificationScheduler {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
-    @Autowired
-    private Clock clock;
-
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    @Scheduled(cron = "0 10 12 * * ?", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 10 12 * * ?")
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
         Calendar calendar = Calendar.getInstance();

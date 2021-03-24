@@ -5,12 +5,13 @@ import com.alivecor.data.db.model.PatientTopupHistory;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
 import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Optional;
@@ -27,13 +28,15 @@ public class TopupStatusUpdateScheduler {
     @Autowired
     PatientConnectionRepo patientConnectionRepo;
 
-    //    @PostConstruct
-    @Scheduled(cron = "0 10 00 * * ?")
+    @PostConstruct
+//    @Scheduled(cron = "0 10 00 * * ?")
     public void start() {
         try {
             Date currentDate = new Date();
             Date startDate = updateDate(currentDate, -1);
             Date endDate = updateDate(currentDate, 0);
+            Date date = Utils.getISTDate();
+            logger.info("date---->{}", date);
             logger.info("Start method called at time currentDate--->{}, endDate---->{}, startDate: {}", currentDate,
                 endDate, startDate);
             Optional<PatientTopupHistory> topByExpiry = patientTopupHistoryRepo.findTopByExpiry(startDate, endDate);
