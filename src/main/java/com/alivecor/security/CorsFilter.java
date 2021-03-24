@@ -17,11 +17,6 @@
 //public class CorsFilter implements Filter {
 //    //    @Autowired
 ////    UserRepo userRepo;
-//
-//
-//    public CorsFilter() {
-//    }
-//
 //    private static final Logger logger = LoggerFactory.getLogger(CorsFilter.class);
 //
 //    @Override
@@ -55,3 +50,4 @@
 //    public void destroy() {
 //    }
 //}
+
