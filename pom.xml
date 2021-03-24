@@ -66,11 +66,11 @@
         <!--            <artifactId>spring-security-test</artifactId>-->
         <!--            <scope>test</scope>-->
         <!--        </dependency>-->
-        <dependency>
-            <groupId>com.mandrillapp.wrapper.lutung</groupId>
-            <artifactId>lutung</artifactId>
-            <version>0.0.8</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>com.mandrillapp.wrapper.lutung</groupId>-->
+<!--            <artifactId>lutung</artifactId>-->
+<!--            <version>0.0.8</version>-->
+<!--        </dependency>-->
         <dependency>
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpclient</artifactId>
@@ -115,10 +115,10 @@
 
     <build>
         <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
+<!--            <plugin>-->
+<!--                <groupId>org.springframework.boot</groupId>-->
+<!--                <artifactId>spring-boot-maven-plugin</artifactId>-->
+<!--            </plugin>-->
 
             <plugin>
                 <groupId>org.springframework.boot</groupId>

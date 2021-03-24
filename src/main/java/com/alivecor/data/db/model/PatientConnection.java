@@ -2,6 +2,7 @@ package com.alivecor.data.db.model;
 
 import com.alivecor.utils.PlanStatus;
 import org.hibernate.annotations.ColumnTransformer;
+import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;

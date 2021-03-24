@@ -9,6 +9,7 @@ import javax.persistence.*;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.util.Date;
 
 @Data
 @Entity
@@ -38,14 +39,14 @@ public class User {
 
     private String apiKey;
 
-    private Long createdAt;
-
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdAt;
 
     public User() {
     }
 
-    public User(@NotEmpty @Email String email, String password, @NotNull Role role, @NotEmpty boolean isActive,
-                String mobileNo, String apiKey, @NotEmpty Long createdAt) {
+    public User(@NotEmpty @Email String email, String password, @NotNull Role role, boolean isActive, String mobileNo,
+                String apiKey, Date createdAt) {
         this.email = email;
         this.password = password;
         this.role = role;
@@ -54,6 +55,8 @@ public class User {
         this.apiKey = apiKey;
         this.createdAt = createdAt;
     }
+
+
 }
 
 
