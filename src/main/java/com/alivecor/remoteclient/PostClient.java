@@ -73,6 +73,7 @@ public class PostClient {
             if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK && response.getStatusLine().getStatusCode()
                 < HttpStatus.SC_MULTIPLE_CHOICES) {
                 data = EntityUtils.toString(entity);
+                data = StringUtils.hasLength(data) ? data : "Success";
             }
             logger.debug("data----->{}", data);
             return data;
