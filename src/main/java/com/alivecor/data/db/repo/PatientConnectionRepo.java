@@ -59,7 +59,7 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "WHERE patientConnection.status = :planStatus " +
         "AND patientConnection.patientProfile.id = :patientProfileId " +
         "AND patientConnection.startDateTimestamp BETWEEN :startDate AND :endDate")
-    List<PatientConnection> findFuturePlan(Long patientProfileId, Date startDate, Date endDate, PlanStatus planStatus);
+    List<PatientConnection> findOverlappingFuturePlans(Long patientProfileId, Date startDate, Date endDate, PlanStatus planStatus);
 
     Optional<PatientConnection> findByPatientIdAndStatus(String patientId, PlanStatus planStatus);
 

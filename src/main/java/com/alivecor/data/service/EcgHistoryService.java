@@ -101,7 +101,7 @@ public class EcgHistoryService {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                             "database constraint violation", "database constraint violation in saving patientConnection");
                 }
-                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+               DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
                 if (deviceInfoDto != null) {
