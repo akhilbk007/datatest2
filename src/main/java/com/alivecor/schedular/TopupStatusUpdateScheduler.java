@@ -27,7 +27,7 @@ public class TopupStatusUpdateScheduler {
     @Autowired
     PatientConnectionRepo patientConnectionRepo;
 
-    //    @PostConstruct
+    //@PostConstruct
     @Scheduled(cron = "0 10 00 * * ?")
     public void start() {
         try {
