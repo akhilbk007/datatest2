@@ -42,7 +42,7 @@ public class AuthService {
                     user.setPassword(passwordEncoder.encode(apiKey.getApiKey()));
                     user.setRole(User.Role.USER);
                     user.setActive(true);
-                    user.setMobileNo("8527809821");
+//                    user.setMobileNo("1234567890");
                     user.setApiKey(apiKey.getApiKey());
                     user.setCreatedAt(new Date());
                     userRepository.save(user);

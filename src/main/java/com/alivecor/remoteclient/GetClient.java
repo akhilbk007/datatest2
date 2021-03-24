@@ -54,8 +54,6 @@ public class GetClient {
         Gson gson = new Gson();
         String uri = "patients/" + patientId;
         String patientData = getData(uri);
-        //PatientDto patientDto = gson.fromJson(patientData, type);
-        //  logger.info("patientDto : {}", patientDto.toString());
 
         if (StringUtils.hasLength(patientData)) {
             PatientDto patientDto = gson.fromJson(patientData, type);
@@ -80,9 +78,7 @@ public class GetClient {
 
         if (StringUtils.hasLength(ecgData)) {
             Ecg ecgDto = gson.fromJson(ecgData, type);
-
             if (ecgDto != null) {
-//                logger.info("ecgDto : {}", ecgDto.toString());
                 return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
             logger.warn("Device info not found in ecg object");
@@ -119,12 +115,9 @@ public class GetClient {
 //            = new UsernamePasswordCredentials("Authorization", "55c2c173-7bb3-4528-b8df-4b2ff778cdc4");
 //        credsProvider.setCredentials(AuthScope.ANY, credentials);
 
-
         try (CloseableHttpClient client = HttpClients.createDefault()) {
-//            .setDefaultCredentialsProvider(credsProvider).build();) {
 
             RequestConfig requestConfig = RequestConfig.custom()
-//                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
                 .setConnectTimeout(connectionTimeOut)
                 .build();
@@ -165,18 +158,14 @@ public class GetClient {
         if (StringUtils.hasLength(data)) {
             apiKeyDto = gson.fromJson(data, type);
         }
-
         return apiKeyDto;
-
     }
 
     private String postData(String uri, String name, String password) {
         String data = null;
         try (CloseableHttpClient client = HttpClients.createDefault()) {
-//            .setDefaultCredentialsProvider(credsProvider).build();) {
 
             RequestConfig requestConfig = RequestConfig.custom()
-//                .setProxy(proxy)
                 .setSocketTimeout(socketTimeOut)
                 .setConnectTimeout(connectionTimeOut)
                 .build();
@@ -184,19 +173,11 @@ public class GetClient {
 
             post.setConfig(requestConfig);
             post.setHeader("Accept-Charset", "utf-8");
-//            post.setHeader("Content-Type", "application/json;charset=UTF-8");
-
-//            postData postData = new postData(name, password);
-//            logger.info("post data : {}", postData.toString());
-//            StringEntity stringEntity = new StringEntity(String.valueOf(postData), "UTF-8");
 
             List<NameValuePair> urlParameters = new ArrayList<>();
             urlParameters.add(new BasicNameValuePair("email", name));
             urlParameters.add(new BasicNameValuePair("password", password));
             post.setEntity(new UrlEncodedFormEntity(urlParameters));
-
-//            stringEntity.setContentType("application/json");
-//            post.setEntity(stringEntity);
 
             logger.info("final url from get data: {}", post.getURI());
             CloseableHttpResponse response = client.execute(post);
@@ -214,7 +195,6 @@ public class GetClient {
             logger.error("Could not connect to kardia pro server : {}", ex.getMessage(), ex);
         }
         return data;
-
     }
 
     private static class postData {

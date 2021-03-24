@@ -72,6 +72,20 @@ public class Utils {
         return d2;
     }
 
+    public static Date getDayStartTime(Date dt, int days) {
+        Date date = new Date();
+        Calendar c = Calendar.getInstance();
+        c.setTime(dt);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.add(Calendar.DATE, days);
+        date = c.getTime();
+        return date;
+    }
+
     public static Date convertUtcToIst(Date utcDate) throws ParseException {
 
 //        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");

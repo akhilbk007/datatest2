@@ -1,0 +1,3 @@
+ALTER TABLE users DROP COLUMN IF EXISTS created_at;
+
+ALTER TABLE users ADD COLUMN created_at TIMESTAMP;
