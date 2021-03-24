@@ -51,5 +51,4 @@ public class SmsApi {
         logger.info(deviceInfoDto.getSerialNumber());
     }
 
-
 }

@@ -5,6 +5,7 @@ import com.alivecor.data.db.model.PatientTopupHistory;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
 import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,8 @@ public class TopupStatusUpdateScheduler {
             Date currentDate = new Date();
             Date startDate = updateDate(currentDate, -1);
             Date endDate = updateDate(currentDate, 0);
+            Date date = Utils.getISTDate();
+            logger.info("date---->{}", date);
             logger.info("Start method called at time currentDate--->{}, endDate---->{}, startDate: {}", currentDate,
                 endDate, startDate);
             Optional<PatientTopupHistory> topByExpiry = patientTopupHistoryRepo.findTopByExpiry(startDate, endDate);

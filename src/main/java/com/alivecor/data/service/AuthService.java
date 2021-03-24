@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.Clock;
+import java.util.Date;
 
 @Service
 public class AuthService {
@@ -24,10 +24,6 @@ public class AuthService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-
-    @Autowired
-    private Clock clock;
 
     public ApiKeyDto getApiKey(String userName, String password) {
         logger.info("auth service getApiKey method called with params user : {}, and pwd : {}", userName, password);
@@ -46,9 +42,9 @@ public class AuthService {
                     user.setPassword(passwordEncoder.encode(apiKey.getApiKey()));
                     user.setRole(User.Role.USER);
                     user.setActive(true);
-                    user.setMobileNo("8527809821");
+//                    user.setMobileNo("1234567890");
                     user.setApiKey(apiKey.getApiKey());
-                    user.setCreatedAt(clock.millis());
+                    user.setCreatedAt(new Date());
                     userRepository.save(user);
                 }
             }

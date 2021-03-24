@@ -42,6 +42,7 @@ alivecor:
   fetch:
     url: https://api-staging.kardia.com/v1/
   isFixieUsed : true
+  timeZone: Asia/Kolkata
 medanta:
     url: http://ot.medanta.org/MedHISAPIDEV/api
     userid: MedHISAPIReadOnly

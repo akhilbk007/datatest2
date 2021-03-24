@@ -43,9 +43,6 @@ InterpretationService {
     private EcgHistoryRepo ecgHistoryRepo;
 
     @Autowired
-    private Clock clock;
-
-    @Autowired
     private SmsTemplateRepo smsTemplateRepo;
 
     @Autowired
@@ -97,8 +94,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving interpretation");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -132,17 +129,17 @@ InterpretationService {
                         String mailSubject = "";
 
                         if (remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValue()) ||
-                                remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
+                            remarks.toLowerCase().contains(NotificationEvent.NO_MAJOR_ANORMALITY.getShortValueNew())) {
                             eventCode = NotificationEvent.NO_MAJOR_ANORMALITY.getCode();
                             mailSubject = NotificationEvent.NO_MAJOR_ANORMALITY.getMailSubject();
 
                         } else if (remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValue()) ||
-                                remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
+                            remarks.toLowerCase().contains(NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getShortValueNew())) {
                             eventCode = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getCode();
                             mailSubject = NotificationEvent.EMERGENCY_CARDIAC_CONSULTATION.getMailSubject();
 
                         } else if (remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValue()) ||
-                                remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
+                            remarks.toLowerCase().contains(NotificationEvent.MEET_YOUR_DOCTOR.getShortValueNew())) {
                             eventCode = NotificationEvent.MEET_YOUR_DOCTOR.getCode();
                             mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
                         }
@@ -151,7 +148,7 @@ InterpretationService {
                          * Fetch patient data and set it in variables for further use
                          */
                         String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
-                                patientProfile.getPhone();
+                            patientProfile.getPhone();
                         String email = patientProfile.getEmail();
                         String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                         String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
@@ -165,7 +162,7 @@ InterpretationService {
 
                             if (template != null) {
                                 String message = emailTemplate.getTemplate().replace("__name__",
-                                        patientFullName);
+                                    patientFullName);
                                 String ccEmail = null;
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
@@ -182,9 +179,9 @@ InterpretationService {
                             String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                             if (templateSms != null) {
                                 String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                        patientFullName);
+                                    patientFullName);
                                 smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
-                                        Utils.getTenDigitMobileNo(mobileNo));
+                                    Utils.getTenDigitMobileNo(mobileNo));
                             }
                         }
                     }

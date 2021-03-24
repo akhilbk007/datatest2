@@ -37,6 +37,12 @@ public class Utils {
         return calendar;
     }
 
+    public static Date getISTDate() {
+        LocalDateTime localDateTime = LocalDateTime.now();
+        ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Kolkata"));
+        return Date.from(zonedDateTime.toInstant());
+    }
+
 
     public static long getISTTimeStamp(LocalDateTime localDateTime, long day, long hour, long minute, boolean isToPlus) {
         if (isToPlus) {

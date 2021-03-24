@@ -1,5 +1,7 @@
 package com.alivecor.data.db.model;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
