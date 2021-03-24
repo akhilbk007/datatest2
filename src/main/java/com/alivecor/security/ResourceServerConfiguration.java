@@ -32,7 +32,6 @@ public class ResourceServerConfiguration extends ResourceServerConfigurerAdapter
             .antMatchers("/api/signin**", "/api/login**", "/api/webhook/**").permitAll()
 //            .antMatchers("/api/login**").permitAll()
 //            .antMatchers("/api/signin/**").permitAll()
-//            .antMatchers("/api/glee**").hasAnyAuthority("ADMIN", "USER")
 //            .antMatchers("/api/users**").hasAuthority("ADMIN")
             .antMatchers("/api/**").authenticated()
             .anyRequest().authenticated();

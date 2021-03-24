@@ -29,7 +29,6 @@ public class PlanStatusUpdateScheduler {
 
     private Date date;
 
-    //    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());
