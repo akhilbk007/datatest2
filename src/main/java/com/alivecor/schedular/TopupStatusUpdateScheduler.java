@@ -8,9 +8,9 @@ import com.alivecor.utils.PlanStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Optional;
@@ -27,8 +27,8 @@ public class TopupStatusUpdateScheduler {
     @Autowired
     PatientConnectionRepo patientConnectionRepo;
 
-    //    @PostConstruct
-    @Scheduled(cron = "0 10 00 * * ?")
+    @PostConstruct
+    //@Scheduled(cron = "0 10 00 * * ?")
     public void start() {
         try {
             Date currentDate = new Date();
