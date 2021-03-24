@@ -31,7 +31,8 @@ public class PlanStatusUpdateScheduler {
     private Date date;
 
 
-    @Scheduled(cron = "0 0 0 * * ?")
+    // @Scheduled(cron = "0 0 0 * * ?")
+    @PostConstruct
     public void start() {
         calendar = Utils.getCalendar();
         logger.info(" Scheduler Started At -->{}", calendar.getTime());
@@ -54,8 +55,6 @@ public class PlanStatusUpdateScheduler {
             }
         } else {
             logger.info("There are no  Active plan to be marked expired");
-            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Active plans",
-                    "Currently there is no active plans available to be marked expired");
         }
     }
 
@@ -76,7 +75,7 @@ public class PlanStatusUpdateScheduler {
     }
 
     public void findAndUpdateFuturePlan() {
-           Date startDate = calendar.getTime();
+        Date startDate = calendar.getTime();
         logger.info("StartDate --{}", startDate);
         List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate);
         logger.info("Future Plans--{}", futurePlan);
@@ -87,8 +86,6 @@ public class PlanStatusUpdateScheduler {
             }
         } else {
             logger.info("There are no future plans to be marked Active");
-            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Future plans",
-                    "Currently there is no future plans available to be marked active");
         }
     }
 }
