@@ -34,7 +34,7 @@ alivecor:
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   fetch:
     url: https://api.kardia.com/v1/
-  isFixieUsed : false
+  isFixieUsed: false
   timeZone: Asia/Kolkata
 
 medanta:
