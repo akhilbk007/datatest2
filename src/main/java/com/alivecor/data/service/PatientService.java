@@ -635,27 +635,34 @@ public class PatientService {
                 patConns.forEach(patientConnection -> {
                         logger.info("patient Id : {}", patientConnection.getPatientId());
                         String patientId = patientConnection.getPatientId();
-                        PatientDto patientDto = getPatient(patientId);
-                        logger.info("patientDto --->{}", patientDto.toString());
 
-                        if (patientDto != null && StringUtils.hasLength(patientDto.getMrn())) {
-                            PatientProfile patientProfile = new PatientProfile();
-                            patientProfile.setPatientId(patientDto.getPatientId());
-                            patientProfile.setMrn(patientDto.getMrn());
-                            patientProfile.setDob(patientDto.getDob());
-                            patientProfile.setEmail(patientDto.getEmail());
-                            patientProfile.setPhone(patientDto.getMobileNo());
-                            patientProfile.setFirstName(patientDto.getFirstName());
-                            patientProfile.setLastName(patientDto.getLastName());
-                            patientProfile.setSex(patientDto.getSex());
-                            patientProfile.setIsEmail(true);
-                            patientProfile.setIsSms(true);
-                            patientProfileRepo.save(patientProfile);
-                            logger.info("patient saved with detail --->{}", patientDto.toString());
-                            patientConnection.setPatientProfile(patientProfile);
-                            patientConnection.setEcgFromPlan(patientConnection.getPlan().getMaxEcg());
-                            patientConnectionRepo.save(patientConnection);
-                            logger.info("patient connection updated for patient : {}", patientConnection.getPatientId());
+                        Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
+                        if (patient.isPresent()) {
+                            logger.info("Patient present with data -> {}", patient.get().toString());
+                        } else {
+
+                            PatientDto patientDto = getPatient(patientId);
+                            logger.info("patientDto --->{}", patientDto.toString());
+
+                            if (patientDto != null && StringUtils.hasLength(patientDto.getMrn())) {
+                                PatientProfile patientProfile = new PatientProfile();
+                                patientProfile.setPatientId(patientDto.getPatientId());
+                                patientProfile.setMrn(patientDto.getMrn());
+                                patientProfile.setDob(patientDto.getDob());
+                                patientProfile.setEmail(patientDto.getEmail());
+                                patientProfile.setPhone(patientDto.getMobileNo());
+                                patientProfile.setFirstName(patientDto.getFirstName());
+                                patientProfile.setLastName(patientDto.getLastName());
+                                patientProfile.setSex(patientDto.getSex());
+                                patientProfile.setIsEmail(true);
+                                patientProfile.setIsSms(true);
+                                patientProfileRepo.save(patientProfile);
+                                logger.info("patient saved with detail --->{}", patientDto.toString());
+                                patientConnection.setPatientProfile(patientProfile);
+                                patientConnection.setEcgFromPlan(patientConnection.getPlan().getMaxEcg());
+                                patientConnectionRepo.save(patientConnection);
+                                logger.info("patient connection updated for patient : {}", patientConnection.getPatientId());
+                            }
                         }
                     }
                 );
