@@ -107,8 +107,6 @@ public class MedantaGetClient {
                     .setConnectTimeout(connectionTimeOut)
                     .build();
             }
-            logger.info("medanta client --> : {}", client.toString());
-            logger.info("medanta config --> : {}", config.toString());
 
             HttpGet get = new HttpGet(url + uri);
             get.setConfig(config);
