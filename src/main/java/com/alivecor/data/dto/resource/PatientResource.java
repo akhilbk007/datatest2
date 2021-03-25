@@ -1,7 +1,6 @@
 package com.alivecor.data.dto.resource;
 
-import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientTopupHistory;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -20,15 +19,16 @@ public class PatientResource {
     private Integer ecgAllowed;
     private Integer ecgConsumed;
     private Integer ecgLeft;
-    private long startDate;
-    private long endDate;
     private boolean isSms;
     private boolean isEmail;
     private boolean connectionStatus;
     private Integer ecgTopup;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date startDateTimestamp;
 
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date endDateTimestamp;
 
@@ -36,9 +36,8 @@ public class PatientResource {
     }
 
     public PatientResource(String mrn, String firstName, String lastName, String dob, Integer sex, String phone, String email,
-                           String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft, long startDate,
-                           long endDate, boolean isSms, boolean isEmail, boolean connectionStatus, Integer ecgTopup,
-                           Date startDateTimestamp, Date endDateTimestamp) {
+                           String connectionTemplateId, Integer ecgAllowed, Integer ecgConsumed, Integer ecgLeft, boolean isSms,
+                           boolean isEmail, boolean connectionStatus, Integer ecgTopup, Date startDateTimestamp, Date endDateTimestamp) {
         this.mrn = mrn;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -50,43 +49,12 @@ public class PatientResource {
         this.ecgAllowed = ecgAllowed;
         this.ecgConsumed = ecgConsumed;
         this.ecgLeft = ecgLeft;
-        this.startDate = startDate;
-        this.endDate = endDate;
         this.isSms = isSms;
         this.isEmail = isEmail;
         this.connectionStatus = connectionStatus;
         this.ecgTopup = ecgTopup;
         this.startDateTimestamp = startDateTimestamp;
         this.endDateTimestamp = endDateTimestamp;
-    }
-
-    public PatientResource(PatientConnection patientConnection,
-                           PatientTopupHistory patientTopupHistory) {
-        this.mrn = patientConnection.getPatientProfile().getMrn();
-        this.firstName = patientConnection.getPatientProfile().getFirstName();
-        this.lastName = patientConnection.getPatientProfile().getLastName();
-        this.dob = patientConnection.getPatientProfile().getDob();
-        this.sex = patientConnection.getPatientProfile().getSex();
-        this.phone = patientConnection.getPatientProfile().getPhone();
-        this.email = patientConnection.getPatientProfile().getEmail();
-        this.connectionTemplateId = patientConnection.getPlan().getConnectionCode();
-        if (patientTopupHistory != null) {
-            this.ecgAllowed = patientConnection.getEcgFromPlan() + patientTopupHistory.getEcgTopup();
-        } else {
-            this.ecgAllowed = patientConnection.getEcgFromPlan();
-        }
-        this.ecgConsumed = patientConnection.getEcgConsumed();
-        this.ecgLeft = patientConnection.getEcgLeft();
-        this.startDate = patientConnection.getStartDate();
-        this.endDate = patientConnection.getEndDate();
-        this.isEmail = patientConnection.getPatientProfile().getIsEmail();
-        this.isSms = patientConnection.getPatientProfile().getIsSms();
-        if (patientTopupHistory != null) {
-            this.ecgTopup = patientTopupHistory.getEcgTopup();
-        }
-        this.connectionStatus = patientConnection.getConnectionStatus();
-        this.startDateTimestamp = patientConnection.getStartDateTimestamp();
-        this.endDateTimestamp = patientConnection.getEndDateTimestamp();
     }
 
     public String getMrn() {
@@ -177,22 +145,6 @@ public class PatientResource {
         this.ecgLeft = ecgLeft;
     }
 
-    public long getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(long startDate) {
-        this.startDate = startDate;
-    }
-
-    public long getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(long endDate) {
-        this.endDate = endDate;
-    }
-
     public boolean getIsSms() {
         return isSms;
     }
@@ -255,8 +207,6 @@ public class PatientResource {
             ", ecgAllowed=" + ecgAllowed +
             ", ecgConsumed=" + ecgConsumed +
             ", ecgLeft=" + ecgLeft +
-            ", startDate=" + startDate +
-            ", endDate=" + endDate +
             ", isSms=" + isSms +
             ", isEmail=" + isEmail +
             ", connectionStatus=" + connectionStatus +

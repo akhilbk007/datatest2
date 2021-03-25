@@ -30,11 +30,7 @@ public class SmsApi {
 
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
-
-        logger.info("Before");
-//        smsService.sendSMS();
         smsService.testMethod();
-        logger.info("After");
     }
 
     @GetMapping(value = "/patient/{patientId}")
@@ -55,13 +51,4 @@ public class SmsApi {
         logger.info(deviceInfoDto.getSerialNumber());
     }
 
-   /* @PostMapping(value = "/patient")
-    public void createPatientInKardia() {
-        postClient.createKardiaPatient();
-    }
-*/
-//    @PostMapping(value = "/mobile-user")
-//    public void createKardiaMobileUser() {
-//        postClient.createKardiaMobileUser();
-//    }
 }

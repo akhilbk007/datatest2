@@ -1,13 +1,11 @@
 package com.alivecor.api.controller;
 
 
-
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.dto.response.ConnectionDto;
+import com.alivecor.data.service.ConnectionPlanService;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
-
-import com.alivecor.data.service.ConnectionPlanService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +29,8 @@ public class ConnectionPlanApi {
 
     public ConnectionPlanApi(ModelMapper modelMapper) {
         this.modelMapper = modelMapper;
-        this.modelMapper.typeMap(ConnectionPlan.class, ConnectionDto.class).addMapping(ConnectionPlan::getConnectionCode, ConnectionDto::setConnectionTemplateId);
+        this.modelMapper.typeMap(ConnectionPlan.class, ConnectionDto.class).addMapping(ConnectionPlan::getConnectionCode,
+            ConnectionDto::setConnectionTemplateId);
     }
 
     @GetMapping(value = "/plan")

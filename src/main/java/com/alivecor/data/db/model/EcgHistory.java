@@ -1,5 +1,7 @@
 package com.alivecor.data.db.model;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -49,6 +51,8 @@ public class EcgHistory {
     @Column(name = "recording_id")
     private String recordingId;
 
+    @ManyToOne
+    private PatientConnection patientConnection;
 
     public EcgHistory() {
     }
@@ -102,16 +106,26 @@ public class EcgHistory {
         this.creationDate = creationDate;
     }
 
+    public PatientConnection getPatientConnection() {
+        return patientConnection;
+    }
+
+    public void setPatientConnection(PatientConnection patientConnection) {
+        this.patientConnection = patientConnection;
+    }
+
+
     @Override
     public String toString() {
         return "EcgHistory{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", timestamp=" + timestamp +
-            ", deviceSerial='" + deviceSerial + '\'' +
-            ", plan=" + plan +
-            ", creationDate=" + creationDate +
-            ", recordingId='" + recordingId + '\'' +
-            '}';
+                "id=" + id +
+                ", patientId='" + patientId + '\'' +
+                ", timestamp=" + timestamp +
+                ", deviceSerial='" + deviceSerial + '\'' +
+                ", plan=" + plan +
+                ", creationDate=" + creationDate +
+                ", recordingId='" + recordingId + '\'' +
+                ", patientConnection=" + patientConnection +
+                '}';
     }
 }

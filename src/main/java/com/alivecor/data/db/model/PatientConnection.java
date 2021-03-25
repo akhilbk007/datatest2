@@ -1,16 +1,10 @@
 package com.alivecor.data.db.model;
 
 import com.alivecor.utils.PlanStatus;
+import org.hibernate.annotations.ColumnTransformer;
+import org.hibernate.annotations.Formula;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -52,7 +46,8 @@ public class PatientConnection {
     @ManyToOne
     private PatientProfile patientProfile;
 
-    private PlanStatus status;
+    @Enumerated(EnumType.STRING)
+     private PlanStatus status;
 
     private Integer ecgFromPlan;
 
@@ -121,10 +116,6 @@ public class PatientConnection {
         this.plan = plan;
     }
 
-    public void setActive(boolean active) {
-        connectionStatus = active;
-    }
-
     public Long getEndDate() {
         return endDate;
     }
@@ -149,14 +140,6 @@ public class PatientConnection {
         this.patientProfile = patientProfile;
     }
 
-    public PlanStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PlanStatus status) {
-        this.status = status;
-    }
-
     public Integer getEcgFromPlan() {
         return ecgFromPlan;
     }
@@ -177,6 +160,14 @@ public class PatientConnection {
         return endDateTimestamp;
     }
 
+    public PlanStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(PlanStatus status) {
+        this.status = status;
+    }
+
     public void setEndDateTimestamp(Date endDateTimestamp) {
         this.endDateTimestamp = endDateTimestamp;
     }
@@ -184,20 +175,20 @@ public class PatientConnection {
     @Override
     public String toString() {
         return "PatientConnection{" +
-            "id=" + id +
-            ", patientId='" + patientId + '\'' +
-            ", startDate=" + startDate +
-            ", ecgConsumed=" + ecgConsumed +
-            ", ecgLeft=" + ecgLeft +
-            ", plan=" + plan +
-            ", connectionStatus=" + connectionStatus +
-            ", endDate=" + endDate +
-            ", patientProfile=" + patientProfile +
-            ", status=" + status +
-            ", ecgFromPlan=" + ecgFromPlan +
-            ", startDateTimestamp=" + startDateTimestamp +
-            ", endDateTimestamp=" + endDateTimestamp +
-            '}';
+                "id=" + id +
+                ", patientId='" + patientId + '\'' +
+                ", startDate=" + startDate +
+                ", ecgConsumed=" + ecgConsumed +
+                ", ecgLeft=" + ecgLeft +
+                ", plan=" + plan +
+                ", connectionStatus=" + connectionStatus +
+                ", endDate=" + endDate +
+                ", patientProfile=" + patientProfile +
+                ", planStatus='" + status + '\'' +
+                ", ecgFromPlan=" + ecgFromPlan +
+                ", startDateTimestamp=" + startDateTimestamp +
+                ", endDateTimestamp=" + endDateTimestamp +
+                '}';
     }
 }
 

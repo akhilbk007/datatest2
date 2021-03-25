@@ -1,13 +1,6 @@
 package com.alivecor.data.db.model;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -27,18 +20,22 @@ public class PatientTopupHistory {
     private Date topupTimestamp;
 
     @ManyToOne
-    private User user;
+    private User operator;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date expireTimestamp;
 
     public PatientTopupHistory() {
     }
 
-    public PatientTopupHistory(Long id, PatientConnection patientConnection, Integer ecgTopup,
-                               Date topupTimestamp, User user) {
+    public PatientTopupHistory(Long id, PatientConnection patientConnection, Integer ecgTopup, Date topupTimestamp,
+                               User user, Date expireTimestamp) {
         this.id = id;
         this.patientConnection = patientConnection;
         this.ecgTopup = ecgTopup;
         this.topupTimestamp = topupTimestamp;
-        this.user = user;
+        this.operator = user;
+        this.expireTimestamp = expireTimestamp;
     }
 
     public Long getId() {
@@ -74,21 +71,30 @@ public class PatientTopupHistory {
     }
 
     public User getUser() {
-        return user;
+        return operator;
     }
 
     public void setUser(User user) {
-        this.user = user;
+        this.operator = user;
+    }
+
+    public Date getExpireTimestamp() {
+        return expireTimestamp;
+    }
+
+    public void setExpireTimestamp(Date expireTimestamp) {
+        this.expireTimestamp = expireTimestamp;
     }
 
     @Override
     public String toString() {
-        return "PatientTopup{" +
+        return "PatientTopupHistory{" +
             "id=" + id +
             ", patientConnection=" + patientConnection +
             ", ecgTopup=" + ecgTopup +
             ", topupTimestamp=" + topupTimestamp +
-            ", user=" + user +
+            ", operator=" + operator +
+            ", expireTimestamp=" + expireTimestamp +
             '}';
     }
 }

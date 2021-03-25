@@ -41,28 +41,41 @@ public class SmsService {
     @Value("${alivecor.sms.source}")
     String source;
 
+    @Value("${alivecor.isFixieUsed}")
+    boolean isFixieUsed;
+
     public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
 
-        String fixieUrl = System.getenv("FIXIE_URL");
-        logger.info("Web hook called ....data : {}", fixieUrl.toString());
-
-        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
-        String fixieUser = fixieValues[1];
-        String fixiePassword = fixieValues[2];
-        String fixieHost = fixieValues[3];
-        int fixiePort = Integer.parseInt(fixieValues[4]);
-
-        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-        credsProvider.setCredentials(
-            new AuthScope(fixieHost, fixiePort),
-            new UsernamePasswordCredentials(fixieUser, fixiePassword));
-        CloseableHttpClient httpclient = HttpClients.custom()
-            .setDefaultCredentialsProvider(credsProvider).build();
+        CloseableHttpClient httpclient = null;
         try {
-            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
-            RequestConfig config = RequestConfig.custom()
-                .setProxy(proxy)
-                .build();
+            RequestConfig config;
+            if (isFixieUsed) {
+                String fixieUrl = System.getenv("FIXIE_URL");
+                logger.info("Web hook called ....data : {}", fixieUrl.toString());
+
+                String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
+                String fixieUser = fixieValues[1];
+                String fixiePassword = fixieValues[2];
+                String fixieHost = fixieValues[3];
+                int fixiePort = Integer.parseInt(fixieValues[4]);
+
+                CredentialsProvider credsProvider = new BasicCredentialsProvider();
+                credsProvider.setCredentials(
+                        new AuthScope(fixieHost, fixiePort),
+                        new UsernamePasswordCredentials(fixieUser, fixiePassword));
+                httpclient = HttpClients.custom()
+                    .setDefaultCredentialsProvider(credsProvider).build();
+                HttpHost proxy = new HttpHost(fixieHost, fixiePort);
+                config = RequestConfig.custom()
+                    .setProxy(proxy)
+                    .build();
+
+            } else {
+                httpclient = HttpClients.createDefault();
+                config = RequestConfig.custom()
+                    .build();
+            }
+
             logger.info("before encoding message : {}", message);
             message = URLEncoder.encode(message, StandardCharsets.UTF_8);
             logger.info("Encoded message----->{}" + message);
@@ -76,7 +89,7 @@ public class SmsService {
             httpget.setConfig(config);
             CloseableHttpResponse response = httpclient.execute(httpget);
             try {
-                System.out.println(EntityUtils.toString(response.getEntity()));
+                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo, EntityUtils.toString(response.getEntity()));
             } finally {
                 response.close();
             }

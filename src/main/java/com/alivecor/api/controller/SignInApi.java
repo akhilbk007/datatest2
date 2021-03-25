@@ -14,21 +14,19 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/signin")
-public class SignInController {
+public class SignInApi {
 
     private final UserRepository repository;
 
     private final PasswordEncoder passwordEncoder;
 
-    public SignInController(UserRepository repository, PasswordEncoder passwordEncoder) {
+    public SignInApi(UserRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping
     public User signin(@RequestParam String email, @RequestParam String password) {
-//        User u = new User(null, email, passwordEncoder.encode(password), User.Role.USER);
-//        return repository.save(u);
         return null;
     }
 
