@@ -1,10 +1,10 @@
 package com.alivecor.api.controller;
 
-import com.alivecor.remoteclient.GetClient;
-import com.alivecor.remoteclient.PostClient;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.service.SmsService;
+import com.alivecor.remoteclient.GetClient;
+import com.alivecor.remoteclient.PostClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 
 @RestController
-@RequestMapping("/api/sms")
-public class SmsApi {
+@RequestMapping("/api/test")
+public class TestApi {
 
-    private static final Logger logger = LoggerFactory.getLogger(SmsApi.class);
+    private static final Logger logger = LoggerFactory.getLogger(TestApi.class);
 
     @Autowired
     private SmsService smsService;
@@ -30,15 +30,11 @@ public class SmsApi {
 
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
-        smsService.testMethod();
+        smsService.sendSMStest();
     }
 
     @GetMapping(value = "/patient/{patientId}")
-    public PatientDto getPatient(@PathVariable("patientId") String patientId
-    ) throws IOException {
-
-        logger.info("Before");
-//        smsService.sendSMS();
+    public PatientDto getPatient(@PathVariable("patientId") String patientId) throws IOException {
         PatientDto patient = getClient.getPatient(patientId);
         logger.info("After : {}", patient.toString());
         return patient;
@@ -50,5 +46,4 @@ public class SmsApi {
         logger.info("Device info object : {}", deviceInfoDto.toString());
         logger.info(deviceInfoDto.getSerialNumber());
     }
-
 }

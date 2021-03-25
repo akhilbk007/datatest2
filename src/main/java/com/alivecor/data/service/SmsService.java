@@ -61,8 +61,8 @@ public class SmsService {
 
                 CredentialsProvider credsProvider = new BasicCredentialsProvider();
                 credsProvider.setCredentials(
-                        new AuthScope(fixieHost, fixiePort),
-                        new UsernamePasswordCredentials(fixieUser, fixiePassword));
+                    new AuthScope(fixieHost, fixiePort),
+                    new UsernamePasswordCredentials(fixieUser, fixiePassword));
                 httpclient = HttpClients.custom()
                     .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
@@ -102,9 +102,13 @@ public class SmsService {
         }
     }
 
-    public void testMethod() throws IOException {
+    /*
+    to test the static sms through this method...
+     */
+    public void sendSMStest() throws IOException {
         String templateId = "1007107362503637637";
-        String message = "Dear __name__,\nWe have received your ECG. We will shortly share our diagnosis with you. \n \nRegards\nTeam Medanta\nContact: 24/7 Helpline Number +91 124 414 1414, 24/7 Emergency Number 1068";
+        String message = "Dear __name__,\nWe have received your ECG. We will shortly share our diagnosis with you." +
+            " \n \nRegards\nTeam Medanta\nContact: 24/7 Helpline Number +91 124 414 1414, 24/7 Emergency Number 1068";
         String receiverMobNo = "8527809821";
         String fixieUrl = System.getenv("FIXIE_URL");
         logger.info("Web hook called ....data : {}", fixieUrl.toString());

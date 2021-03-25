@@ -53,6 +53,8 @@ public class ApiExceptionResponse {
                 return HttpStatus.BAD_REQUEST;
             case Forbidden:
                 return HttpStatus.FORBIDDEN;
+            case ProxyAuthentication:
+                return HttpStatus.PROXY_AUTHENTICATION_REQUIRED;
 
 
             default:

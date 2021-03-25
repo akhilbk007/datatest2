@@ -13,7 +13,6 @@ jpa:
   generate-ddl: true
   hibernate.ddl-auto: validate
 logging:
-  #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
     com.alivecor: DEBUG
@@ -38,7 +37,7 @@ alivecor:
   timeZone: Asia/Kolkata
 
 medanta:
-  url: http://ot.medanta.org/MedHISAPIDEV/api
+  url: https://ot.medanta.org:8443/api
   userid: MedHISAPIReadOnly
   password: Lck95$Bst#21Md32*cM4DeTjkjUl%$KuhokhBHgilk*-jh_sjndwd+GfKol
 
