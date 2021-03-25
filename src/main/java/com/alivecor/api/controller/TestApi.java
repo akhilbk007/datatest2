@@ -2,6 +2,7 @@ package com.alivecor.api.controller;
 
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
+import com.alivecor.data.service.PatientService;
 import com.alivecor.data.service.SmsService;
 import com.alivecor.remoteclient.GetClient;
 import com.alivecor.remoteclient.PostClient;
@@ -28,6 +29,9 @@ public class TestApi {
     @Autowired
     private PostClient postClient;
 
+    @Autowired
+    private PatientService patientService;
+
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
         smsService.sendSMStest();
@@ -46,4 +50,13 @@ public class TestApi {
         logger.info("Device info object : {}", deviceInfoDto.toString());
         logger.info(deviceInfoDto.getSerialNumber());
     }
+
+
+    @GetMapping(value = "/patient/update")
+    public void updatePatient() throws IOException {
+        patientService.updatePatient();
+    }
+
+
+
 }
