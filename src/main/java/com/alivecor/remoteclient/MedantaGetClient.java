@@ -53,7 +53,7 @@ public class MedantaGetClient {
 
         Gson gson = new Gson();
         String uri = "/Patient/GetPatientBasicInformation";
-        CloseableHttpResponse response=null;
+        CloseableHttpResponse response = null;
         String patientData = getData(uri, patientUhid);
         //PatientDto patientDto = gson.fromJson(patientData, type);
         //  logger.info("patientDto : {}", patientDto.toString());
@@ -90,23 +90,25 @@ public class MedantaGetClient {
 
                 CredentialsProvider credsProvider = new BasicCredentialsProvider();
                 credsProvider.setCredentials(
-                        new AuthScope(fixieHost, fixiePort),
-                        new UsernamePasswordCredentials(fixieUser, fixiePassword));
+                    new AuthScope(fixieHost, fixiePort),
+                    new UsernamePasswordCredentials(fixieUser, fixiePassword));
                 client = HttpClients.custom()
-                        .setDefaultCredentialsProvider(credsProvider).build();
+                    .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
                 config = RequestConfig.custom()
-                        .setProxy(proxy)
-                        .setSocketTimeout(socketTimeOut)
-                        .setConnectTimeout(connectionTimeOut)
-                        .build();
+                    .setProxy(proxy)
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
             } else {
                 client = HttpClients.createDefault();
                 config = RequestConfig.custom()
-                        .setSocketTimeout(socketTimeOut)
-                        .setConnectTimeout(connectionTimeOut)
-                        .build();
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
             }
+            logger.info("medanta client --> : {}", client.toString());
+            logger.info("medanta config --> : {}", config.toString());
 
             HttpGet get = new HttpGet(url + uri);
             get.setConfig(config);
@@ -125,21 +127,19 @@ public class MedantaGetClient {
             HttpEntity entity = response.getEntity();
 
             if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK && response.getStatusLine().getStatusCode()
-                    < HttpStatus.SC_MULTIPLE_CHOICES) {
-             data = EntityUtils.toString(entity);
-            }
-            else if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND) {
+                < HttpStatus.SC_MULTIPLE_CHOICES) {
+                data = EntityUtils.toString(entity);
+            } else if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND) {
                 throw new AlivecorException(AlivecorException.Reason.NotFound,
-                        "Invalid UHID", "Patient with given uhid does not exist");
+                    "Invalid UHID", "Patient with given uhid does not exist");
             }
-           logger.debug("data----->{}", data);
+            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
         } /*catch (Throwable ex) {
             logger.error("Could not connect to medanta  server : {}", ex.getMessage(), ex);
-        } */
-        finally {
+        } */ finally {
             client.close();
         }
         //return data;
