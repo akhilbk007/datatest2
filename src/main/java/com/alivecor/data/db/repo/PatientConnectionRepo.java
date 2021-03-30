@@ -27,7 +27,6 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
             "FROM PatientConnection patientConnection " +
             "WHERE patientConnection.endDateTimestamp >= :endDate " +
             "AND patientConnection.endDateTimestamp < :currentDate")
-
     List<PatientConnection> findByEndDateTimestamp(Date endDate,Date currentDate);
 
 
@@ -87,5 +86,24 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "WHERE patientConnection.patientProfile = :patientProfile " +
         "AND patientConnection.status = :planStatus")
     List<PatientConnection> findByProfileAndStatus(PatientProfile patientProfile, PlanStatus planStatus);
+
+
+    @Query(value = "SELECT patientConnection " +
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.status = :planStatus " +
+            "AND patientConnection.endDateTimestamp BETWEEN :fromDate AND :toDate "+
+            "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
+    List<PatientConnection> findActivePlans(Date fromDate, Date toDate, PlanStatus planStatus,String mrn);
+
+
+
+
+    @Query(value = "SELECT patientConnection " +
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.endDateTimestamp >= :fromDate " +
+            "AND patientConnection.endDateTimestamp <=:currentDate " +
+            "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
+    List<PatientConnection> findPlansByEndDate(Date fromDate,Date currentDate, String mrn);
+
 }
 

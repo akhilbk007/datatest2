@@ -3,8 +3,10 @@ package com.alivecor.data.db.repo;
 import com.alivecor.data.db.model.EcgHistory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,23 +21,35 @@ public interface EcgHistoryRepo extends JpaRepository<EcgHistory, String> {
     Optional<EcgHistory> findByRecordingId(String recordingId);
 
 
-//    @Query(nativeQuery=true, value = "Select ecgHistory " +
-//            "FROM EcgHistory ecgHistory " +
-//            "LEFT JOIN Interpretation interpretation ON ecgHistory.id = interpretation.history.id " +
-//            "INNER JOIN ConnectionPlan connectionPlan ON connectionPlan.id = ecgHistory.plan.id " +
-//            "INNER JOIN PatientConnection patientConnection ON connectionPlan.id = patientConnection.plan.id " +
-//            "INNER JOIN PatientProfile patientProfile ON patientConnection.patient.profile.id = patientProfile.id")
-//             List<EcgHistory> fetchEcgReport();
+    @Query(value = "Select pf.first_name,pf.last_name,pf.mrn,pf.dob,pf.phone,cp.name,ecg_history.creation_date as ecg_date, " +
+            "ecg_history.device_serial,ip.remarks,ip.creation_date from ecg_history " +
+            "LEFT JOIN interpretation ip " +
+            "ON ecg_history.id = ip.history_id " +
+            "INNER JOIN patient_connection pc " +
+            "ON pc.id = ecg_history.patient_connection_id " +
+            "Inner Join connection_plan cp " +
+            "On cp.id = pc.plan_id " +
+            "Inner JOIN patient_profile pf " +
+            "ON pc.patient_profile_id = pf.id " +
+            "Where (ecg_history.creation_date Between :fromDate AND :toDate)", nativeQuery = true)
+    List<Object[]> fetchEcgReport(@Param("fromDate") Date fromDate,
+                                  @Param("toDate") Date toDate);
 
-    @Query(value = " Select * from ecg_history  "
-            + " LEFT JOIN interpretation"
-            + " ON ecg_history.id = interpretation.history_id"
-            + " INNER JOIN connection_plan"
-            + " ON connection_plan.id = ecg_history.plan_id"
-            + " INNER JOIN patient_connection"
-            + " ON connection_plan.id = patient_connection.plan_id"
-            + " inner JOIN patient_profile"
-            + " ON patient_connection.patient_profile_id = patient_profile.id;", nativeQuery = true)
-    List<Object[]> fetchEcgReport();
+    @Query(value = "Select pf.first_name,pf.last_name,pf.mrn,pf.dob,pf.phone,cp.name,ecg_history.creation_date as ecg_date, " +
+            "ecg_history.device_serial,ip.remarks,ip.creation_date from ecg_history " +
+            "LEFT JOIN interpretation ip " +
+            "ON ecg_history.id = ip.history_id " +
+            "INNER JOIN patient_connection pc " +
+            "ON pc.id = ecg_history.patient_connection_id " +
+            "Inner Join connection_plan cp " +
+            "On cp.id = pc.plan_id " +
+            "Inner JOIN patient_profile pf " +
+            "ON pc.patient_profile_id = pf.id " +
+            "Where (ecg_history.creation_date Between :fromDate AND :toDate) " +
+            "AND pf.mrn = :mrn", nativeQuery = true)
+    List<Object[]> fetchEcgReportByMrn(@Param("fromDate") Date fromDate,
+                                       @Param("toDate") Date toDate,
+                                       @Param("mrn") String mrn);
+
 
 }
