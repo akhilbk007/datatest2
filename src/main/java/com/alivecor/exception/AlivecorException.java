@@ -23,7 +23,8 @@ public class AlivecorException extends RuntimeException {
     }
 
     public enum Reason {
-        NotFound, NotAcceptable, NoContent, Conflict, NotModified, Unauthorized, BadRequest, Forbidden
+        NotFound, NotAcceptable, NoContent, Conflict, NotModified, Unauthorized, BadRequest, Forbidden,
+        ProxyAuthentication
     }
 
 }

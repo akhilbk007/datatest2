@@ -1,6 +1,5 @@
 package com.alivecor.remoteclient;
 
-
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.exception.AlivecorException;
 import com.google.gson.Gson;
@@ -50,13 +49,9 @@ public class MedantaGetClient {
     }.getType();
 
     public MedantaPatientInfoDto getPatient(String patientUhid) throws IOException {
-
         Gson gson = new Gson();
         String uri = "/Patient/GetPatientBasicInformation";
-        CloseableHttpResponse response=null;
         String patientData = getData(uri, patientUhid);
-        //PatientDto patientDto = gson.fromJson(patientData, type);
-        //  logger.info("patientDto : {}", patientDto.toString());
 
         if (StringUtils.hasLength(patientData)) {
             MedantaPatientInfoDto medantaPatientInfoDto = gson.fromJson(patientData, type);
@@ -72,7 +67,6 @@ public class MedantaGetClient {
     }
 
     public String getData(String uri, String patientUhid) throws IOException {
-
         String data = null;
         CloseableHttpClient client = null;
         try {
@@ -80,7 +74,7 @@ public class MedantaGetClient {
 
             if (isFixieUsed) {
                 String fixieUrl = System.getenv("FIXIE_URL");
-                logger.info("Web hook called ....data : {}", fixieUrl.toString());
+                logger.info("Medanta web client called with fixie url-> : {}", fixieUrl.toString());
 
                 String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
                 String fixieUser = fixieValues[1];
@@ -90,22 +84,23 @@ public class MedantaGetClient {
 
                 CredentialsProvider credsProvider = new BasicCredentialsProvider();
                 credsProvider.setCredentials(
-                        new AuthScope(fixieHost, fixiePort),
-                        new UsernamePasswordCredentials(fixieUser, fixiePassword));
+                    new AuthScope(fixieHost, fixiePort),
+                    new UsernamePasswordCredentials(fixieUser, fixiePassword));
                 client = HttpClients.custom()
-                        .setDefaultCredentialsProvider(credsProvider).build();
+                    .setDefaultCredentialsProvider(credsProvider).build();
                 HttpHost proxy = new HttpHost(fixieHost, fixiePort);
                 config = RequestConfig.custom()
-                        .setProxy(proxy)
-                        .setSocketTimeout(socketTimeOut)
-                        .setConnectTimeout(connectionTimeOut)
-                        .build();
+                    .setProxy(proxy)
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
             } else {
+                logger.info("Medanta web client called without fixie ");
                 client = HttpClients.createDefault();
                 config = RequestConfig.custom()
-                        .setSocketTimeout(socketTimeOut)
-                        .setConnectTimeout(connectionTimeOut)
-                        .build();
+                    .setSocketTimeout(socketTimeOut)
+                    .setConnectTimeout(connectionTimeOut)
+                    .build();
             }
 
             HttpGet get = new HttpGet(url + uri);
@@ -116,35 +111,33 @@ public class MedantaGetClient {
             get.setHeader("MedHISAPIReadPass1", password);
             get.setHeader("MedUHID", patientUhid);
             get.setHeader("Content-length", "0");
-          /*  get.setHeader("Authorization", "Basic " + Base64Utils
-                    .encodeToString((apiKey + ":").getBytes(UTF_8)));
-*/
+
             logger.info("final url from get data: {}", get.getURI());
             CloseableHttpResponse response = client.execute(get);
             logger.info("Response status is {}", response.getStatusLine().getStatusCode());
             HttpEntity entity = response.getEntity();
 
             if (response.getStatusLine().getStatusCode() >= HttpStatus.SC_OK && response.getStatusLine().getStatusCode()
-                    < HttpStatus.SC_MULTIPLE_CHOICES) {
-             data = EntityUtils.toString(entity);
-            }
-            else if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND) {
+                < HttpStatus.SC_MULTIPLE_CHOICES) {
+                data = EntityUtils.toString(entity);
+            } else if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND) {
                 throw new AlivecorException(AlivecorException.Reason.NotFound,
-                        "Invalid UHID", "Patient with given uhid does not exist");
+                    "Invalid UHID", "Patient with given uhid does not exist");
+            } else if (response.getStatusLine().getStatusCode() == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED) {
+                throw new AlivecorException(AlivecorException.Reason.ProxyAuthentication,
+                    "Proxy Authentication", "Proxy Authentication Required");
+            } else {
+                throw new RuntimeException("Something went wrong!!");
             }
-           logger.debug("data----->{}", data);
+            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
         } /*catch (Throwable ex) {
             logger.error("Could not connect to medanta  server : {}", ex.getMessage(), ex);
-        } */
-        finally {
+        } */ finally {
             client.close();
         }
-        //return data;
         return data;
     }
-
-
 }

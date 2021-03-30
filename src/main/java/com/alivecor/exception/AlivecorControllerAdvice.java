@@ -34,6 +34,9 @@ public class AlivecorControllerAdvice {
                 return HttpStatus.NOT_ACCEPTABLE;
             case NotFound:
                 return HttpStatus.NOT_FOUND;
+            case ProxyAuthentication:
+                return HttpStatus.PROXY_AUTHENTICATION_REQUIRED;
+                
             default:
                 return HttpStatus.INTERNAL_SERVER_ERROR;
         }

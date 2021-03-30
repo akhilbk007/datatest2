@@ -1,11 +1,8 @@
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL}
-    #    url: jdbc:postgresql://ec2-54-166-250-47.compute-1.amazonaws.com:5432/d8gqggfaich5td
     platform: postgres
-    #    username: u20ssj9ll66j93
     username: ${SPRING_DATASOURCE_USERNAME}
-    #    password: p4bdff1e554376612f09d288914d6139e71fa9b85c6be3d0c1c2b73697b434d2a
     password: ${SPRING_DATASOURCE_PASSWORD}
 flyway:
   enabled: true
@@ -13,7 +10,6 @@ jpa:
   generate-ddl: true
   hibernate.ddl-auto: validate
 logging:
-  #  path: /home/ubuntu/alivecore/logs
   level:
     root: ERROR
     com.alivecor: DEBUG
@@ -21,10 +17,16 @@ server:
   port: 8080
 alivecor:
   apikey: ${KARDIA_API_KEY}
+  #  sms:
+  #    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
+  #    username: Medantatrans
+  #    password: Medanta1
+  #    entityid: 1601100000000000352
+  #    source: MEDNTA
   sms:
-    url: http://sms6.rmlconnect.net:8080/bulksms/bulksms
-    username: Medantatrans
-    password: Medanta1
+    url: http://103.16.101.52/bulksms/bulksms
+    username: MDTA-medanta1
+    password: medanta1
     entityid: 1601100000000000352
     source: MEDNTA
   email:
@@ -34,11 +36,11 @@ alivecor:
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   fetch:
     url: https://api.kardia.com/v1/
-  isFixieUsed : false
+  isFixieUsed: false
   timeZone: Asia/Kolkata
 
 medanta:
-  url: http://ot.medanta.org/MedHISAPIDEV/api
+  url: https://ot.medanta.org:8443/api
   userid: MedHISAPIReadOnly
   password: Lck95$Bst#21Md32*cM4DeTjkjUl%$KuhokhBHgilk*-jh_sjndwd+GfKol
 
