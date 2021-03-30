@@ -1,11 +1,57 @@
 package com.alivecor.api.controller;
 
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.alivecor.data.dto.request.ReportRequest;
+import com.alivecor.data.dto.response.EcgLimitDto;
+import com.alivecor.data.dto.response.EcgReportDto;
+import com.alivecor.data.dto.response.PlanExpiryDto;
+import com.alivecor.data.service.ReportService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
+import java.util.List;
 
 
 @RestController
 @RequestMapping("/api/report")
 public class ReportApi {
+
+    @Autowired
+    private ReportService reportService;
+
+    Logger logger = LoggerFactory.getLogger(ReportApi.class);
+
+
+    @GetMapping("/ecg")
+    public List<EcgReportDto> generateEcgReport( @RequestBody ReportRequest reportRequest) throws ParseException {
+        logger.info("FromDate ---{}", reportRequest.getFromDate());
+        logger.info("ToDate  --{}", reportRequest.getToDate());
+        List<EcgReportDto> ecgReportDtoList = reportService.generateEcgReport(reportRequest);
+        return ecgReportDtoList;
+
+    }
+
+
+    @GetMapping("/plan")
+    public List<PlanExpiryDto> generatePlanExpiryReport( @RequestBody ReportRequest reportRequest) {
+        logger.info("FromDate ---{}", reportRequest.getFromDate());
+        logger.info("ToDate  --{}", reportRequest.getToDate());
+
+        List<PlanExpiryDto> planExpiryDto = reportService.generatePlanExpiryReport(reportRequest);
+        return planExpiryDto;
+    }
+
+    @GetMapping("/ecgLimit")
+    public List<EcgLimitDto> generateEcgLimitreport( @RequestBody ReportRequest reportRequest) {
+        logger.info("FromDate ---{}", reportRequest.getFromDate());
+        logger.info("ToDate  --{}", reportRequest.getToDate());
+        List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(reportRequest);
+        return ecgLimitList;
+    }
+
+
+
 }
