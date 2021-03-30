@@ -1,7 +1,15 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.PatientTopupHistory;
+import com.alivecor.data.db.model.User;
+import com.alivecor.data.db.repo.ConnectionPlanRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
@@ -27,7 +35,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -251,10 +263,10 @@ public class PatientService {
                         if (connectionPlan != null) {
                             PatientConnection patientConnection = new PatientConnection();
                             patientConnection.setPatientId(patientId);
-                            //patientConnection.setStartDate(patientRequest.getStartDate());
-                            //patientConnection.setEndDate(patientRequest.getEndDate());
                             patientConnection.setStartDateTimestamp(Utils.convertUtcToIst(patientRequest.getStartDateTimestamp()));
-                            patientConnection.setEndDateTimestamp(Utils.convertUtcToIst(patientRequest.getEndDateTimestamp()));
+                            if (connectionPlan.getDuration() != -1) {
+                                patientConnection.setEndDateTimestamp(Utils.convertUtcToIst(patientRequest.getEndDateTimestamp()));
+                            }
                             patientConnection.setPlan(connectionPlan);
 
                             if (patientRequest.getEcgConsumed() != null) {
@@ -482,10 +494,11 @@ public class PatientService {
                     patientTopupHistory.setUser(user);
                     logger.info(" current date : {}, Plan end date : {}", currentDate, planEndDateTimestamp);
 
+                    Date dt = updateDate(currentDate, 30);
+                    logger.info("CurrentDate ---{}", currentDate);
+                    logger.info("top up expiry date with addition of 30 days : {}", dt);
+
                     if (planEndDateTimestamp != null) {
-                        Date dt = updateDate(currentDate, 30);
-                        logger.info("CurrentDate ---{}", currentDate);
-                        logger.info("top up expiry date with addition of 30 days : {}", dt);
                         if (planEndDateTimestamp.before(dt)) {
                             logger.info("plan expiry date is less then top up date");
                             patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(planEndDateTimestamp));
@@ -493,6 +506,9 @@ public class PatientService {
                             logger.info("plan expiry date is greater then top up date");
                             patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(dt));
                         }
+                    } else {
+                        logger.info("Adding topup to an Outright sale plan");
+                        patientTopupHistory.setExpireTimestamp(dt);
                     }
                     logger.info("Final top up expiry date---------> : {}", patientTopupHistory.getExpireTimestamp());
 
@@ -696,12 +712,6 @@ public class PatientService {
         if (!StringUtils.hasLength(patientRequest.getCountryCode())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Country code can't be null or empty");
         }
-        if (!StringUtils.hasLength(patientRequest.getStartDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
-        }
-        if (!StringUtils.hasLength(patientRequest.getEndDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
-        }
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
@@ -720,12 +730,6 @@ public class PatientService {
 
         if (!StringUtils.hasLength(planRequest.getMrn())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "MRN can't be null or empty");
-        }
-        if (!StringUtils.hasLength(planRequest.getStartDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
-        }
-        if (!StringUtils.hasLength(planRequest.getEndDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
         }
         if (!StringUtils.hasLength(planRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
