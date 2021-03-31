@@ -1,7 +1,17 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.Interpretation;
+import com.alivecor.data.db.model.InterpretationEvent;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.EcgHistoryRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.InterpretationEventRepo;
+import com.alivecor.data.db.repo.InterpretationRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.NotificationEvent;
@@ -16,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.time.Clock;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +66,9 @@ InterpretationService {
 
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
+
+    @Autowired
+    private InterpretationEventRepo interpretationEventRepo;
 
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
@@ -144,7 +156,7 @@ InterpretationService {
                             mailSubject = NotificationEvent.MEET_YOUR_DOCTOR.getMailSubject();
                         }
 
-                        /**
+                        /*
                          * Fetch patient data and set it in variables for further use
                          */
                         String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
@@ -193,5 +205,21 @@ InterpretationService {
             e.printStackTrace();
             throw new AlivecorException(e.getMessage());
         }
+    }
+
+    private String findInterpretationEventCode(String remarks) {
+
+        List<InterpretationEvent> interpretationEventList = findAllInterpretationEvents();
+        for (InterpretationEvent interpretationEvent : interpretationEventList) {
+            if (remarks.toLowerCase().contains(interpretationEvent.getShortValue())) {
+                return interpretationEvent.getCode();
+            }
+        }
+        return null;
+    }
+
+    //TOD : Apply caching
+    private List<InterpretationEvent> findAllInterpretationEvents() {
+        return interpretationEventRepo.findAll();
     }
 }
