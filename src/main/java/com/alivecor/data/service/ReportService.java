@@ -149,16 +149,13 @@ public class ReportService {
 
     /*It is used to generate report based upon the ecg left
     for the patient and sort them according to the ecg left*/
-    public List<EcgLimitDto> generateEcgLimitReport(ReportRequest reportRequest) {
+    public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-        Date fromDate = reportRequest.getFromDate();
-        Date toDate = reportRequest.getToDate();
-        String mrn = reportRequest.getMrn();
-        logger.info("FromDate ---{}", fromDate);
-        logger.info("ToDate  --{}", toDate);
-        List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
 
+        // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
+
+        List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(PlanStatus.Active, mrn);
         for (PatientConnection patConn : patientConnection) {
             EcgLimitDto ecgLimit = new EcgLimitDto();
             String firstName = patConn.getPatientProfile().getFirstName();

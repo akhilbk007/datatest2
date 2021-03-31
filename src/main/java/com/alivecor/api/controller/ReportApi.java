@@ -46,9 +46,12 @@ public class ReportApi {
 
     @PostMapping("/ecgLimit")
     public List<EcgLimitDto> generateEcgLimitreport( @RequestBody ReportRequest reportRequest) {
+        Date fromDate = reportRequest.getFromDate();
+        Date toDate = reportRequest.getToDate();
+        String mrn = reportRequest.getMrn();
         logger.info("FromDate ---{}", reportRequest.getFromDate());
         logger.info("ToDate  --{}", reportRequest.getToDate());
-        List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(reportRequest);
+        List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(mrn);
         return ecgLimitList;
     }
 
