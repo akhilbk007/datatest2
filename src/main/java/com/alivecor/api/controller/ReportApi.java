@@ -25,7 +25,6 @@ public class ReportApi {
 
     Logger logger = LoggerFactory.getLogger(ReportApi.class);
 
-
     @PostMapping("/ecg")
     public List<EcgReportDto> generateEcgReport( @RequestBody ReportRequest reportRequest) throws ParseException {
         logger.info("FromDate ---{}", reportRequest.getFromDate());
@@ -52,7 +51,5 @@ public class ReportApi {
         List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(reportRequest);
         return ecgLimitList;
     }
-
-
 
 }
