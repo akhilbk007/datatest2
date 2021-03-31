@@ -1,21 +1,24 @@
 package com.alivecor.data.service;
 
 import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.repo.EcgHistoryRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.dto.InterpretationDto;
 import com.alivecor.data.dto.request.ReportRequest;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
 import com.alivecor.utils.PlanStatus;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.lang.reflect.Type;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -71,6 +74,17 @@ public class ReportService {
             String patientFullName = firstName + " " + lastName;
             DateFormat format = new SimpleDateFormat("dd-MM-yyyy");
             Date dateOfBirth = format.parse(dob);
+            Type type = new TypeToken<InterpretationDto>() {
+            }.getType();
+            Gson gson = new Gson();
+
+            InterpretationDto interpretation = gson.fromJson(remarks, type);
+            String ecg_remarks;
+            if (interpretation != null) {
+                ecg_remarks = interpretation.getValue();
+            } else {
+                ecg_remarks = null;
+            }
 
             int age = getAge(dateOfBirth);
             logger.info("Age of the patient  ---{}", age);
@@ -78,12 +92,11 @@ public class ReportService {
             ecgReportDto.setPatientName(patientFullName);
             ecgReportDto.setMrn(uhid);
             ecgReportDto.setAge(age);
-            logger.info("DOB ---{}", dob);
             ecgReportDto.setPhone(phone);
             ecgReportDto.setPlan(plan);
             ecgReportDto.setEcgTakenDate(ecgTakenDate);
             ecgReportDto.setDeviceSerialNo(deviceSerial);
-            ecgReportDto.setInterpretation(remarks);
+            ecgReportDto.setInterpretation(ecg_remarks);
             ecgReportDto.setRespondedDate(responseDate);
 
             logger.info("EcgReport ---{}", ecgReportDto);
@@ -109,9 +122,6 @@ public class ReportService {
         String mrn = reportRequest.getMrn();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
-       /* fromDate = Utils.getDayStartTime(fromDate, 0);
-        toDate = Utils.getDayStartTime(toDate, 0);*/
-
         List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
         for (PatientConnection patConn : patientConnection) {
             PlanExpiryDto planExpiry = new PlanExpiryDto();
