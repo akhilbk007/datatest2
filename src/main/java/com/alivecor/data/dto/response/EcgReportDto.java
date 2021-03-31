@@ -12,7 +12,7 @@ public class EcgReportDto {
     private String lastName;*/
     private String patientName;
     private String mrn;
-    private int age;
+    private Integer age;
     private String phone;
     private String plan;
 
@@ -33,7 +33,7 @@ public class EcgReportDto {
 
     }
 
-    public EcgReportDto(String patientName, String mrn, int age, String phone, String plan, Date ecgTakenDate,
+    public EcgReportDto(String patientName, String mrn, Integer age, String phone, String plan, Date ecgTakenDate,
                         String deviceSerialNo, String interpretation, Date respondedDate) {
         this.patientName = patientName;
         this.mrn = mrn;
@@ -55,7 +55,7 @@ public class EcgReportDto {
         this.mrn = mrn;
     }
 
-    public int getAge() {
+    public Integer getAge() {
         return age;
     }
 
@@ -67,7 +67,7 @@ public class EcgReportDto {
         this.patientName = patientName;
     }
 
-    public void setAge(int age) {
+    public void setAge(Integer age) {
         this.age = age;
     }
 
