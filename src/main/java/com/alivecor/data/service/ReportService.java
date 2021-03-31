@@ -39,6 +39,9 @@ public class ReportService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    /* It is used to generate Ecg report of a patient
+     and sort them based upon the creation date of ecg*/
+
     public List<EcgReportDto> generateEcgReport(ReportRequest reportRequest) throws ParseException {
 
         Date fromDate = reportRequest.getFromDate();
@@ -72,7 +75,7 @@ public class ReportService {
             Date responseDate = (Date) obj[9];
 
             String patientFullName = firstName + " " + lastName;
-            DateFormat format = new SimpleDateFormat("dd-MM-yyyy");
+            DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
             Date dateOfBirth = format.parse(dob);
             Type type = new TypeToken<InterpretationDto>() {
             }.getType();
@@ -112,11 +115,11 @@ public class ReportService {
         return ecgReportList;
     }
 
-
+    /* It is used to generate plan expiry report for patient and sort
+    them based upon the endDate of plan */
     public List<PlanExpiryDto> generatePlanExpiryReport(ReportRequest reportRequest) {
 
         List<PlanExpiryDto> planExpiryDto = new ArrayList<>();
-
         Date fromDate = reportRequest.getFromDate();
         Date toDate = reportRequest.getToDate();
         String mrn = reportRequest.getMrn();
@@ -148,10 +151,11 @@ public class ReportService {
         return planExpiryDto;
     }
 
+    /*It is used to generate report based upon the ecg left
+    for the patient and sort them according to the ecg left*/
     public List<EcgLimitDto> generateEcgLimitReport(ReportRequest reportRequest) {
 
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-
         Date fromDate = reportRequest.getFromDate();
         Date toDate = reportRequest.getToDate();
         String mrn = reportRequest.getMrn();
@@ -204,6 +208,4 @@ public class ReportService {
         }
         return age;
     }
-
-
 }
