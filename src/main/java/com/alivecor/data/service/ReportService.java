@@ -53,7 +53,6 @@ public class ReportService {
         logger.info("ToDate  --{}", toDate);
 
         List<Object[]> data;
-
         if (StringUtils.hasLength(mrn)) {
             data = ecgHistoryRepo.fetchEcgReportByMrn(fromDate, toDate, mrn);
         } else {
@@ -73,39 +72,36 @@ public class ReportService {
             String deviceSerial = (String) obj[7];
             String remarks = (String) obj[8];
             Date responseDate = (Date) obj[9];
-
+            int age;
             String patientFullName = firstName + " " + lastName;
-            DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-            Date dateOfBirth = format.parse(dob);
+            if (dob != null) {
+                DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                Date dateOfBirth = format.parse(dob);
+                age = getAge(dateOfBirth);
+                ecgReportDto.setAge(age);
+                logger.info("Age of the patient  ---{}", age);
+            } else {
+                logger.info("Patient dob is not present --{}", dob);
+            }
             Type type = new TypeToken<InterpretationDto>() {
             }.getType();
             Gson gson = new Gson();
-
             InterpretationDto interpretation = gson.fromJson(remarks, type);
-            String ecg_remarks;
+            String ecg_remarks = null;
             if (interpretation != null) {
                 ecg_remarks = interpretation.getValue();
-            } else {
-                ecg_remarks = null;
             }
-
-            int age = getAge(dateOfBirth);
-            logger.info("Age of the patient  ---{}", age);
 
             ecgReportDto.setPatientName(patientFullName);
             ecgReportDto.setMrn(uhid);
-            ecgReportDto.setAge(age);
             ecgReportDto.setPhone(phone);
             ecgReportDto.setPlan(plan);
             ecgReportDto.setEcgTakenDate(ecgTakenDate);
             ecgReportDto.setDeviceSerialNo(deviceSerial);
             ecgReportDto.setInterpretation(ecg_remarks);
             ecgReportDto.setRespondedDate(responseDate);
-
             logger.info("EcgReport ---{}", ecgReportDto);
-
             ecgReportList.add(ecgReportDto);
-
         }
         Collections.sort(ecgReportList, new Comparator<EcgReportDto>() {
             public int compare(EcgReportDto m1, EcgReportDto m2) {
@@ -189,7 +185,6 @@ public class ReportService {
         return ecgLimitList;
 
     }
-
 
     public int getAge(Date dateOfBirth) {
         int age = 0;
