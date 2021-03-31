@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 
 
@@ -25,7 +26,7 @@ public class ReportApi {
     Logger logger = LoggerFactory.getLogger(ReportApi.class);
 
 
-    @GetMapping("/ecg")
+    @PostMapping("/ecg")
     public List<EcgReportDto> generateEcgReport( @RequestBody ReportRequest reportRequest) throws ParseException {
         logger.info("FromDate ---{}", reportRequest.getFromDate());
         logger.info("ToDate  --{}", reportRequest.getToDate());
@@ -35,7 +36,7 @@ public class ReportApi {
     }
 
 
-    @GetMapping("/plan")
+   @PostMapping("/plan")
     public List<PlanExpiryDto> generatePlanExpiryReport( @RequestBody ReportRequest reportRequest) {
         logger.info("FromDate ---{}", reportRequest.getFromDate());
         logger.info("ToDate  --{}", reportRequest.getToDate());
@@ -44,7 +45,7 @@ public class ReportApi {
         return planExpiryDto;
     }
 
-    @GetMapping("/ecgLimit")
+    @PostMapping("/ecgLimit")
     public List<EcgLimitDto> generateEcgLimitreport( @RequestBody ReportRequest reportRequest) {
         logger.info("FromDate ---{}", reportRequest.getFromDate());
         logger.info("ToDate  --{}", reportRequest.getToDate());
