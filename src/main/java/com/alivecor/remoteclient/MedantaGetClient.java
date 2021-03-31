@@ -1,5 +1,6 @@
 package com.alivecor.remoteclient;
 
+import com.alivecor.data.dto.InterpretationDto;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.exception.AlivecorException;
 import com.google.gson.Gson;
@@ -45,7 +46,7 @@ public class MedantaGetClient {
     @Value("${alivecor.isFixieUsed}")
     boolean isFixieUsed;
 
-    Type type = new TypeToken<MedantaPatientInfoDto>() {
+    Type type = new TypeToken<InterpretationDto>() {
     }.getType();
 
     public MedantaPatientInfoDto getPatient(String patientUhid) throws IOException {
