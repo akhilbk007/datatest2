@@ -1,6 +1,10 @@
 package com.alivecor.data.db.model;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 @Entity
 @Table(name = "email_template")
@@ -18,7 +22,18 @@ public class EmailTemplate {
     @Column(name = "is_active")
     private String isActive;
 
+    private String subject;
+
     public EmailTemplate() {
+    }
+
+    public EmailTemplate(Long id, String code, String template, String isActive,
+                         String subject) {
+        this.id = id;
+        this.code = code;
+        this.template = template;
+        this.isActive = isActive;
+        this.subject = subject;
     }
 
     public Long getId() {
@@ -53,6 +68,14 @@ public class EmailTemplate {
         this.isActive = isActive;
     }
 
+    public String getSubject() {
+        return subject;
+    }
+
+    public void setSubject(String subject) {
+        this.subject = subject;
+    }
+
     @Override
     public String toString() {
         return "EmailTemplate{" +
@@ -60,7 +83,7 @@ public class EmailTemplate {
             ", code='" + code + '\'' +
             ", template='" + template + '\'' +
             ", isActive='" + isActive + '\'' +
+            ", subject='" + subject + '\'' +
             '}';
     }
-
 }
