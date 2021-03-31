@@ -88,15 +88,20 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findByProfileAndStatus(PatientProfile patientProfile, PlanStatus planStatus);
 
 
-    @Query(value = "SELECT patientConnection " +
+   /* @Query(value = "SELECT patientConnection " +
             "FROM PatientConnection patientConnection " +
             "WHERE patientConnection.status = :planStatus " +
             "AND patientConnection.endDateTimestamp BETWEEN :fromDate AND :toDate "+
             "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
     List<PatientConnection> findActivePlans(Date fromDate, Date toDate, PlanStatus planStatus,String mrn);
+*/
 
-
-
+    @Query(value = "SELECT patientConnection " +
+            "FROM PatientConnection patientConnection " +
+            "WHERE patientConnection.status = :planStatus " +
+//            "AND patientConnection.endDateTimestamp BETWEEN :fromDate AND :toDate "+
+            "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
+    List<PatientConnection> findActivePlans(PlanStatus planStatus,String mrn);
 
     @Query(value = "SELECT patientConnection " +
             "FROM PatientConnection patientConnection " +
