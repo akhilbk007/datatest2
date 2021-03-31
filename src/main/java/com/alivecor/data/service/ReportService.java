@@ -1,21 +1,24 @@
 package com.alivecor.data.service;
 
 import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.repo.EcgHistoryRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.dto.InterpretationDto;
 import com.alivecor.data.dto.request.ReportRequest;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
 import com.alivecor.utils.PlanStatus;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.lang.reflect.Type;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -36,6 +39,9 @@ public class ReportService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
+    /* It is used to generate Ecg report of a patient
+     and sort them based upon the creation date of ecg*/
+
     public List<EcgReportDto> generateEcgReport(ReportRequest reportRequest) throws ParseException {
 
         Date fromDate = reportRequest.getFromDate();
@@ -47,7 +53,6 @@ public class ReportService {
         logger.info("ToDate  --{}", toDate);
 
         List<Object[]> data;
-
         if (StringUtils.hasLength(mrn)) {
             data = ecgHistoryRepo.fetchEcgReportByMrn(fromDate, toDate, mrn);
         } else {
@@ -67,29 +72,36 @@ public class ReportService {
             String deviceSerial = (String) obj[7];
             String remarks = (String) obj[8];
             Date responseDate = (Date) obj[9];
-
+            int age;
             String patientFullName = firstName + " " + lastName;
-            DateFormat format = new SimpleDateFormat("dd-MM-yyyy");
-            Date dateOfBirth = format.parse(dob);
-
-            int age = getAge(dateOfBirth);
-            logger.info("Age of the patient  ---{}", age);
+            if (dob != null) {
+                DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                Date dateOfBirth = format.parse(dob);
+                age = getAge(dateOfBirth);
+                ecgReportDto.setAge(age);
+                logger.info("Age of the patient  ---{}", age);
+            } else {
+                logger.info("Patient dob is not present --{}", dob);
+            }
+            Type type = new TypeToken<InterpretationDto>() {
+            }.getType();
+            Gson gson = new Gson();
+            InterpretationDto interpretation = gson.fromJson(remarks, type);
+            String ecg_remarks = null;
+            if (interpretation != null) {
+                ecg_remarks = interpretation.getValue();
+            }
 
             ecgReportDto.setPatientName(patientFullName);
             ecgReportDto.setMrn(uhid);
-            ecgReportDto.setAge(age);
-            logger.info("DOB ---{}", dob);
             ecgReportDto.setPhone(phone);
             ecgReportDto.setPlan(plan);
             ecgReportDto.setEcgTakenDate(ecgTakenDate);
             ecgReportDto.setDeviceSerialNo(deviceSerial);
-            ecgReportDto.setInterpretation(remarks);
+            ecgReportDto.setInterpretation(ecg_remarks);
             ecgReportDto.setRespondedDate(responseDate);
-
             logger.info("EcgReport ---{}", ecgReportDto);
-
             ecgReportList.add(ecgReportDto);
-
         }
         Collections.sort(ecgReportList, new Comparator<EcgReportDto>() {
             public int compare(EcgReportDto m1, EcgReportDto m2) {
@@ -99,19 +111,16 @@ public class ReportService {
         return ecgReportList;
     }
 
-
+    /* It is used to generate plan expiry report for patient and sort
+    them based upon the endDate of plan */
     public List<PlanExpiryDto> generatePlanExpiryReport(ReportRequest reportRequest) {
 
         List<PlanExpiryDto> planExpiryDto = new ArrayList<>();
-
         Date fromDate = reportRequest.getFromDate();
         Date toDate = reportRequest.getToDate();
         String mrn = reportRequest.getMrn();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
-       /* fromDate = Utils.getDayStartTime(fromDate, 0);
-        toDate = Utils.getDayStartTime(toDate, 0);*/
-
         List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
         for (PatientConnection patConn : patientConnection) {
             PlanExpiryDto planExpiry = new PlanExpiryDto();
@@ -138,10 +147,11 @@ public class ReportService {
         return planExpiryDto;
     }
 
+    /*It is used to generate report based upon the ecg left
+    for the patient and sort them according to the ecg left*/
     public List<EcgLimitDto> generateEcgLimitReport(ReportRequest reportRequest) {
 
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-
         Date fromDate = reportRequest.getFromDate();
         Date toDate = reportRequest.getToDate();
         String mrn = reportRequest.getMrn();
@@ -176,7 +186,6 @@ public class ReportService {
 
     }
 
-
     public int getAge(Date dateOfBirth) {
         int age = 0;
         Calendar born = Calendar.getInstance();
@@ -194,6 +203,4 @@ public class ReportService {
         }
         return age;
     }
-
-
 }

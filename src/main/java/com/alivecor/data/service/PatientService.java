@@ -352,7 +352,9 @@ public class PatientService {
                                 patConnCurrent = new PatientConnection();
                                 patConnCurrent.setPatientId(patientProfile.getPatientId());
                                 patConnCurrent.setStartDateTimestamp(Utils.convertUtcToIst(planRequest.getStartDateTimestamp()));
-                                patConnCurrent.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                if (connectionPlan.getDuration() != -1) {
+                                    patConnCurrent.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                }
                                 patConnCurrent.setEcgConsumed(planRequest.getEcgConsumed());
                                 patConnCurrent.setEcgLeft(planRequest.getEcgLeft());
                                 patConnCurrent.setPlan(connectionPlan);
@@ -401,7 +403,9 @@ public class PatientService {
                                     PatientConnection patConn = new PatientConnection();
                                     patConn.setPatientId(patientProfile.getPatientId());
                                     patConn.setStartDateTimestamp(Utils.convertUtcToIst(planRequest.getStartDateTimestamp()));
-                                    patConn.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                    if (connectionPlan.getDuration() != -1) {
+                                        patConn.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                    }
                                     patConn.setEcgConsumed(planRequest.getEcgConsumed());
                                     patConn.setEcgLeft(planRequest.getEcgLeft());
                                     patConn.setPlan(connectionPlan);
@@ -715,9 +719,9 @@ public class PatientService {
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
-        if (!isValid(patientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
-        }
+//        if (!isValid(patientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
+//            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
+//        }
     }
 
     private static boolean isValid(String value, String regex) {
@@ -746,8 +750,8 @@ public class PatientService {
         if (!StringUtils.hasLength(updatePatientRequest.getPhone())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Phone no can't be null or empty");
         }
-        if (!isValid(updatePatientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
-        }
+//        if (!isValid(updatePatientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
+//            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
+//        }
     }
 }
