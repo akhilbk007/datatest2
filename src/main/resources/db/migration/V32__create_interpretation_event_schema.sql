@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS interpretation_schema (
+CREATE TABLE IF NOT EXISTS interpretation_event (
        id SERIAL primary key,
        code character varying(20) not null,
        interpretation_value character varying(200),
