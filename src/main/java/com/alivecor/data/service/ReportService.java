@@ -5,11 +5,11 @@ import com.alivecor.data.db.repo.EcgHistoryRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.dto.InterpretationDto;
-import com.alivecor.data.dto.request.ReportRequest;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
 import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.slf4j.Logger;
@@ -23,12 +23,12 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportService {
 
     Logger logger = LoggerFactory.getLogger(ReportService.class);
-
 
     @Autowired
     private EcgHistoryRepo ecgHistoryRepo;
@@ -42,11 +42,7 @@ public class ReportService {
     /* It is used to generate Ecg report of a patient
      and sort them based upon the creation date of ecg*/
 
-    public List<EcgReportDto> generateEcgReport(ReportRequest reportRequest) throws ParseException {
-
-        Date fromDate = reportRequest.getFromDate();
-        Date toDate = reportRequest.getToDate();
-        String mrn = reportRequest.getMrn();
+    public List<EcgReportDto> generateEcgReport(Date fromDate, Date toDate, String mrn) throws ParseException {
 
         List<EcgReportDto> ecgReportList = new ArrayList<>();
         logger.info("FromDate ---{}", fromDate);
@@ -77,7 +73,7 @@ public class ReportService {
             if (dob != null) {
                 DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
                 Date dateOfBirth = format.parse(dob);
-                age = getAge(dateOfBirth);
+                age = Utils.getAge(dateOfBirth);
                 ecgReportDto.setAge(age);
                 logger.info("Age of the patient  ---{}", age);
             } else {
@@ -113,38 +109,17 @@ public class ReportService {
 
     /* It is used to generate plan expiry report for patient and sort
     them based upon the endDate of plan */
-    public List<PlanExpiryDto> generatePlanExpiryReport(ReportRequest reportRequest) {
+    public List<PlanExpiryDto> generatePlanExpiryReport(Date fromDate, Date toDate, String mrn) {
 
-        List<PlanExpiryDto> planExpiryDto = new ArrayList<>();
-        Date fromDate = reportRequest.getFromDate();
-        Date toDate = reportRequest.getToDate();
-        String mrn = reportRequest.getMrn();
+        List<PlanExpiryDto> planExpiryList = new ArrayList<>();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
         List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
-        for (PatientConnection patConn : patientConnection) {
-            PlanExpiryDto planExpiry = new PlanExpiryDto();
-            String firstName = patConn.getPatientProfile().getFirstName();
-            String lastName = patConn.getPatientProfile().getLastName();
-            String patientFullName = firstName + " " + lastName;
-            planExpiry.setName(patientFullName);
-            planExpiry.setMrn(patConn.getPatientProfile().getMrn());
-            planExpiry.setPhone(patConn.getPatientProfile().getPhone());
-            planExpiry.setEmail(patConn.getPatientProfile().getEmail());
-            planExpiry.setPlanStartDate(patConn.getStartDateTimestamp());
-            planExpiry.setPlanEndDate(patConn.getEndDateTimestamp());
-            planExpiryDto.add(planExpiry);
+        planExpiryList = patientConnection.stream().map(patConn -> {
+            return new PlanExpiryDto(patConn);
+        }).sorted(Comparator.comparing(PlanExpiryDto::getPlanEndDate)).collect(Collectors.toList());
 
-            logger.info("PlanExpiry ---{}", planExpiryDto);
-
-        }
-        Collections.sort(planExpiryDto, new Comparator<PlanExpiryDto>() {
-            public int compare(PlanExpiryDto m1, PlanExpiryDto m2) {
-                return m1.getPlanEndDate().compareTo(m2.getPlanEndDate());
-            }
-        });
-        logger.info("After sorting list ---{}", planExpiryDto);
-        return planExpiryDto;
+        return planExpiryList;
     }
 
     /*It is used to generate report based upon the ecg left
@@ -152,52 +127,13 @@ public class ReportService {
     public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-
         // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
 
         List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(PlanStatus.Active, mrn);
-        for (PatientConnection patConn : patientConnection) {
-            EcgLimitDto ecgLimit = new EcgLimitDto();
-            String firstName = patConn.getPatientProfile().getFirstName();
-            String lastName = patConn.getPatientProfile().getLastName();
-            String patientFullName = firstName + " " + lastName;
-            ecgLimit.setName(patientFullName);
-            ecgLimit.setMrn(patConn.getPatientProfile().getMrn());
-            ecgLimit.setPhone(patConn.getPatientProfile().getPhone());
-            ecgLimit.setEmail(patConn.getPatientProfile().getEmail());
-            ecgLimit.setExpiryDate(patConn.getEndDateTimestamp());
-            ecgLimit.setEcgLeft(patConn.getEcgLeft());
-            ecgLimit.setPlanName(patConn.getPlan().getName());
-            ecgLimit.setDuration(patConn.getPlan().getDuration());
-            ecgLimit.setMaxEcg(patConn.getPlan().getMaxEcg());
-            ecgLimitList.add(ecgLimit);
-
-        }
-        Collections.sort(ecgLimitList, new Comparator<EcgLimitDto>() {
-            public int compare(EcgLimitDto o1, EcgLimitDto o2) {
-                return o1.getEcgLeft() - o2.getEcgLeft();
-            }
-        });
-
+        ecgLimitList = patientConnection.stream().map(patConn -> {
+            return new EcgLimitDto(patConn);
+        }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft)).
+                collect(Collectors.toList());
         return ecgLimitList;
-
-    }
-
-    public int getAge(Date dateOfBirth) {
-        int age = 0;
-        Calendar born = Calendar.getInstance();
-        Calendar now = Calendar.getInstance();
-        if (dateOfBirth != null) {
-            now.setTime(new Date());
-            born.setTime(dateOfBirth);
-            if (born.after(now)) {
-                throw new IllegalArgumentException("Can't be born in the future");
-            }
-            age = now.get(Calendar.YEAR) - born.get(Calendar.YEAR);
-            if (now.get(Calendar.DAY_OF_YEAR) < born.get(Calendar.DAY_OF_YEAR)) {
-                age -= 1;
-            }
-        }
-        return age;
     }
 }
