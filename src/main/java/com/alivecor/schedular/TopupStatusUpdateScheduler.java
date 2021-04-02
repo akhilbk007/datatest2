@@ -29,7 +29,7 @@ public class TopupStatusUpdateScheduler {
     PatientConnectionRepo patientConnectionRepo;
 
     //@PostConstruct
-    @Scheduled(cron = "0 10 00 * * ?")
+    @Scheduled(cron = "0 10 00 * * ?", zone = "Asia/Kolkata")
     public void start() {
         try {
             Date currentDate = new Date();
