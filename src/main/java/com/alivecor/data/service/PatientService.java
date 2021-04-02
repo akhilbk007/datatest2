@@ -713,6 +713,10 @@ public class PatientService {
 //        if (!isValid(patientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
 //            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
 //        }
+        if (patientRequest.getEndDateTimestamp() == null || patientRequest.getStartDateTimestamp() == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                    "Date parameters are mandatory for creating patient");
+        }
     }
 
     private static boolean isValid(String value, String regex) {
@@ -728,6 +732,10 @@ public class PatientService {
         }
         if (!StringUtils.hasLength(planRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
+        }
+        if (planRequest.getStartDateTimestamp() == null || planRequest.getEndDateTimestamp() == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                    "Date parameters are mandatory for adding plan");
         }
     }
 
