@@ -2,12 +2,16 @@
 package com.alivecor.api.controller;
 
 
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.TopupPlan;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
 import com.alivecor.data.dto.request.CreatePatientRequest;
 import com.alivecor.data.dto.request.UpdatePatientRequest;
 import com.alivecor.data.dto.resource.PatientResource;
+import com.alivecor.data.dto.response.ConnectionDto;
 import com.alivecor.data.service.PatientService;
+import org.modelmapper.TypeToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +20,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.text.ParseException;
+import java.util.List;
 
 @CrossOrigin
 @RestController
@@ -65,5 +71,10 @@ public class PatientApi {
         patientService.addPlan(planRequest);
     }
 
+    @GetMapping(value = "/topplan")
+    public List<TopupPlan> getAllPlan() {
+        List<TopupPlan> topupPlan = patientService.findAll();
+        return topupPlan;
+    }
 }
 
