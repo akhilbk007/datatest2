@@ -156,16 +156,17 @@ InterpretationService {
 
                                 String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
 
-                                if (template != null) {
+                                if (template != null && emailTemplate.getSubject() != null) {
                                     String message = emailTemplate.getTemplate().replace("__name__",
                                         patientFullName);
                                     String ccEmail = null;
+                                    String subject = emailTemplate.getSubject();
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();
                                     mandrillMessage.setHtml(message);
-                                    emailService.sendEmail(email, ccEmail, mandrillMessage, emailTemplate.getSubject());
+                                    emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
                                     if (isEnableForOps) {
-                                        emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, emailTemplate.getSubject());
+                                        emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, subject);
                                     }
                                 }
                             }

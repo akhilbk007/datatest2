@@ -10,7 +10,7 @@ import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.service.EmailService;
 import com.alivecor.data.service.SmsService;
-import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.Constants;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
@@ -114,10 +114,11 @@ public class NotificationScheduler {
             String lastName = patConnection.getPatientProfile().getLastName() != null ? patConnection.getPatientProfile().getLastName() : "";
             String patientFullName = firstName + " " + lastName;
             String ccEmail = "";
+            String alertCode = Constants.ALERT_CODE;
 
             if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsSms())) {
                 if (mobileNo != null) {
-                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
+                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(alertCode);
                     if (smsTemplate != null) {
                         String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
                         smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
@@ -127,17 +128,16 @@ public class NotificationScheduler {
 
             if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
                 if (email != null) {
-                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
+                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
                     String template = emailTemplate.getTemplate();
-                    if (template != null) {
+                    if (template != null && emailTemplate.getSubject() != null) {
                         String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
+                        String subject = emailTemplate.getSubject();
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
-                        emailService.sendEmail(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
-                            .getMailSubject());
+                        emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
                         if (isEnableForOps) {
-                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                                ALERT.getMailSubject());
+                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
                         }
                     }
                 }
