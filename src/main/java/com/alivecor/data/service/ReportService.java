@@ -23,12 +23,12 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportService {
 
     Logger logger = LoggerFactory.getLogger(ReportService.class);
-
 
     @Autowired
     private EcgHistoryRepo ecgHistoryRepo;
@@ -152,35 +152,42 @@ public class ReportService {
     public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-
         // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
 
         List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(PlanStatus.Active, mrn);
-        for (PatientConnection patConn : patientConnection) {
-            EcgLimitDto ecgLimit = new EcgLimitDto();
-            String firstName = patConn.getPatientProfile().getFirstName();
-            String lastName = patConn.getPatientProfile().getLastName();
-            String patientFullName = firstName + " " + lastName;
-            ecgLimit.setName(patientFullName);
-            ecgLimit.setMrn(patConn.getPatientProfile().getMrn());
-            ecgLimit.setPhone(patConn.getPatientProfile().getPhone());
-            ecgLimit.setEmail(patConn.getPatientProfile().getEmail());
-            ecgLimit.setExpiryDate(patConn.getEndDateTimestamp());
-            ecgLimit.setEcgLeft(patConn.getEcgLeft());
-            ecgLimit.setPlanName(patConn.getPlan().getName());
-            ecgLimit.setDuration(patConn.getPlan().getDuration());
-            ecgLimit.setMaxEcg(patConn.getPlan().getMaxEcg());
-            ecgLimitList.add(ecgLimit);
 
-        }
-        Collections.sort(ecgLimitList, new Comparator<EcgLimitDto>() {
-            public int compare(EcgLimitDto o1, EcgLimitDto o2) {
-                return o1.getEcgLeft() - o2.getEcgLeft();
-            }
-        });
+        ecgLimitList = patientConnection.stream().map(patConn -> {
+            return new EcgLimitDto(patConn);
+        }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft)).
+            //        }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft).reversed()).
+                collect(Collectors.toList());
+//            .sort(Comparator.comparing(EcgLimitDto::getEcgLeft));
 
+
+////        for (PatientConnection patConn : patientConnection) {\
+//        patientConnection.forEach(patConn -> {
+//            EcgLimitDto ecgLimit = new EcgLimitDto();
+//            String firstName = patConn.getPatientProfile().getFirstName();
+//            String lastName = patConn.getPatientProfile().getLastName();
+//            String patientFullName = firstName + " " + lastName;
+//            ecgLimit.setName(patientFullName);
+//            ecgLimit.setMrn(patConn.getPatientProfile().getMrn());
+//            ecgLimit.setPhone(patConn.getPatientProfile().getPhone());
+//            ecgLimit.setEmail(patConn.getPatientProfile().getEmail());
+//            ecgLimit.setExpiryDate(patConn.getEndDateTimestamp());
+//            ecgLimit.setEcgLeft(patConn.getEcgLeft());
+//            ecgLimit.setPlanName(patConn.getPlan().getName());
+//            ecgLimit.setDuration(patConn.getPlan().getDuration());
+//            ecgLimit.setMaxEcg(patConn.getPlan().getMaxEcg());
+//            ecgLimitList.add(ecgLimit);
+//        });
+////        }
+//        Collections.sort(ecgLimitList, new Comparator<EcgLimitDto>() {
+//            public int compare(EcgLimitDto o1, EcgLimitDto o2) {
+//                return o1.getEcgLeft() - o2.getEcgLeft();
+//            }
+//        });
         return ecgLimitList;
-
     }
 
     public int getAge(Date dateOfBirth) {
