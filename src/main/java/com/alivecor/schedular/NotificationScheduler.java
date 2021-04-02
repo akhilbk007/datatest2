@@ -58,7 +58,7 @@ public class NotificationScheduler {
 
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    @Scheduled(cron = "0 16 13 * * ?")
+    @Scheduled(cron = "0 20 13 * * ?", zone = "Asia/Kolkata")
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
         Calendar calendar = Calendar.getInstance();
