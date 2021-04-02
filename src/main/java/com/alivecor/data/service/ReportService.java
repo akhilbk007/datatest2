@@ -10,6 +10,7 @@ import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
 import com.alivecor.utils.PlanStatus;
+import com.alivecor.utils.Utils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.slf4j.Logger;
@@ -77,7 +78,7 @@ public class ReportService {
             if (dob != null) {
                 DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
                 Date dateOfBirth = format.parse(dob);
-                age = getAge(dateOfBirth);
+                age = Utils.getAge(dateOfBirth);
                 ecgReportDto.setAge(age);
                 logger.info("Age of the patient  ---{}", age);
             } else {
@@ -159,8 +160,8 @@ public class ReportService {
         ecgLimitList = patientConnection.stream().map(patConn -> {
             return new EcgLimitDto(patConn);
         }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft)).
-            //        }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft).reversed()).
-                collect(Collectors.toList());
+                //        }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft).reversed()).
+                        collect(Collectors.toList());
 //            .sort(Comparator.comparing(EcgLimitDto::getEcgLeft));
 
 
@@ -188,23 +189,5 @@ public class ReportService {
 //            }
 //        });
         return ecgLimitList;
-    }
-
-    public int getAge(Date dateOfBirth) {
-        int age = 0;
-        Calendar born = Calendar.getInstance();
-        Calendar now = Calendar.getInstance();
-        if (dateOfBirth != null) {
-            now.setTime(new Date());
-            born.setTime(dateOfBirth);
-            if (born.after(now)) {
-                throw new IllegalArgumentException("Can't be born in the future");
-            }
-            age = now.get(Calendar.YEAR) - born.get(Calendar.YEAR);
-            if (now.get(Calendar.DAY_OF_YEAR) < born.get(Calendar.DAY_OF_YEAR)) {
-                age -= 1;
-            }
-        }
-        return age;
     }
 }
