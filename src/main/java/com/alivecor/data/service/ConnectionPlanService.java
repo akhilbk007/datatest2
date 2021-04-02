@@ -29,13 +29,4 @@ public class ConnectionPlanService {
         return connectionPlanRepo.findByconnectionCode(code);
     }
 
-  /*  @GetMapping(value = "/all-plan")
-    public List<ConnectionDto> getAllPlan() {
-        List<ConnectionPlan> connectionPlan = connectionPlanService.findAll();
-        logger.info("Connection plan --->" + connectionPlan);
-        Type listType = new TypeToken<List<ConnectionDto>>() {}.getType();
-        List<ConnectionDto> connectionDto = modelMapper.map(connectionPlan, listType);
-        return connectionDto;
-    }*/
-
 }

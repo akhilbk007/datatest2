@@ -1,9 +1,9 @@
 package com.alivecor.data.db.model;
 
-import javax.persistence.Column;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import javax.persistence.*;
 
+@Entity
+@Table(name = "topup_plan")
 public class TopupPlan {
 
     @Id
@@ -13,8 +13,8 @@ public class TopupPlan {
     @Column(name = "max_ecg")
     private Integer maxEcg;
 
-    @Column(name = "duration")
-    private Integer duration;
+    @Column(name = "validity")
+    private Integer validity;
 
     @Column(name = "name")
     private String name;
@@ -38,12 +38,12 @@ public class TopupPlan {
         this.maxEcg = maxEcg;
     }
 
-    public Integer getDuration() {
-        return duration;
+    public Integer getValidity() {
+        return validity;
     }
 
-    public void setDuration(Integer duration) {
-        this.duration = duration;
+    public void setValidity(Integer validity) {
+        this.validity = validity;
     }
 
     public String getName() {
@@ -67,7 +67,7 @@ public class TopupPlan {
         return "TopupPlan{" +
                 "id=" + id +
                 ", maxEcg=" + maxEcg +
-                ", duration=" + duration +
+                ", duration=" + validity +
                 ", name='" + name + '\'' +
                 ", isActive=" + isActive +
                 '}';
