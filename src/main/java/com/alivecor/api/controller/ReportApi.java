@@ -1,5 +1,6 @@
-package com.alivecor.api.controller;
+/*This class is used to generate all the required reports for the patients*/
 
+package com.alivecor.api.controller;
 
 import com.alivecor.data.dto.request.ReportRequest;
 import com.alivecor.data.dto.response.EcgLimitDto;
@@ -22,40 +23,52 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/report/")
 public class ReportApi {
-
     @Autowired
     private ReportService reportService;
 
     Logger logger = LoggerFactory.getLogger(ReportApi.class);
 
+    /*This api is used to generate ecg report for a single patient  or multiple patients*/
     @PostMapping("ecg")
-    public List<EcgReportDto> generateEcgReport(@RequestBody ReportRequest reportRequest) throws ParseException {
-        logger.info("FromDate ---{}", reportRequest.getFromDate());
-        logger.info("ToDate  --{}", reportRequest.getToDate());
-        if (reportRequest.getFromDate() == null || reportRequest.getToDate() == null) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
-                "FromDate, ToDate or both missing. ");
-        }
-        List<EcgReportDto> ecgReportDtoList = reportService.generateEcgReport(reportRequest);
-        return ecgReportDtoList;
-    }
-
-    @PostMapping("plan")
-    public List<PlanExpiryDto> generatePlanExpiryReport(@RequestBody ReportRequest reportRequest) {
-        logger.info("FromDate ---{}", reportRequest.getFromDate());
-        logger.info("ToDate  --{}", reportRequest.getToDate());
-
-        List<PlanExpiryDto> planExpiryDto = reportService.generatePlanExpiryReport(reportRequest);
-        return planExpiryDto;
-    }
-
-    @PostMapping("ecgLimit")
-    public List<EcgLimitDto> generateEcgLimitreport(@RequestBody ReportRequest reportRequest) {
+    public List<EcgReportDto> ecgReport(@RequestBody ReportRequest reportRequest) throws ParseException {
         Date fromDate = reportRequest.getFromDate();
         Date toDate = reportRequest.getToDate();
         String mrn = reportRequest.getMrn();
-        logger.info("FromDate ---{}", reportRequest.getFromDate());
-        logger.info("ToDate  --{}", reportRequest.getToDate());
+        logger.info("EcgReport ---{}", fromDate, toDate, mrn);
+        if (fromDate == null || toDate == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                    "Date parameters are mandatory for ecg report");
+        }
+        List<EcgReportDto> ecgReportDtoList = reportService.generateEcgReport(fromDate, toDate, mrn);
+        return ecgReportDtoList;
+    }
+
+    /*This api is used to generate plan expiry report for  single patient
+    or a multiple patient based upon the end date of the given plan*/
+    @PostMapping("plan")
+    public List<PlanExpiryDto> planExpiryReport(@RequestBody ReportRequest reportRequest) {
+
+        Date fromDate = reportRequest.getFromDate();
+        Date toDate = reportRequest.getToDate();
+        String mrn = reportRequest.getMrn();
+        logger.info("PlanExpiryReport ---{}", fromDate, toDate, mrn);
+        if (fromDate == null || toDate == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                    "Date parameters is mandatory for plan expiry report ");
+        }
+
+        List<PlanExpiryDto> planExpiryDto = reportService.generatePlanExpiryReport(fromDate, toDate, mrn);
+        return planExpiryDto;
+    }
+
+    /*This api is used to generate ecgLimitReport for  single patient or multiple
+     patient and displays number of ecg left in the current plan*/
+    @PostMapping("ecgLimit")
+    public List<EcgLimitDto> ecgLimitReport(@RequestBody ReportRequest reportRequest) {
+        Date fromDate = reportRequest.getFromDate();
+        Date toDate = reportRequest.getToDate();
+        String mrn = reportRequest.getMrn();
+        logger.info("EcgLimitReport ---{}", fromDate, toDate, mrn);
         List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(mrn);
         return ecgLimitList;
     }

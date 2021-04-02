@@ -1,5 +1,6 @@
 package com.alivecor.data.dto.response;
 
+import com.alivecor.data.db.model.PatientConnection;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import javax.persistence.Temporal;
@@ -30,6 +31,18 @@ public class PlanExpiryDto {
         this.email = email;
         this.planStartDate = planStartDate;
         this.planEndDate = planEndDate;
+    }
+
+    public PlanExpiryDto(PatientConnection patConn) {
+        String firstName = patConn.getPatientProfile().getFirstName();
+        String lastName = patConn.getPatientProfile().getLastName();
+        String patientFullName = firstName + " " + lastName;
+        this.name = patientFullName;
+        this.mrn = patConn.getPatientProfile().getMrn();
+        this.phone = patConn.getPatientProfile().getPhone();
+        this.email = patConn.getPatientProfile().getEmail();
+        this.planStartDate = patConn.getStartDateTimestamp();
+        this.planEndDate = patConn.getEndDateTimestamp();
     }
 
 
