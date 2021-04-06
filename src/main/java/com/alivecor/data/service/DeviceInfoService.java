@@ -11,6 +11,11 @@ public class DeviceInfoService {
     @Autowired
     private GetClient getClient;
 
+    /**
+     *
+     * @param recordingId
+     * @return - returns the device serial number
+     */
     public DeviceInfoDto getDeviceInfoDto(String recordingId) {
 
         return getClient.getDeviceInfo(recordingId);

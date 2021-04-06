@@ -30,6 +30,12 @@ public class WebhookApi {
     @Autowired
     private InterpretationService interpretationService;
 
+    /**
+     * This api is used to handle the webhook event - ParticipantConnected,NewRecording,NewVendorSpecificInterpretation
+     *
+     * @param request
+     * @throws IOException
+     */
     @PostMapping("/")
     public void callWebhhook(@RequestBody Map<String, String> request) throws IOException {
 
@@ -37,7 +43,7 @@ public class WebhookApi {
 
         String eventTypeValue = request.get("eventType");
         EventType eventType = EventType.getEnumByValue(eventTypeValue);
-        
+
         switch (eventType) {
             case PARTICIPANT_CONNECTED:
                 patientConnectionService.savePatientConnection(request);

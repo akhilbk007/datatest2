@@ -39,11 +39,19 @@ public class ReportService {
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
-    /* It is used to generate Ecg report of a patient
-     and sort them based upon the creation date of ecg*/
-
+    /**
+     * It is used to generate Ecg report of single or multiple patient
+     * and sort them based upon the creation date of ecg
+     *
+     * @param fromDate
+     * @param toDate
+     * @param mrn
+     * @return - List<EcgReportDto>
+     * @throws ParseException
+     */
     public List<EcgReportDto> generateEcgReport(Date fromDate, Date toDate, String mrn) throws ParseException {
 
+        logger.info("Generate EcgReport triggered --{}", fromDate, toDate, mrn);
         List<EcgReportDto> ecgReportList = new ArrayList<>();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
@@ -107,10 +115,17 @@ public class ReportService {
         return ecgReportList;
     }
 
-    /* It is used to generate plan expiry report for patient and sort
-    them based upon the endDate of plan */
+    /**
+     * Plan expiry report for  single
+     * or a multiple patient and sort them  based upon the end date of the given plan
+     *
+     * @param fromDate
+     * @param toDate
+     * @param mrn
+     * @return - List<PlanExpiryDto>
+     */
     public List<PlanExpiryDto> generatePlanExpiryReport(Date fromDate, Date toDate, String mrn) {
-
+        logger.info("Generate planExpiryReport triggered --{}", fromDate, toDate, mrn);
         List<PlanExpiryDto> planExpiryList = new ArrayList<>();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
@@ -122,10 +137,17 @@ public class ReportService {
         return planExpiryList;
     }
 
-    /*It is used to generate report based upon the ecg left
-    for the patient and sort them according to the ecg left*/
+
+    /**
+     * EcgLimitReport for single or multiple patient and sort them based
+     * upon number of ecg left for a patient
+     *
+     * @param mrn
+     * @return - List<EcgLimitDto>
+     */
     public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
+        logger.info("Generate EcgLimitReport triggered --{}", mrn);
         List<EcgLimitDto> ecgLimitList = new ArrayList<>();
         // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
 
