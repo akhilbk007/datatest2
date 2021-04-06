@@ -26,6 +26,11 @@ public class EmailService {
     MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
 
 
+    /**
+     * This function is used for sending email
+     *
+     * @param toEmail ,ccEmail ,message,subject
+     */
     public void sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
         message.setSubject(subject);
         message.setHtml(message.getHtml());

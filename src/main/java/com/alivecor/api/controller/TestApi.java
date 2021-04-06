@@ -1,3 +1,6 @@
+/**
+ * This is class is used for testing purpose
+ */
 package com.alivecor.api.controller;
 
 import com.alivecor.data.dto.DeviceInfoDto;

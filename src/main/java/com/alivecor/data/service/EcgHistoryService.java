@@ -1,18 +1,7 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.AlertsConfig;
-import com.alivecor.data.db.model.ConnectionPlan;
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientProfile;
-import com.alivecor.data.db.model.SmsTemplate;
-import com.alivecor.data.db.repo.AlertsConfigRepo;
-import com.alivecor.data.db.repo.EcgHistoryRepo;
-import com.alivecor.data.db.repo.EmailTemplateRepo;
-import com.alivecor.data.db.repo.PatientConnectionRepo;
-import com.alivecor.data.db.repo.PatientProfileRepo;
-import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
@@ -78,10 +67,13 @@ public class EcgHistoryService {
     }
 
 
-    /*
-    Save ECG details in daffodil DB and
-    Send sms and email whenever new recording webhook has been triggered
-    */
+    /**
+     * Save ECG details in daffodil DB and
+     * Send sms and email whenever new recording webhook has been triggered
+     *
+     * @param request
+     * @throws IOException
+     */
     @Transactional
     public void saveEcgHistory(Map<String, String> request) throws IOException {
 
@@ -96,7 +88,7 @@ public class EcgHistoryService {
             List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
             Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId,
-                PlanStatus.Active);
+                    PlanStatus.Active);
             if (patientConnection.isPresent()) {
                 int ecgConsumed = patientConnection.get().getEcgConsumed() + 1;
                 int ecgLeft = patientConnection.get().getEcgLeft() - 1;
@@ -109,7 +101,7 @@ public class EcgHistoryService {
                     patientConnectionRepo.save(patientConnection.get());
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in saving patientConnection");
+                            "database constraint violation", "database constraint violation in saving patientConnection");
                 }
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
@@ -134,7 +126,7 @@ public class EcgHistoryService {
                     ecgHistoryRepo.save(ecgHistory);
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                        "database constraint violation", "database constraint violation in saving ecgHistory");
+                            "database constraint violation", "database constraint violation in saving ecgHistory");
                 }
 
                 Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
@@ -168,6 +160,7 @@ public class EcgHistoryService {
                     /**
                      * Fetch patient data and set it in variables for further use
                      */
+
                     String mobileNo = patientProfile.getPhone();
                     String email = patientProfile.getEmail();
                     String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
@@ -212,7 +205,7 @@ public class EcgHistoryService {
                         if (email != null && patientProfile.getIsEmail()) {
                             EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(alertCode);
                             if (alertEmailTemplate != null && alertEmailTemplate.getTemplate() != null
-                                && alertEmailTemplate.getSubject() != null) {
+                                    && alertEmailTemplate.getSubject() != null) {
                                 String message = alertEmailTemplate.getTemplate().replace("__name__", patientFullName);
                                 String subject = alertEmailTemplate.getSubject();
                                 MandrillMessage mandrillMessage = new MandrillMessage();
