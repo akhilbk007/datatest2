@@ -79,7 +79,9 @@ public class PatientService {
     }
 
     /**
-     * Fetch patient from Medanta based upon the given uhid
+     * @param patientUhid
+     * @return - Fetch patient from Medanta based upon the given uhid
+     * @throws IOException
      */
     public MedantaPatientInfoDto searchPatient(String patientUhid) throws IOException {
         if (patientUhid.length() == 10) {
@@ -92,9 +94,10 @@ public class PatientService {
 
     }
 
-
     /**
-     * Fetch existing patient from Daffodil DB
+     * @param mrn
+     * @return - Fetch existing patient from Daffodil DB
+     * @throws ParseException
      */
     public PatientResource fetchPatient(String mrn) throws ParseException {
 
@@ -142,6 +145,7 @@ public class PatientService {
 
     /**
      * Deactivate patient and marks the current plan expire
+     * @param uhid
      */
     @Transactional
     public void disconnectPatient(String uhid) {
@@ -195,9 +199,10 @@ public class PatientService {
         }
     }
 
-
-    /*
+    /**
      * Create patient in Kpro, mobile , Daffodil DB
+     * @param patientRequest
+     * @throws ParseException
      */
     @Transactional
     public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
@@ -316,8 +321,9 @@ public class PatientService {
         }
     }
 
-    /*
-     * Update Daffodil DB with the added plan
+    /**
+     * @param planRequest
+     * @throws ParseException Update Daffodil DB with the added plan
      */
     @Transactional
     public void addPlan(AddPlanRequest planRequest) throws ParseException {
@@ -437,9 +443,10 @@ public class PatientService {
         }
     }
 
-
     /**
-     * Updates the patient details , plans & topup
+     * @param mrn
+     * @param patient
+     * @throws ParseException Updates the patient details , plans & topup
      */
     public void updatePatient(String mrn, UpdatePatientRequest patient) throws ParseException {
 
@@ -627,6 +634,9 @@ public class PatientService {
         return date;
     }
 
+    /**
+     * @return - returns details of the currently logged in user
+     */
     private User getUser() {
         String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         logger.info("Details inside user object-->{} ", email);
@@ -743,8 +753,5 @@ public class PatientService {
         }
     }
 
-    public List<TopupPlan> findAll() {
-        List<TopupPlan> topupPlanList = topupPlanRepo.findByIsActive(true);
-        return topupPlanList;
-    }
+
 }

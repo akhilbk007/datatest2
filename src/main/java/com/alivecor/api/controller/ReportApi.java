@@ -28,7 +28,14 @@ public class ReportApi {
 
     Logger logger = LoggerFactory.getLogger(ReportApi.class);
 
-    /*This api is used to generate ecg report for a single patient  or multiple patients*/
+
+    /**
+     * This api is used to generate ecg report for a single patient  or multiple patients
+     *
+     * @param reportRequest
+     * @return - List<EcgReport>
+     * @throws ParseException
+     */
     @PostMapping("ecg")
     public List<EcgReportDto> ecgReport(@RequestBody ReportRequest reportRequest) throws ParseException {
         Date fromDate = reportRequest.getFromDate();
@@ -43,8 +50,14 @@ public class ReportApi {
         return ecgReportDtoList;
     }
 
-    /*This api is used to generate plan expiry report for  single patient
-    or a multiple patient based upon the end date of the given plan*/
+
+    /**
+     * This api is used to generate plan expiry report for  single patient
+     * or a multiple patient based upon the end date of the given plan
+     *
+     * @param reportRequest
+     * @return - List<PlanExpiryDto>
+     */
     @PostMapping("plan")
     public List<PlanExpiryDto> planExpiryReport(@RequestBody ReportRequest reportRequest) {
 
@@ -61,8 +74,13 @@ public class ReportApi {
         return planExpiryDto;
     }
 
-    /*This api is used to generate ecgLimitReport for  single patient or multiple
-     patient and displays number of ecg left in the current plan*/
+    /**
+     * This api is used to generate ecgLimitReport for  single patient or multiple
+     * patient and displays number of ecg left in the current plan
+     *
+     * @param reportRequest
+     * @return - List<EcgLimitDto>
+     */
     @PostMapping("ecgLimit")
     public List<EcgLimitDto> ecgLimitReport(@RequestBody ReportRequest reportRequest) {
         Date fromDate = reportRequest.getFromDate();

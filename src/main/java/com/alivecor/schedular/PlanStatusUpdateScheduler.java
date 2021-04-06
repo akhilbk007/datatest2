@@ -1,4 +1,7 @@
-
+/**
+ * This Scheduler is used to mark the status of the
+ * plan as Active & Expire based upon the plan startDate and endDate
+ */
 package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
@@ -35,6 +38,9 @@ public class PlanStatusUpdateScheduler {
         logger.info(" Scheduler Ended At -->{}", dateFormat.format(new Date()));
     }
 
+    /**
+     * Mark the plan status as expire if the plan endDate is one day less then the currentDate
+     */
     public void findAndUpdateActivePlan() {
         Date currentDate = Utils.getDayStartTime(new Date(), 0);
         Date endDate = Utils.getDayStartTime(new Date(), -1);
@@ -64,6 +70,9 @@ public class PlanStatusUpdateScheduler {
         logger.info("Making Future plan as Active");
     }
 
+    /**
+     * Mark the plan status as Active if the startDate of the future plan is same as the currentDate
+     */
     public void findAndUpdateFuturePlan() {
 
         Date startDate = Utils.getDayStartTime(new Date(), 0);

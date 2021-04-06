@@ -1,17 +1,7 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.Interpretation;
-import com.alivecor.data.db.model.InterpretationEvent;
-import com.alivecor.data.db.model.PatientProfile;
-import com.alivecor.data.db.model.SmsTemplate;
-import com.alivecor.data.db.repo.EcgHistoryRepo;
-import com.alivecor.data.db.repo.EmailTemplateRepo;
-import com.alivecor.data.db.repo.InterpretationEventRepo;
-import com.alivecor.data.db.repo.InterpretationRepo;
-import com.alivecor.data.db.repo.PatientProfileRepo;
-import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
@@ -74,7 +64,12 @@ InterpretationService {
     /**
      * Save interpretation details and
      * Send sms and email based on interpretation
+     * <<<<<<< HEAD
+     *
+     * @param request
+     * @throws IOException
      */
+
     @Transactional
     public void saveInterpretation(Map<String, String> request) throws IOException {
 
@@ -102,8 +97,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving interpretation");
+                                "database constraint violation", "database constraint violation in " +
+                                "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -138,6 +133,7 @@ InterpretationService {
                             /*
                              * Fetch patient data and set it in variables for further use
                              */
+
                             String mobileNo = patientProfile.getPhone();
                             String email = patientProfile.getEmail();
                             String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
@@ -152,7 +148,7 @@ InterpretationService {
 
                                 if (template != null && emailTemplate.getSubject() != null) {
                                     String message = emailTemplate.getTemplate().replace("__name__",
-                                        patientFullName);
+                                            patientFullName);
                                     String ccEmail = null;
                                     String subject = emailTemplate.getSubject();
 
@@ -170,7 +166,7 @@ InterpretationService {
                                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                        patientFullName);
+                                            patientFullName);
                                     smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                 }
                             }
@@ -198,6 +194,8 @@ InterpretationService {
     }
 
     //TODO : Apply caching
+
+
     private List<InterpretationEvent> findAllInterpretationEvents() {
         return interpretationEventRepo.findAll();
     }
