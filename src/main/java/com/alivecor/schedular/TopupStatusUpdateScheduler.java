@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.util.Calendar;
 import java.util.Date;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -28,14 +27,13 @@ public class TopupStatusUpdateScheduler {
     @Autowired
     PatientConnectionRepo patientConnectionRepo;
 
-    //@PostConstruct
-    @Scheduled(cron = "0 10 00 * * ?")
+    @Scheduled(cron = "0 10 00 * * ?", zone = "Asia/Kolkata")
     public void start() {
         try {
             Date currentDate = new Date();
-            Date startDate = updateDate(currentDate, -1);
-            Date endDate = updateDate(currentDate, 0);
-            Date date = Utils.getISTDate();
+            Date startDate = Utils.getDayStartTime(currentDate, -1);
+            Date endDate = Utils.getDayStartTime(currentDate, 0);
+            Date date = new Date();
             logger.info("date---->{}", date);
             logger.info("Start method called at time currentDate--->{}, endDate---->{}, startDate: {}", currentDate,
                 endDate, startDate);
@@ -93,19 +91,5 @@ public class TopupStatusUpdateScheduler {
             );
         }
         return sumPrevTopUp.get();
-    }
-
-    private Date updateDate(Date dt, int days) {
-        Date date = new Date();
-        Calendar c = Calendar.getInstance();
-        c.setTime(dt);
-        c.set(Calendar.HOUR_OF_DAY, 0);
-        c.set(Calendar.MINUTE, 0);
-        c.set(Calendar.SECOND, 0);
-        c.set(Calendar.MILLISECOND, 0);
-        c.set(Calendar.HOUR_OF_DAY, 0);
-        c.add(Calendar.DATE, days);
-        date = c.getTime();
-        return date;
     }
 }

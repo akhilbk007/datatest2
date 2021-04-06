@@ -1,6 +1,6 @@
 package com.alivecor.remoteclient;
 
-import com.alivecor.data.db.dto.Ecg;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.ApiKeyDto;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
@@ -70,14 +70,14 @@ public class GetClient {
 
 
     public DeviceInfoDto getDeviceInfo(String recordingId) {
-        Type type = new TypeToken<Ecg>() {
+        Type type = new TypeToken<UserRepository.Ecg>() {
         }.getType();
         Gson gson = new Gson();
         String uri = "recordings/" + recordingId;
         String ecgData = getData(uri);
 
         if (StringUtils.hasLength(ecgData)) {
-            Ecg ecgDto = gson.fromJson(ecgData, type);
+            UserRepository.Ecg ecgDto = gson.fromJson(ecgData, type);
             if (ecgDto != null) {
                 return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
@@ -91,30 +91,6 @@ public class GetClient {
 
     public String getData(String uri) {
         String data = null;
-
-//        String fixieUrl = System.getenv("FIXIE_URL");
-//        logger.info("Web hook called ....data : {}", fixieUrl.toString());
-//
-//        String[] fixieValues = fixieUrl.split("[/(:\\/@)/]+");
-//        String fixieUser = fixieValues[1];
-//        String fixiePassword = fixieValues[2];
-//        String fixieHost = fixieValues[3];
-//        int fixiePort = Integer.parseInt(fixieValues[4]);
-//
-//        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-//        credsProvider.setCredentials(
-//            new AuthScope(fixieHost, fixiePort),
-//            new UsernamePasswordCredentials(fixieUser, fixiePassword));
-
-//        try (CloseableHttpClient client = HttpClients.custom()
-//            .setDefaultCredentialsProvider(credsProvider).build();) {
-//            HttpHost proxy = new HttpHost(fixieHost, fixiePort);
-
-//        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-//        UsernamePasswordCredentials credentials
-//            = new UsernamePasswordCredentials("Authorization", "55c2c173-7bb3-4528-b8df-4b2ff778cdc4");
-//        credsProvider.setCredentials(AuthScope.ANY, credentials);
-
         try (CloseableHttpClient client = HttpClients.createDefault()) {
 
             RequestConfig requestConfig = RequestConfig.custom()

@@ -14,7 +14,6 @@ import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
-import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,7 +58,6 @@ InterpretationService {
     @Autowired
     private PatientProfileRepo patientProfileRepo;
 
-
     @Value("${alivecor.ops.emailids}")
     private String opsTeam;
 
@@ -73,10 +71,10 @@ InterpretationService {
         return interpretationRepo.findAll();
     }
 
-
-    /*Save interpretation details and
-     * Send sms and email based on interpretation*/
-
+    /**
+     * Save interpretation details and
+     * Send sms and email based on interpretation
+     */
     @Transactional
     public void saveInterpretation(Map<String, String> request) throws IOException {
 
@@ -96,7 +94,6 @@ InterpretationService {
                     logger.info("Id of the ecg is recieved" + ecgHistory);
                     Interpretation interpretation = new Interpretation();
                     interpretation.setHistory(ecgHistory.get());
-                    //interpretation.setTimestamp(clock.millis());
                     interpretation.setCreationDate(new Date());
                     interpretation.setRemarks(remarks);
                     logger.info("Interpretation " + interpretation);
@@ -120,7 +117,6 @@ InterpretationService {
                         logger.info("Patient not present");
 
                         PatientDto patientDto = patientService.getPatient(patientId);
-                        //  PatientProfile patientProfile = OptionalpatientProfile.get();
                         patientProfile = new PatientProfile();
                         patientProfile.setPatientId(patientDto.getPatientId());
                         patientProfile.setMrn(patientDto.getMrn());
@@ -134,7 +130,6 @@ InterpretationService {
                         patientProfile.setIsSms(true);
                         patientProfileRepo.save(patientProfile);
                     }
-                    // PatientDto patientDto = patientService.getPatient(patientId);
                     if (patientProfile != null) {
                         String eventCode = findInterpretationEventCode(remarks);
 
@@ -143,8 +138,7 @@ InterpretationService {
                             /*
                              * Fetch patient data and set it in variables for further use
                              */
-                            String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
-                                patientProfile.getPhone();
+                            String mobileNo = patientProfile.getPhone();
                             String email = patientProfile.getEmail();
                             String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                             String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
@@ -177,8 +171,7 @@ InterpretationService {
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
                                         patientFullName);
-                                    smsService.sendSms(smsTemplate.getTemplateId(), smsMessage,
-                                        Utils.getTenDigitMobileNo(mobileNo));
+                                    smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                 }
                             }
                         }
