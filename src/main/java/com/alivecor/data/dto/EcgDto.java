@@ -1,26 +1,25 @@
-package com.alivecor.data.dto.response;
+package com.alivecor.data.dto;
 
 import java.sql.Timestamp;
 
 public class EcgDto {
 
- private int serialNumber;
- private String patientName;
- private String uhid;
- private int age;
- private String phoneNumber;
- private String deviceId;
- private String plan ;
- private String Interpretation;
- private Timestamp ecgTaken;
- private Timestamp ecgResponse;
- private Timestamp totalResponseTime;
+    private int serialNumber;
+    private String patientName;
+    private String uhid;
+    private int age;
+    private String phoneNumber;
+    private String deviceId;
+    private String plan;
+    private String interpretation;
+    private Timestamp ecgTaken;
+    private Timestamp ecgResponse;
+    private Timestamp totalResponseTime;
 
 
- public EcgDto()
- {
+    public EcgDto() {
 
- }
+    }
 
     public EcgDto(int serialNumber, String patientName, String uhid, int age, String phoneNumber, String deviceId,
                   String plan, String interpretation, Timestamp ecgTaken, Timestamp ecgResponse, Timestamp totalResponseTime) {
@@ -31,7 +30,7 @@ public class EcgDto {
         this.phoneNumber = phoneNumber;
         this.deviceId = deviceId;
         this.plan = plan;
-        Interpretation = interpretation;
+        this.interpretation = interpretation;
         this.ecgTaken = ecgTaken;
         this.ecgResponse = ecgResponse;
         this.totalResponseTime = totalResponseTime;
@@ -94,11 +93,11 @@ public class EcgDto {
     }
 
     public String getInterpretation() {
-        return Interpretation;
+        return interpretation;
     }
 
     public void setInterpretation(String interpretation) {
-        Interpretation = interpretation;
+        this.interpretation = interpretation;
     }
 
     public Timestamp getEcgTaken() {
@@ -128,17 +127,17 @@ public class EcgDto {
     @Override
     public String toString() {
         return "EcgDto{" +
-                "serialNumber=" + serialNumber +
-                ", patientName='" + patientName + '\'' +
-                ", uhid='" + uhid + '\'' +
-                ", age=" + age +
-                ", phoneNumber='" + phoneNumber + '\'' +
-                ", deviceId='" + deviceId + '\'' +
-                ", plan='" + plan + '\'' +
-                ", Interpretation='" + Interpretation + '\'' +
-                ", ecgTaken=" + ecgTaken +
-                ", ecgResponse=" + ecgResponse +
-                ", totalResponseTime=" + totalResponseTime +
-                '}';
+            "serialNumber=" + serialNumber +
+            ", patientName='" + patientName + '\'' +
+            ", uhid='" + uhid + '\'' +
+            ", age=" + age +
+            ", phoneNumber='" + phoneNumber + '\'' +
+            ", deviceId='" + deviceId + '\'' +
+            ", plan='" + plan + '\'' +
+            ", Interpretation='" + interpretation + '\'' +
+            ", ecgTaken=" + ecgTaken +
+            ", ecgResponse=" + ecgResponse +
+            ", totalResponseTime=" + totalResponseTime +
+            '}';
     }
 }

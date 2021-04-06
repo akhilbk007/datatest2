@@ -34,7 +34,7 @@ alivecor:
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   fetch:
     url: https://api-staging.kardia.com/v1/
-  isFixieUsed: true
+  isFixieUsed: false
   timeZone: Asia/Kolkata
 medanta:
   url: http://ot.medanta.org/MedHISAPIDEV/api
