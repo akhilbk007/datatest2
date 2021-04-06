@@ -17,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,9 +31,6 @@ public class PatientConnectionService {
 
     @Autowired
     private ConnectionPlanRepo connectionPlanRepo;
-
-//    @Autowired
-//    private Clock clock;
 
     @Autowired
     private PatientService patientService;
@@ -121,11 +119,9 @@ public class PatientConnectionService {
                         patConn.setPlan(connectionPlanNew);
                         patConn.setEcgConsumed(0);
                         patConn.setEcgLeft(connectionPlanNew.getMaxEcg());
-                        //patConn.setStartDate(clock.millis());
-                        patConn.setStartDateTimestamp(Utils.getDate(0));
+                        patConn.setStartDateTimestamp(Utils.getDayStartTime(new Date(), 0));
                         if (connectionPlanNew.getDuration() != -1) {
-                            //patConn.setEndDate(clock.millis() + connectionPlanNew.getDuration() * 86400000L);
-                            patConn.setEndDateTimestamp(Utils.getDate(connectionPlanNew.getDuration()));
+                            patConn.setEndDateTimestamp(Utils.getDayStartTime(new Date(), connectionPlanNew.getDuration()));
                         }
                         patConn.setConnectionStatus(Boolean.TRUE);
                         patConn.setStatus(PlanStatus.Active);

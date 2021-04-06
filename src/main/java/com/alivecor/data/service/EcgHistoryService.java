@@ -1,24 +1,12 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.AlertsConfig;
-import com.alivecor.data.db.model.ConnectionPlan;
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.PatientConnection;
-import com.alivecor.data.db.model.PatientProfile;
-import com.alivecor.data.db.model.SmsTemplate;
-import com.alivecor.data.db.repo.AlertsConfigRepo;
-import com.alivecor.data.db.repo.EcgHistoryRepo;
-import com.alivecor.data.db.repo.EmailTemplateRepo;
-import com.alivecor.data.db.repo.PatientConnectionRepo;
-import com.alivecor.data.db.repo.PatientProfileRepo;
-import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.Constants;
 import com.alivecor.utils.PlanStatus;
-import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,7 +81,7 @@ public class EcgHistoryService {
         String recordingId = request.get("recordingId");
 
         if (patientId != null && recordingId != null) {
-            logger.info("NewRecording Ecg has been triggered: ---{}", patientId);
+            logger.info("NewRecording Ecg has been triggered: ---> {}", patientId);
 
             boolean isAlertNeeded = false;
             String ccEmail = null;
@@ -122,7 +110,6 @@ public class EcgHistoryService {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
                 //ecgHistory.setDeviceSerial("test-device");
-                //ecgHistory.setTimestamp(clock.millis());
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
@@ -150,7 +137,6 @@ public class EcgHistoryService {
                 } else {
                     logger.info("Patient not present");
                     PatientDto patientDto = patientService.getPatient(patientId);
-                    //  PatientProfile patientProfile = OptionalpatientProfile.get();
                     patientProfile = new PatientProfile();
                     patientProfile.setPatientId(patientDto.getPatientId());
                     patientProfile.setMrn(patientDto.getMrn());
@@ -174,8 +160,8 @@ public class EcgHistoryService {
                     /**
                      * Fetch patient data and set it in variables for further use
                      */
-                    String mobileNo = patientProfile.getPhone() != null ? Utils.getTenDigitMobileNo(patientProfile.getPhone()) :
-                            patientProfile.getPhone();
+
+                    String mobileNo = patientProfile.getPhone();
                     String email = patientProfile.getEmail();
                     String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                     String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
