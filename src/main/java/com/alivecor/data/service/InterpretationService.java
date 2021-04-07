@@ -1,9 +1,20 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.Interpretation;
+import com.alivecor.data.db.model.InterpretationEvent;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.EcgHistoryRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.InterpretationEventRepo;
+import com.alivecor.data.db.repo.InterpretationRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
+import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +75,6 @@ InterpretationService {
     /**
      * Save interpretation details and
      * Send sms and email based on interpretation
-     * <<<<<<< HEAD
      *
      * @param request
      * @throws IOException
@@ -97,8 +107,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving interpretation");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -144,13 +154,16 @@ InterpretationService {
 
                                 EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
-                                String template = emailTemplate != null ? emailTemplate.getTemplate() : null;
+                                String emailTempFile = emailTemplate != null && emailTemplate.getTemplate() != null
+                                    && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                                String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
+                                    : null;
 
-                                if (template != null && emailTemplate.getSubject() != null) {
-                                    String message = emailTemplate.getTemplate().replace("__name__",
-                                            patientFullName);
+                                if (emailTempFile != null && subject != null) {
+                                    String content = Utils.readFile("emailTemplate/" + emailTempFile);
+                                    String message = content.replace("__name__",
+                                        patientFullName);
                                     String ccEmail = null;
-                                    String subject = emailTemplate.getSubject();
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();
                                     mandrillMessage.setHtml(message);
@@ -166,7 +179,7 @@ InterpretationService {
                                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                            patientFullName);
+                                        patientFullName);
                                     smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                 }
                             }
@@ -194,8 +207,6 @@ InterpretationService {
     }
 
     //TODO : Apply caching
-
-
     private List<InterpretationEvent> findAllInterpretationEvents() {
         return interpretationEventRepo.findAll();
     }
