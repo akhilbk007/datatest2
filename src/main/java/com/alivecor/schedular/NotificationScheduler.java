@@ -120,10 +120,14 @@ public class NotificationScheduler {
             if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
                 if (email != null) {
                     EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
-                    String template = emailTemplate.getTemplate();
-                    if (template != null && emailTemplate.getSubject() != null) {
-                        String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
-                        String subject = emailTemplate.getSubject();
+                    String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
+                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                    String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
+                        : null;
+
+                    if (templateFile != null && subject != null) {
+                        String content = Utils.readFile("emailTemplate/" + templateFile);
+                        String message = content.replace("__name__", patientFullName);
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
                         emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
