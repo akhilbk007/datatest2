@@ -3,9 +3,15 @@ package com.alivecor.utils;
 import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -41,5 +47,19 @@ public class Utils {
             }
         }
         return age;
+    }
+
+    public static String readFile(String fileName) {
+        String content = "";
+        try {
+            InputStream resource = new ClassPathResource(
+                fileName).getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(resource));
+            content = reader.lines()
+                .collect(Collectors.joining("\n"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return content;
     }
 }
