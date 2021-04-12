@@ -234,7 +234,7 @@ public class EcgHistoryService {
     public void updateDeviceSerial() {
         List<EcgHistory> ecgHistoryList = ecgHistoryRepo.findAll();
         for (EcgHistory ecgHistory : ecgHistoryList) {
-            if (ecgHistory.getDeviceSerial().equalsIgnoreCase("test-device")) {
+            if (ecgHistory.getDeviceSerial().contains("test-device")) {
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(ecgHistory.getRecordingId());
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
