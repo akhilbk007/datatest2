@@ -6,6 +6,7 @@ import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.Constants;
+import com.alivecor.utils.Notification;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
@@ -63,6 +64,13 @@ public class EcgHistoryService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
+
+    @Autowired
+    private NotificationLogsRepo notificationLogsRepo;
+
+
+    // private Utils utils;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
@@ -77,7 +85,8 @@ public class EcgHistoryService {
      */
     @Transactional
     public void saveEcgHistory(Map<String, String> request) throws IOException {
-
+        Utils utils = new Utils();
+        //  MandrillMessageStatus messageStatusReport = null;
         String patientId = request.get("patientId");
         String recordingId = request.get("recordingId");
 
@@ -173,7 +182,11 @@ public class EcgHistoryService {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(newRecordingCode);
                         if (smsTemplate != null) {
                             String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
-                            smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+                            String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+                            logger.info("Response of sms before saving into db--{}", smsStatus);
+                            utils.notificationLogs(patientProfile, recordingId, smsStatus,
+                                    Notification.SMS, notificationLogsRepo);
+
                         }
                     }
                     if (email != null && patientProfile.getIsEmail()) {
@@ -187,9 +200,16 @@ public class EcgHistoryService {
                             String message = content.replace("__name__", patientFullName);
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
-                            emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                            String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                            logger.info("Status of Email before saving into db ---{}", emailStatus);
+                            utils.notificationLogs(patientProfile, recordingId, emailStatus,
+                                    Notification.EMAIL,
+                                    notificationLogsRepo);
                             if (isEnableForOps) {
-                                emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
+                                String status = emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
+                                utils.notificationLogs(patientProfile, recordingId, status,
+                                        Notification.EMAIL,
+                                        notificationLogsRepo);
                             }
                         }
                     }
@@ -202,7 +222,8 @@ public class EcgHistoryService {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(alertCode);
                             if (mobileNo != null && alertSmsTemplate != null) {
                                 String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
-                                smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
+                                String smsStatus = smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
+                                utils.notificationLogs(patientProfile, recordingId, smsStatus, Notification.SMS, notificationLogsRepo);
                             }
                         }
 
@@ -218,10 +239,14 @@ public class EcgHistoryService {
                                 String message = content.replace("__name__", patientFullName);
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
-                                emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                utils.notificationLogs(patientProfile, recordingId, emailStatus,
+                                        Notification.EMAIL, notificationLogsRepo);
                                 logger.info("Ops team emails --->{}", opsTeamEmails);
                                 if (isEnableForOps) {
-                                    emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
+                                    String status = emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
+                                    utils.notificationLogs(patientProfile, recordingId, status,
+                                            Notification.EMAIL, notificationLogsRepo);
                                 }
                             }
                         }

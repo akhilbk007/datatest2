@@ -50,8 +50,8 @@ public class SmsService {
      * @param templateId ,message,receiverMobNo,
      * @throws IOException
      */
-    public void sendSms(String templateId, String message, String receiverMobNo) throws IOException {
-
+    public String sendSms(String templateId, String message, String receiverMobNo) throws IOException {
+        String smsStatus = null;
         CloseableHttpClient httpclient = null;
         try {
             RequestConfig config;
@@ -94,8 +94,9 @@ public class SmsService {
             HttpGet httpget = new HttpGet(smsFinalURL);
             httpget.setConfig(config);
             CloseableHttpResponse response = httpclient.execute(httpget);
+             smsStatus = EntityUtils.toString(response.getEntity());
             try {
-                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo, EntityUtils.toString(response.getEntity()));
+                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo,smsStatus);
             } finally {
                 response.close();
             }
@@ -106,6 +107,7 @@ public class SmsService {
         } finally {
             httpclient.close();
         }
+        return smsStatus;
     }
 
     /*
@@ -161,5 +163,6 @@ public class SmsService {
         } finally {
             httpclient.close();
         }
+
     }
 }

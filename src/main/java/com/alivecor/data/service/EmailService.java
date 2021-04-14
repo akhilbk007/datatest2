@@ -30,8 +30,11 @@ public class EmailService {
      * This function is used for sending email
      *
      * @param toEmail ,ccEmail ,message,subject
+     * @return
      */
-    public void sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+    public String sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+        //MandrillMessageStatus messageStatusReport= null;
+         String status=null;
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
@@ -56,7 +59,7 @@ public class EmailService {
             logger.info("Sending email to - {} cc - {} with subject {}", recieverMailId.toString(), ccEmail, subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
-                final String status = messageStatusReport.getStatus();
+                status = messageStatusReport.getStatus();
                 logger.info("MessageStatusReports for user -->{} and status-->{}, ", recieverMailId.toString(), status);
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
                     logger.error("Could not send email to {} status {}" + recieverMailId.toString(), status);
@@ -67,5 +70,6 @@ public class EmailService {
         } catch (IOException e) {
             logger.error("IOException sending email - ");
         }
+        return status;
     }
 }

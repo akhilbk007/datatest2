@@ -1,19 +1,10 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.EcgHistory;
-import com.alivecor.data.db.model.EmailTemplate;
-import com.alivecor.data.db.model.Interpretation;
-import com.alivecor.data.db.model.InterpretationEvent;
-import com.alivecor.data.db.model.PatientProfile;
-import com.alivecor.data.db.model.SmsTemplate;
-import com.alivecor.data.db.repo.EcgHistoryRepo;
-import com.alivecor.data.db.repo.EmailTemplateRepo;
-import com.alivecor.data.db.repo.InterpretationEventRepo;
-import com.alivecor.data.db.repo.InterpretationRepo;
-import com.alivecor.data.db.repo.PatientProfileRepo;
-import com.alivecor.data.db.repo.SmsTemplateRepo;
+import com.alivecor.data.db.model.*;
+import com.alivecor.data.db.repo.*;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
+import com.alivecor.utils.Notification;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
@@ -68,6 +59,11 @@ InterpretationService {
     @Autowired
     private InterpretationEventRepo interpretationEventRepo;
 
+    @Autowired
+    private NotificationLogsRepo notificationLogsRepo;
+
+    private Utils utils;
+
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
     }
@@ -107,8 +103,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in " +
-                            "saving interpretation");
+                                "database constraint violation", "database constraint violation in " +
+                                "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -155,21 +151,26 @@ InterpretationService {
                                 EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
                                 String emailTempFile = emailTemplate != null && emailTemplate.getTemplate() != null
-                                    && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
                                 String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
-                                    : null;
+                                        : null;
 
                                 if (emailTempFile != null && subject != null) {
                                     String content = Utils.readFile("emailTemplate/" + emailTempFile);
                                     String message = content.replace("__name__",
-                                        patientFullName);
+                                            patientFullName);
                                     String ccEmail = null;
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();
                                     mandrillMessage.setHtml(message);
-                                    emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                    String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                    utils.notificationLogs(patientProfile, recordingId, emailStatus,
+                                            Notification.EMAIL ,notificationLogsRepo);
                                     if (isEnableForOps) {
-                                        emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, subject);
+                                        String status = emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, subject);
+                                        utils.notificationLogs(patientProfile, recordingId, status,
+                                                Notification.EMAIL, notificationLogsRepo);
+
                                     }
                                 }
                             }
@@ -179,8 +180,11 @@ InterpretationService {
                                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                        patientFullName);
-                                    smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
+                                            patientFullName);
+                                   String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
+                                    utils.notificationLogs(patientProfile, recordingId, smsStatus,
+                                            Notification.EMAIL,notificationLogsRepo);
+
                                 }
                             }
                         }
