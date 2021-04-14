@@ -22,7 +22,11 @@ import java.lang.reflect.Type;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -66,8 +70,8 @@ public class ReportService {
         logger.info("EcgReport -->{}", data.toString());
         for (Object[] obj : data) {
             EcgReportDto ecgReportDto = new EcgReportDto();
-            String firstName = (String) obj[0];
-            String lastName = (String) obj[1];
+            String firstName = obj[0] != null ? (String) obj[0] : "";
+            String lastName = obj[1] != null ? (String) obj[1] : "";
             String uhid = (String) obj[2];
             String dob = (String) obj[3];
             String phone = (String) obj[4];
@@ -101,15 +105,17 @@ public class ReportService {
             ecgReportDto.setPhone(phone);
             ecgReportDto.setPlan(plan);
             ecgReportDto.setEcgTakenDate(ecgTakenDate);
+            ecgReportDto.setEcgTakenTime(ecgTakenDate);
             ecgReportDto.setDeviceSerialNo(deviceSerial);
             ecgReportDto.setInterpretation(ecg_remarks);
             ecgReportDto.setRespondedDate(responseDate);
+            ecgReportDto.setRespondedTime(responseDate);
             logger.info("EcgReport ---{}", ecgReportDto);
             ecgReportList.add(ecgReportDto);
         }
         Collections.sort(ecgReportList, new Comparator<EcgReportDto>() {
             public int compare(EcgReportDto m1, EcgReportDto m2) {
-                return m1.getEcgTakenDate().compareTo(m2.getEcgTakenDate());
+                return m2.getEcgTakenDate().compareTo(m1.getEcgTakenDate());
             }
         });
         return ecgReportList;
@@ -148,14 +154,13 @@ public class ReportService {
     public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
         logger.info("Generate EcgLimitReport triggered --{}", mrn);
-        List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-        // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
+        List<EcgLimitDto> ecgLimitList;
 
         List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(PlanStatus.Active, mrn);
         ecgLimitList = patientConnection.stream().map(patConn -> {
             return new EcgLimitDto(patConn);
         }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft)).
-                collect(Collectors.toList());
+            collect(Collectors.toList());
         return ecgLimitList;
     }
 }
