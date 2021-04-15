@@ -57,8 +57,7 @@ public class ExpiryReportDto {
         this.expiryStatusValue = expiryStatusValue;
     }
 
-    public ExpiryReportDto(PatientConnection patientConnection, Integer noOfEcg,
-                           Integer noOfDays) throws ParseException {
+    public ExpiryReportDto(PatientConnection patientConnection, Integer noOfEcg, Integer noOfDays) {
         this.mrn = patientConnection.getPatientProfile().getMrn();
         String firstName = patientConnection.getPatientProfile().getFirstName() != null
             ? patientConnection.getPatientProfile().getFirstName() : "";
@@ -67,10 +66,14 @@ public class ExpiryReportDto {
         this.name = firstName + " " + lastName;
         String dob = patientConnection.getPatientProfile().getDob();
         if (dob != null) {
-            DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
-            Date dateOfBirth = format.parse(dob);
-            age = Utils.getAge(dateOfBirth);
-            this.setAge(age);
+            try {
+                DateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+                Date dateOfBirth = format.parse(dob);
+                age = Utils.getAge(dateOfBirth);
+                this.setAge(age);
+            } catch (ParseException ex) {
+                ex.printStackTrace();
+            }
         }
         this.phone = patientConnection.getPatientProfile().getPhone();
         this.email = patientConnection.getPatientProfile().getEmail();
