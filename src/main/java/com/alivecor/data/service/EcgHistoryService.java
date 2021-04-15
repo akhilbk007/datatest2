@@ -110,13 +110,13 @@ public class EcgHistoryService {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                             "database constraint violation", "database constraint violation in saving patientConnection");
                 }
-              //  DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
-              /*  if (deviceInfoDto != null) {
+                if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
-                }*/
-                ecgHistory.setDeviceSerial("test-device");
+                }
+             //   ecgHistory.setDeviceSerial("test-device");
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
