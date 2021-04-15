@@ -181,7 +181,7 @@ public class ReportService {
             List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
             expiryReportList = patientConnection.stream().map(patConn -> {
                 return new ExpiryReportDto(patConn, alertsConfigs.get(0).getNoEcgLeft(), alertsConfigs.get(0).getNoDayLeft());
-            }).sorted(Comparator.comparing(ExpiryReportDto::getPlanEndDate)).collect(Collectors.toList());
+            }).sorted(Comparator.comparing(ExpiryReportDto::getExpiryStatus)).collect(Collectors.toList());
 
             return expiryReportList;
         } else {

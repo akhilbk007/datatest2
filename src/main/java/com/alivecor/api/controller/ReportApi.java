@@ -5,6 +5,7 @@ package com.alivecor.api.controller;
 import com.alivecor.data.dto.request.ReportRequest;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
+import com.alivecor.data.dto.response.ExpiryReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
 import com.alivecor.data.service.ReportService;
 import com.alivecor.exception.AlivecorException;
@@ -44,7 +45,7 @@ public class ReportApi {
         logger.info("EcgReport ---{}", fromDate, toDate, mrn);
         if (fromDate == null || toDate == null) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
-                    "Date parameters are mandatory for ecg report");
+                "Date parameters are mandatory for ecg report");
         }
         List<EcgReportDto> ecgReportDtoList = reportService.generateEcgReport(fromDate, toDate, mrn);
         return ecgReportDtoList;
@@ -67,7 +68,7 @@ public class ReportApi {
         logger.info("PlanExpiryReport ---{}", fromDate, toDate, mrn);
         if (fromDate == null || toDate == null) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
-                    "Date parameters is mandatory for plan expiry report ");
+                "Date parameters is mandatory for plan expiry report ");
         }
 
         List<PlanExpiryDto> planExpiryDto = reportService.generatePlanExpiryReport(fromDate, toDate, mrn);
@@ -89,5 +90,29 @@ public class ReportApi {
         logger.info("EcgLimitReport ---{}", fromDate, toDate, mrn);
         List<EcgLimitDto> ecgLimitList = reportService.generateEcgLimitReport(mrn);
         return ecgLimitList;
+    }
+
+    /**
+     * This api is used to generate plan expiry report for  single patient
+     * or a multiple patient based upon the end date of the given plan
+     * or no. of ecg left
+     *
+     * @param reportRequest
+     * @return - List<PlanExpiryDto>
+     */
+    @PostMapping("expiry")
+    public List<ExpiryReportDto> expiryReport(@RequestBody ReportRequest reportRequest) {
+
+        Date fromDate = reportRequest.getFromDate();
+        Date toDate = reportRequest.getToDate();
+        String mrn = reportRequest.getMrn();
+
+        if (fromDate == null || toDate == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                "Date parameters is mandatory for plan expiry report ");
+        }
+
+        List<ExpiryReportDto> expiryReportDtoList = reportService.generateExpiryReport(fromDate, toDate, mrn);
+        return expiryReportDtoList;
     }
 }
