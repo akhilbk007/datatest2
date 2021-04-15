@@ -62,7 +62,6 @@ InterpretationService {
     @Autowired
     private NotificationLogsRepo notificationLogsRepo;
 
-    private Utils utils;
 
     public List<Interpretation> findAll() {
         return interpretationRepo.findAll();
@@ -78,6 +77,7 @@ InterpretationService {
 
     @Transactional
     public void saveInterpretation(Map<String, String> request) throws IOException {
+        Utils utils = new Utils();
 
         try {
 
@@ -164,8 +164,12 @@ InterpretationService {
                                     MandrillMessage mandrillMessage = new MandrillMessage();
                                     mandrillMessage.setHtml(message);
                                     String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                    logger.info("Patient profile object before saving into notification logs --{}", patientProfile);
+                                    logger.info("Recording id of patient --{}", recordingId);
+                                    logger.info("Email status --{}", emailStatus);
                                     utils.notificationLogs(patientProfile, recordingId, emailStatus,
-                                            Notification.EMAIL ,notificationLogsRepo);
+                                            Notification.EMAIL,
+                                            notificationLogsRepo);
                                     if (isEnableForOps) {
                                         String status = emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, subject);
                                         utils.notificationLogs(patientProfile, recordingId, status,
@@ -181,9 +185,9 @@ InterpretationService {
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
                                             patientFullName);
-                                   String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
+                                    String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                     utils.notificationLogs(patientProfile, recordingId, smsStatus,
-                                            Notification.EMAIL,notificationLogsRepo);
+                                            Notification.SMS, notificationLogsRepo);
 
                                 }
                             }
