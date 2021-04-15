@@ -98,7 +98,7 @@ public class ReportApi {
      * or no. of ecg left
      *
      * @param reportRequest
-     * @return - List<PlanExpiryDto>
+     * @return - List<ExpiryReportDto>
      */
     @PostMapping("expiry")
     public List<ExpiryReportDto> expiryReport(@RequestBody ReportRequest reportRequest) {

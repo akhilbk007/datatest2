@@ -131,7 +131,7 @@ public class ReportService {
 
     /**
      * Plan expiry report for  single
-     * or a multiple patient and sort them  based upon the end date of the given plan
+     * or multiple patients and sort them  based upon the end date of the given plan
      *
      * @param fromDate
      * @param toDate
@@ -172,6 +172,14 @@ public class ReportService {
         return ecgLimitList;
     }
 
+    /* Plan expiry report for  single
+     * or multiple patients and sort them  based upon plan expiry status (Already Expired, Near Expiry, Good to continue)
+     *
+     * @param fromDate
+     * @param toDate
+     * @param mrn
+     * @return - List<ExpiryReportDto>
+     */
     public List<ExpiryReportDto> generateExpiryReport(Date fromDate, Date toDate, String mrn) {
         List<ExpiryReportDto> expiryReportList;
         List<AlertsConfig> alertsConfigs = alertsConfigRepo.findAll();
