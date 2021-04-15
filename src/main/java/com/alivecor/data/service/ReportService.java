@@ -1,13 +1,17 @@
 package com.alivecor.data.service;
 
+import com.alivecor.data.db.model.AlertsConfig;
 import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.repo.AlertsConfigRepo;
 import com.alivecor.data.db.repo.EcgHistoryRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.dto.InterpretationDto;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
+import com.alivecor.data.dto.response.ExpiryReportDto;
 import com.alivecor.data.dto.response.PlanExpiryDto;
+import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.google.gson.Gson;
@@ -16,13 +20,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Type;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,6 +47,9 @@ public class ReportService {
 
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
+
+    @Autowired
+    private AlertsConfigRepo alertsConfigRepo;
 
     /**
      * It is used to generate Ecg report of single or multiple patient
@@ -66,8 +78,8 @@ public class ReportService {
         logger.info("EcgReport -->{}", data.toString());
         for (Object[] obj : data) {
             EcgReportDto ecgReportDto = new EcgReportDto();
-            String firstName = (String) obj[0];
-            String lastName = (String) obj[1];
+            String firstName = obj[0] != null ? (String) obj[0] : "";
+            String lastName = obj[1] != null ? (String) obj[1] : "";
             String uhid = (String) obj[2];
             String dob = (String) obj[3];
             String phone = (String) obj[4];
@@ -101,15 +113,17 @@ public class ReportService {
             ecgReportDto.setPhone(phone);
             ecgReportDto.setPlan(plan);
             ecgReportDto.setEcgTakenDate(ecgTakenDate);
+            ecgReportDto.setEcgTakenTime(ecgTakenDate);
             ecgReportDto.setDeviceSerialNo(deviceSerial);
             ecgReportDto.setInterpretation(ecg_remarks);
             ecgReportDto.setRespondedDate(responseDate);
+            ecgReportDto.setRespondedTime(responseDate);
             logger.info("EcgReport ---{}", ecgReportDto);
             ecgReportList.add(ecgReportDto);
         }
         Collections.sort(ecgReportList, new Comparator<EcgReportDto>() {
             public int compare(EcgReportDto m1, EcgReportDto m2) {
-                return m1.getEcgTakenDate().compareTo(m2.getEcgTakenDate());
+                return m2.getEcgTakenDate().compareTo(m1.getEcgTakenDate());
             }
         });
         return ecgReportList;
@@ -117,7 +131,7 @@ public class ReportService {
 
     /**
      * Plan expiry report for  single
-     * or a multiple patient and sort them  based upon the end date of the given plan
+     * or multiple patients and sort them  based upon the end date of the given plan
      *
      * @param fromDate
      * @param toDate
@@ -148,14 +162,38 @@ public class ReportService {
     public List<EcgLimitDto> generateEcgLimitReport(String mrn) {
 
         logger.info("Generate EcgLimitReport triggered --{}", mrn);
-        List<EcgLimitDto> ecgLimitList = new ArrayList<>();
-        // List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(fromDate, toDate, PlanStatus.Active, mrn);
+        List<EcgLimitDto> ecgLimitList;
 
         List<PatientConnection> patientConnection = patientConnectionRepo.findActivePlans(PlanStatus.Active, mrn);
         ecgLimitList = patientConnection.stream().map(patConn -> {
             return new EcgLimitDto(patConn);
         }).sorted(Comparator.comparing(EcgLimitDto::getEcgLeft)).
-                collect(Collectors.toList());
+            collect(Collectors.toList());
         return ecgLimitList;
+    }
+
+    /* Plan expiry report for  single
+     * or multiple patients and sort them  based upon plan expiry status (Already Expired, Near Expiry, Good to continue)
+     *
+     * @param fromDate
+     * @param toDate
+     * @param mrn
+     * @return - List<ExpiryReportDto>
+     */
+    public List<ExpiryReportDto> generateExpiryReport(Date fromDate, Date toDate, String mrn) {
+        List<ExpiryReportDto> expiryReportList;
+        List<AlertsConfig> alertsConfigs = alertsConfigRepo.findAll();
+        if (!CollectionUtils.isEmpty(alertsConfigs) && alertsConfigs.get(0) != null) {
+            logger.info("FromDate ---> {}", fromDate);
+            logger.info("ToDate ---> {}", toDate);
+            List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
+            expiryReportList = patientConnection.stream().map(patConn -> {
+                return new ExpiryReportDto(patConn, alertsConfigs.get(0).getNoEcgLeft(), alertsConfigs.get(0).getNoDayLeft());
+            }).sorted(Comparator.comparing(ExpiryReportDto::getExpiryStatus)).collect(Collectors.toList());
+
+            return expiryReportList;
+        } else {
+            throw new AlivecorException(AlivecorException.Reason.Conflict, "Empty Alerts Config", "Empty Alerts Config");
+        }
     }
 }
