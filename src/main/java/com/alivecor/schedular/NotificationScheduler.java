@@ -22,6 +22,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -55,6 +56,12 @@ public class NotificationScheduler {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
+    @Value("${template.helpline}")
+    private String helplineNumber;
+
+    @Value("${template.emergency}")
+    private String emergencyNumber;
+
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
     @Scheduled(cron = "0 30 20 * * ?", zone = "Asia/Kolkata")
@@ -82,8 +89,8 @@ public class NotificationScheduler {
             logger.info("To Date ---> {}", Utils.getDayStartTime(currentDayStartTime, noOfAlertDays - 1));
 
             List<PatientConnection> patientConnections = patientConnectionRepo
-                .findPatientsToSendAlerts(currentDayStartTime, Utils.getDayStartTime(currentDayStartTime, noOfAlertDays), patientIds,
-                    patientIds.size(), PlanStatus.Active);
+                    .findPatientsToSendAlerts(currentDayStartTime, Utils.getDayStartTime(currentDayStartTime, noOfAlertDays), patientIds,
+                            patientIds.size(), PlanStatus.Active);
 
             logger.info("Patients to send Alerts --> {}", patientConnections);
 
@@ -111,23 +118,28 @@ public class NotificationScheduler {
                 if (mobileNo != null) {
                     SmsTemplate smsTemplate = smsTemplateRepo.findByCode(alertCode);
                     if (smsTemplate != null) {
-                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
+                                replace("__helplineNumber__", helplineNumber).
+                                replace("__emergencyNumber__", emergencyNumber);
                         smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                     }
                 }
             }
 
-            if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
+               if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
                 if (email != null) {
                     EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
                     String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
-                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                            && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
                     String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
-                        : null;
+                            : null;
 
                     if (templateFile != null && subject != null) {
                         String content = Utils.readFile("emailTemplate/" + templateFile);
-                        String message = content.replace("__name__", patientFullName);
+                        String message = content.replace("__name__", patientFullName).
+                                replace("__helplineNumber__", helplineNumber).
+                                replace("__emergencyNumber__", emergencyNumber);
+
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
                         emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
