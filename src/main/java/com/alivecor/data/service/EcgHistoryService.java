@@ -63,6 +63,12 @@ public class EcgHistoryService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
+    @Value("${template.helpline}")
+    private String helplineNumber;
+
+    @Value("${template.emergency}")
+    private String emergencyNumber;
+
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
     }
@@ -104,13 +110,13 @@ public class EcgHistoryService {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                             "database constraint violation", "database constraint violation in saving patientConnection");
                 }
-                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
+              //  DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
-                if (deviceInfoDto != null) {
+              /*  if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
-                }
-                //ecgHistory.setDeviceSerial("test-device");
+                }*/
+                ecgHistory.setDeviceSerial("test-device");
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
@@ -172,7 +178,8 @@ public class EcgHistoryService {
                     if (mobileNo != null && patientProfile.getIsSms()) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(newRecordingCode);
                         if (smsTemplate != null) {
-                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
+                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
                             smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                         }
                     }
@@ -184,7 +191,9 @@ public class EcgHistoryService {
                                 : null;
                         if (templateFile != null && subject != null) {
                             String content = Utils.readFile("emailTemplate/" + templateFile);
-                            String message = content.replace("__name__", patientFullName);
+                            String message = content.replace("__name__", patientFullName).
+                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
                             emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
@@ -201,7 +210,9 @@ public class EcgHistoryService {
                         if (mobileNo != null && patientProfile.getIsSms()) {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(alertCode);
                             if (mobileNo != null && alertSmsTemplate != null) {
-                                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
+                                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName).
+                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+
                                 smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                             }
                         }
@@ -215,7 +226,9 @@ public class EcgHistoryService {
 
                             if (templateFile != null && subject != null) {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
-                                String message = content.replace("__name__", patientFullName);
+                                String message = content.replace("__name__", patientFullName).
+                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
