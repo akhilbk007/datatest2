@@ -8,44 +8,52 @@ import java.util.Date;
 
 public class EcgReportDto {
 
-    /*private String firstName;
-    private String lastName;*/
     private String patientName;
     private String mrn;
     private Integer age;
     private String phone;
     private String plan;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
-    @Temporal(TemporalType.TIMESTAMP)
+    @JsonFormat(pattern = "dd-MMM-yyyy", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.DATE)
     private Date ecgTakenDate;
+
+    @JsonFormat(pattern = "HH:mm", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIME)
+    private Date ecgTakenTime;
 
     private String deviceSerialNo;
     private String interpretation;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss Z", timezone = "Asia/Kolkata")
+    @JsonFormat(pattern = "dd-MMM-yyyy", timezone = "Asia/Kolkata")
     @Temporal(TemporalType.TIMESTAMP)
     private Date respondedDate;
 
+    @JsonFormat(pattern = "HH:mm", timezone = "Asia/Kolkata")
+    @Temporal(TemporalType.TIME)
+    private Date respondedTime;
 
-    public EcgReportDto()
-    {
+
+    public EcgReportDto() {
 
     }
 
-    public EcgReportDto(String patientName, String mrn, Integer age, String phone, String plan, Date ecgTakenDate,
-                        String deviceSerialNo, String interpretation, Date respondedDate) {
+    public EcgReportDto(String patientName, String mrn, Integer age, String phone,
+                        String plan, Date ecgTakenDate, Date ecgTakenTime,
+                        String deviceSerialNo, String interpretation, Date respondedDate,
+                        Date respondedTime) {
         this.patientName = patientName;
         this.mrn = mrn;
         this.age = age;
         this.phone = phone;
         this.plan = plan;
         this.ecgTakenDate = ecgTakenDate;
+        this.ecgTakenTime = ecgTakenTime;
         this.deviceSerialNo = deviceSerialNo;
         this.interpretation = interpretation;
         this.respondedDate = respondedDate;
+        this.respondedTime = respondedTime;
     }
-
 
     public String getMrn() {
         return mrn;
@@ -115,23 +123,40 @@ public class EcgReportDto {
         return respondedDate;
     }
 
-
     public void setRespondedDate(Date respondedDate) {
         this.respondedDate = respondedDate;
     }
 
+    public Date getEcgTakenTime() {
+        return ecgTakenTime;
+    }
+
+    public void setEcgTakenTime(Date ecgTakenTime) {
+        this.ecgTakenTime = ecgTakenTime;
+    }
+
+    public Date getRespondedTime() {
+        return respondedTime;
+    }
+
+    public void setRespondedTime(Date respondedTime) {
+        this.respondedTime = respondedTime;
+    }
+
     @Override
     public String toString() {
-        return "EcgReport{" +
-                "patientName='" + patientName + '\'' +
-                ", mrn='" + mrn + '\'' +
-                ", dob='" + age + '\'' +
-                ", phone='" + phone + '\'' +
-                ", plan='" + plan + '\'' +
-                ", ecgTakenDate=" + ecgTakenDate +
-                ", deviceSerialNo='" + deviceSerialNo + '\'' +
-                ", interpretation='" + interpretation + '\'' +
-                ", respondedDate=" + respondedDate +
-                '}';
+        return "EcgReportDto{" +
+            "patientName='" + patientName + '\'' +
+            ", mrn='" + mrn + '\'' +
+            ", age=" + age +
+            ", phone='" + phone + '\'' +
+            ", plan='" + plan + '\'' +
+            ", ecgTakenDate=" + ecgTakenDate +
+            ", ecgTakenTime=" + ecgTakenTime +
+            ", deviceSerialNo='" + deviceSerialNo + '\'' +
+            ", interpretation='" + interpretation + '\'' +
+            ", respondedDate=" + respondedDate +
+            ", respondedTime=" + respondedTime +
+            '}';
     }
 }
