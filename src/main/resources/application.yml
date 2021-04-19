@@ -19,7 +19,7 @@ spring:
 flyway:
   enabled: true
 template:
-  helpline: Helpline Number +91 124 414 1414
+  helpline: Helpline Number +91 124 4834 572
   emergency: Emergency Number 1068
 
 
