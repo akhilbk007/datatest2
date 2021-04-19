@@ -64,12 +64,14 @@ public class EcgHistoryService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
-
     @Autowired
     private NotificationLogsRepo notificationLogsRepo;
 
+    @Value("${template.helpline}")
+    private String helplineNumber;
 
-    // private Utils utils;
+    @Value("${template.emergency}")
+    private String emergencyNumber;
 
     public List<EcgHistory> findAll() {
         return ecgHistoryRepo.findAll();
@@ -119,7 +121,7 @@ public class EcgHistoryService {
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
-                //ecgHistory.setDeviceSerial("test-device");
+                //   ecgHistory.setDeviceSerial("test-device");
                 ecgHistory.setCreationDate(new Date());
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
@@ -181,12 +183,12 @@ public class EcgHistoryService {
                     if (mobileNo != null && patientProfile.getIsSms()) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(newRecordingCode);
                         if (smsTemplate != null) {
-                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
+                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
                             String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                             logger.info("Response of sms before saving into db--{}", smsStatus);
                             utils.notificationLogs(patientProfile, recordingId, smsStatus,
                                     Notification.SMS, notificationLogsRepo);
-
                         }
                     }
                     if (email != null && patientProfile.getIsEmail()) {
@@ -197,7 +199,9 @@ public class EcgHistoryService {
                                 : null;
                         if (templateFile != null && subject != null) {
                             String content = Utils.readFile("emailTemplate/" + templateFile);
-                            String message = content.replace("__name__", patientFullName);
+                            String message = content.replace("__name__", patientFullName).
+                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+
                             MandrillMessage mandrillMessage = new MandrillMessage();
                             mandrillMessage.setHtml(message);
                             String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
@@ -221,7 +225,8 @@ public class EcgHistoryService {
                         if (mobileNo != null && patientProfile.getIsSms()) {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(alertCode);
                             if (mobileNo != null && alertSmsTemplate != null) {
-                                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName);
+                                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName).
+                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
                                 String smsStatus = smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                                 utils.notificationLogs(patientProfile, recordingId, smsStatus, Notification.SMS, notificationLogsRepo);
                             }
@@ -236,7 +241,9 @@ public class EcgHistoryService {
 
                             if (templateFile != null && subject != null) {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
-                                String message = content.replace("__name__", patientFullName);
+                                String message = content.replace("__name__", patientFullName).
+                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
@@ -259,7 +266,7 @@ public class EcgHistoryService {
     public void updateDeviceSerial() {
         List<EcgHistory> ecgHistoryList = ecgHistoryRepo.findAll();
         for (EcgHistory ecgHistory : ecgHistoryList) {
-            if (ecgHistory.getDeviceSerial().equalsIgnoreCase("test-device")) {
+            if (ecgHistory.getDeviceSerial().contains("test-device")) {
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(ecgHistory.getRecordingId());
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());

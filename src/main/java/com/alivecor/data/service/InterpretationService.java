@@ -56,6 +56,12 @@ InterpretationService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
+    @Value("${template.helpline}")
+    private String helplineNumber;
+
+    @Value("${template.emergency}")
+    private String emergencyNumber;
+
     @Autowired
     private InterpretationEventRepo interpretationEventRepo;
 
@@ -145,7 +151,6 @@ InterpretationService {
                             String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                             String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
                             String patientFullName = firstName + " " + lastName;
-
                             if (email != null && patientProfile.getIsEmail()) {
 
                                 EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
@@ -158,7 +163,9 @@ InterpretationService {
                                 if (emailTempFile != null && subject != null) {
                                     String content = Utils.readFile("emailTemplate/" + emailTempFile);
                                     String message = content.replace("__name__",
-                                            patientFullName);
+                                            patientFullName).
+                                            replace("__helplineNumber__", helplineNumber).
+                                            replace("__emergencyNumber__", emergencyNumber);
                                     String ccEmail = null;
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();
@@ -183,12 +190,13 @@ InterpretationService {
                                 SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
                                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                                 if (templateSms != null) {
-                                    String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                            patientFullName);
+                                    String smsMessage = smsTemplate.getTemplate().
+                                            replace("__name__", patientFullName).
+                                            replace("__helplineNumber__", helplineNumber).
+                                            replace("__emergencyNumber__", emergencyNumber);
                                     String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                     utils.notificationLogs(patientProfile, recordingId, smsStatus,
                                             Notification.SMS, notificationLogsRepo);
-
                                 }
                             }
                         }
