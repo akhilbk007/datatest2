@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificationLogsService {
@@ -22,21 +23,9 @@ public class NotificationLogsService {
         List<NotificationLogsDto> notificationLogsDtoList = new ArrayList<>();
         Pageable paging = PageRequest.of(pageNo, pageSize, Sort.by(sortBy).descending());
         Page<NotificationLogs> pagedResult = notificationLogsRepo.findAll(paging);
-        for(NotificationLogs notificationLogs: pagedResult)
-        {
-            NotificationLogsDto notificationLogsDto = new NotificationLogsDto();
-            notificationLogsDto.setPatientProfileId(notificationLogs.getPatientProfile().getId());
-            notificationLogsDto.setRecordingId(notificationLogs.getRecordingId());
-            notificationLogsDto.setNotification(notificationLogs.getNotification());
-            notificationLogsDto.setStatus(notificationLogs.getStatus());
-            notificationLogsDtoList.add(notificationLogsDto);
-
-        }
-      /*  if (pagedResult.hasContent()) {
-            return pagedResult.getContent();
-        } else {
-            return new ArrayList<NotificationLogs>();
-        }*/
+        notificationLogsDtoList = pagedResult.stream().map(notificationLogs -> {
+            return new NotificationLogsDto(notificationLogs);
+        }).collect(Collectors.toList());
         return notificationLogsDtoList;
     }
 }

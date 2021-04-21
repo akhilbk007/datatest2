@@ -5,21 +5,30 @@ import com.alivecor.utils.Notification;
 
 public class NotificationLogsDto {
 
+    private Long id;
     private Long patientProfileId;
     private String recordingId;
     private String status;
     private Notification notification;
 
-    public NotificationLogsDto()
-    {
+    public NotificationLogsDto() {
 
     }
-    public NotificationLogsDto(NotificationLogs notificationLogs)
-    {
-        this.patientProfileId =notificationLogs.getPatientProfile().getId();
-        this.recordingId=notificationLogs.getRecordingId();
-        this.status=notificationLogs.getStatus();
-        this.notification=notificationLogs.getNotification();
+
+    public NotificationLogsDto(NotificationLogs notificationLogs) {
+        this.patientProfileId = notificationLogs.getPatientProfile().getId();
+        this.recordingId = notificationLogs.getRecordingId();
+        this.status = notificationLogs.getStatus();
+        this.notification = notificationLogs.getNotification();
+        this.id=notificationLogs.getId();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
 
@@ -51,18 +60,20 @@ public class NotificationLogsDto {
         return notification;
     }
 
+    public void setNotification(Notification notification) {
+        this.notification = notification;
+    }
+
+
     @Override
     public String toString() {
         return "NotificationLogsDto{" +
-                "id=" + patientProfileId +
+                "id=" + id +
+                ", patientProfileId=" + patientProfileId +
                 ", recordingId='" + recordingId + '\'' +
                 ", status='" + status + '\'' +
                 ", notification=" + notification +
                 '}';
-    }
-
-    public void setNotification(Notification notification) {
-        this.notification = notification;
     }
 
 

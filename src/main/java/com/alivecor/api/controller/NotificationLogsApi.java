@@ -1,7 +1,6 @@
 package com.alivecor.api.controller;
 
 
-import com.alivecor.data.db.model.NotificationLogs;
 import com.alivecor.data.dto.response.NotificationLogsDto;
 import com.alivecor.data.service.NotificationLogsService;
 import org.slf4j.Logger;
@@ -24,8 +23,8 @@ public class NotificationLogsApi {
 
     @GetMapping("/notificationlogs")
     public List<NotificationLogsDto> getAllnotificationLogs(@RequestParam(defaultValue = "0") Integer pageNo,
-                                                         @RequestParam(defaultValue = "100") Integer pageSize,
-                                                         @RequestParam(defaultValue = "id") String sortBy) {
+                                                            @RequestParam(defaultValue = "100") Integer pageSize,
+                                                            @RequestParam(defaultValue = "id") String sortBy) {
 
         List<NotificationLogsDto> notificationLogsList = notificationLogsService.getAllnotificationLogs(pageNo, pageSize, sortBy);
         return notificationLogsList;
