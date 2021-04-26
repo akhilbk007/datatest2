@@ -29,6 +29,8 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
+    fromEmail: HomeECG@medanta.org
+    fromName: HomeECG
   ops:
     isEnable: true
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com

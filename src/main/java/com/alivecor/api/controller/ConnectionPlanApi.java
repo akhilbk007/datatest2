@@ -33,7 +33,7 @@ public class ConnectionPlanApi {
     public ConnectionPlanApi(ModelMapper modelMapper) {
         this.modelMapper = modelMapper;
         this.modelMapper.typeMap(ConnectionPlan.class, ConnectionDto.class).addMapping(ConnectionPlan::getConnectionCode,
-                ConnectionDto::setConnectionTemplateId);
+            ConnectionDto::setConnectionTemplateId);
     }
 
     @GetMapping(value = "/test")
@@ -57,5 +57,4 @@ public class ConnectionPlanApi {
         List<ConnectionDto> connectionDto = modelMapper.map(connectionPlan, listType);
         return connectionDto;
     }
-
 }

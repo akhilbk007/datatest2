@@ -82,21 +82,23 @@ public class SmsService {
                         .build();
             }
 
-            logger.info("before encoding message : {}", message);
+            logger.info("before encoding message :-> {}", message);
             message = URLEncoder.encode(message, StandardCharsets.UTF_8);
-            logger.info("Encoded message----->{}" + message);
+            logger.info("Encoded message :-> {}", message);
 
-            String smsFinalURL = smsUrl + "?username=" + userName + "&password=" + password + "&type=0&dlr=1&destination="
-                    + receiverMobNo + "&source=" + source + "&message=" + message + "&entityid=" + entityId + "&tempid=" + templateId;
+            String smsFinalURL = smsUrl + "?username=" + userName + "&password=" + password + "&type=0&dlr=1"
+                    + "&destination=" + receiverMobNo + "&source=" + source + "&message=" + message + "&entityid="
+                    + entityId + "&tempid=" + templateId;
 
             logger.info("smsFinalURL ---->{}", smsFinalURL);
 
             HttpGet httpget = new HttpGet(smsFinalURL);
             httpget.setConfig(config);
             CloseableHttpResponse response = httpclient.execute(httpget);
-             smsStatus = EntityUtils.toString(response.getEntity());
+            smsStatus = EntityUtils.toString(response.getEntity());
             try {
-                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo,smsStatus);
+                logger.info("Sent SMS to --> {} with status ---> {}", receiverMobNo, smsStatus);
+
             } finally {
                 response.close();
             }

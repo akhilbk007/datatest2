@@ -77,7 +77,6 @@ public class EcgHistoryService {
         return ecgHistoryRepo.findAll();
     }
 
-
     /**
      * Save ECG details in daffodil DB and
      * Send sms and email whenever new recording webhook has been triggered
@@ -183,37 +182,40 @@ public class EcgHistoryService {
                     if (mobileNo != null && patientProfile.getIsSms()) {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(newRecordingCode);
                         if (smsTemplate != null) {
-                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
-                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+                            String message = smsTemplate.getTemplate()
+                                    .replace("__name__", patientFullName)
+                                    .replace("__helplineNumber__", helplineNumber)
+                                    .replace("__emergencyNumber__", emergencyNumber);
                             String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                             logger.info("Response of sms before saving into db--{}", smsStatus);
                             utils.notificationLogs(patientProfile, recordingId, smsStatus,
                                     Notification.SMS, notificationLogsRepo);
+
                         }
                     }
                     if (email != null && patientProfile.getIsEmail()) {
                         EmailTemplate emailTemplate = emailTemplateRepo.findByCode(newRecordingCode);
-                        String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
-                                && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
-                        String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
-                                : null;
-                        if (templateFile != null && subject != null) {
-                            String content = Utils.readFile("emailTemplate/" + templateFile);
-                            String message = content.replace("__name__", patientFullName).
-                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+                        if (emailTemplate != null) {
+                            String templateFile = emailTemplate.getTemplate() != null && emailTemplate.getTemplate()
+                                    .endsWith(".html") ? emailTemplate.getTemplate() : null;
+                            String subject = emailTemplate.getSubject() != null ? emailTemplate.getSubject() : null;
 
-                            MandrillMessage mandrillMessage = new MandrillMessage();
-                            mandrillMessage.setHtml(message);
-                            String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
-                            logger.info("Status of Email before saving into db ---{}", emailStatus);
-                            utils.notificationLogs(patientProfile, recordingId, emailStatus,
-                                    Notification.EMAIL,
-                                    notificationLogsRepo);
-                            if (isEnableForOps) {
-                                String status = emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
-                                utils.notificationLogs(patientProfile, recordingId, status,
+                            if (templateFile != null && subject != null) {
+                                String content = Utils.readFile("emailTemplate/" + templateFile);
+                                String message = content.replace("__name__", patientFullName)
+                                        .replace("__helplineNumber__", helplineNumber)
+                                        .replace("__emergencyNumber__", emergencyNumber);
+
+                                MandrillMessage mandrillMessage = new MandrillMessage();
+                                mandrillMessage.setHtml(message);
+                                String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
+                                logger.info("Status of Email before saving into db ---{}", emailStatus);
+                                utils.notificationLogs(patientProfile, recordingId, emailStatus,
                                         Notification.EMAIL,
                                         notificationLogsRepo);
+                                if (isEnableForOps) {
+                                    emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
+                                }
                             }
                         }
                     }
@@ -225,10 +227,14 @@ public class EcgHistoryService {
                         if (mobileNo != null && patientProfile.getIsSms()) {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(alertCode);
                             if (mobileNo != null && alertSmsTemplate != null) {
-                                String alertMessage = alertSmsTemplate.getTemplate().replace("__name__", patientFullName).
-                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+                                String alertMessage = alertSmsTemplate.getTemplate()
+                                        .replace("__name__", patientFullName)
+                                        .replace("__helplineNumber__", helplineNumber)
+                                        .replace("__emergencyNumber__", emergencyNumber);
+
                                 String smsStatus = smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                                 utils.notificationLogs(patientProfile, recordingId, smsStatus, Notification.SMS, notificationLogsRepo);
+
                             }
                         }
 

@@ -8,6 +8,7 @@ import com.microtripit.mandrillapp.lutung.view.MandrillMessageStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -21,8 +22,18 @@ public class EmailService {
     private EmailTemplateRepo emailTemplateRepo;
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
 
+    @Value("${alivecor.email.apikey}")
+    String mandrillApiKey;
+
+    @Value("${alivecor.email.fromEmail}")
+    String fromEmail;
+
+    @Value("${alivecor.email.fromName}")
+    String fromName;
+
+    //    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
+    MandrillApi mandrillApi = new MandrillApi(mandrillApiKey);
 
     /**
      * This function is used for sending email
@@ -36,12 +47,13 @@ public class EmailService {
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
-        message.setFromEmail("HomeECG@medanta.org");
-        message.setFromName("HomeECG");
+        message.setFromEmail(fromEmail);
+        message.setFromName(fromName);
 
         ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
-        String[] recieverMailId = toEmail.split(",");
-        for (String mailId : recieverMailId) {
+        String[] receiverMailId = toEmail.split(",");
+
+        for (String mailId : receiverMailId) {
             MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
             recipient.setType(MandrillMessage.Recipient.Type.TO);
             recipient.setEmail(mailId);
@@ -53,20 +65,24 @@ public class EmailService {
         message.setTo(recipients);
         message.setPreserveRecipients(true);
 
+        //        to do -- cc mail id functionality missing
+
         try {
-            logger.info("Sending email to - {} cc - {} with subject {}", recieverMailId.toString(), ccEmail, subject);
+            logger.info("Sending mail to :-> {}, cc :-> {} with subject :-> {}", receiverMailId.toString(), ccEmail,
+                subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
-                status = messageStatusReport.getStatus();
-                logger.info("MessageStatusReports for user -->{} and status-->{}, ", recieverMailId.toString(), status);
+              //  status = messageStatusReport.getStatus();
+                logger.info("MessageStatusReports for user -->{} and status-->{}, ", receiverMailId.toString(), status);
+
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
-                    logger.error("Could not send email to {} status {}" + recieverMailId.toString(), status);
+                    logger.error("Could not send email to :->{}, status :-> {}", receiverMailId.toString(), status);
                 }
             }
         } catch (MandrillApiError mandrillApiError) {
             logger.error("Error while sending email: " + mandrillApiError.getMandrillErrorAsJson());
         } catch (IOException e) {
-            logger.error("IOException sending email - ");
+            logger.error("IOException sending email to :->{} ");
         }
         return status;
     }
