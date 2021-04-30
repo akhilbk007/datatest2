@@ -1,7 +1,5 @@
 package com.alivecor.data.db.model;
 
-import org.hibernate.annotations.Formula;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -54,9 +52,24 @@ public class EcgHistory {
     @ManyToOne
     private PatientConnection patientConnection;
 
+    private String refNo;
+
     public EcgHistory() {
     }
 
+    public EcgHistory(Long id, String patientId, long timestamp, String deviceSerial,
+                      ConnectionPlan plan, Date creationDate, String recordingId,
+                      PatientConnection patientConnection, String refNo) {
+        this.id = id;
+        this.patientId = patientId;
+        this.timestamp = timestamp;
+        this.deviceSerial = deviceSerial;
+        this.plan = plan;
+        this.creationDate = creationDate;
+        this.recordingId = recordingId;
+        this.patientConnection = patientConnection;
+        this.refNo = refNo;
+    }
 
     public Long getId() {
         return id;
@@ -114,18 +127,26 @@ public class EcgHistory {
         this.patientConnection = patientConnection;
     }
 
+    public String getRefNo() {
+        return refNo;
+    }
+
+    public void setRefNo(String refNo) {
+        this.refNo = refNo;
+    }
 
     @Override
     public String toString() {
         return "EcgHistory{" +
-                "id=" + id +
-                ", patientId='" + patientId + '\'' +
-                ", timestamp=" + timestamp +
-                ", deviceSerial='" + deviceSerial + '\'' +
-                ", plan=" + plan +
-                ", creationDate=" + creationDate +
-                ", recordingId='" + recordingId + '\'' +
-                ", patientConnection=" + patientConnection +
-                '}';
+            "id=" + id +
+            ", patientId='" + patientId + '\'' +
+            ", timestamp=" + timestamp +
+            ", deviceSerial='" + deviceSerial + '\'' +
+            ", plan=" + plan +
+            ", creationDate=" + creationDate +
+            ", recordingId='" + recordingId + '\'' +
+            ", patientConnection=" + patientConnection +
+            ", refNo='" + refNo + '\'' +
+            '}';
     }
 }
