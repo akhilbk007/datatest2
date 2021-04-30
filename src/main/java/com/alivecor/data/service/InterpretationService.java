@@ -14,7 +14,6 @@ import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
-import com.alivecor.utils.Constants;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
 import org.slf4j.Logger;
@@ -114,8 +113,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving interpretation");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -161,15 +160,16 @@ InterpretationService {
                                 EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
 
                                 String emailTempFile = emailTemplate != null && emailTemplate.getTemplate() != null
-                                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                                    && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
                                 String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
-                                        : null;
+                                    : null;
 
                                 if (emailTempFile != null && subject != null) {
                                     String content = Utils.readFile("emailTemplate/" + emailTempFile);
                                     String message = content.replace("__name__",
-                                            patientFullName).replace("__helplineNumber__", helplineNumber).
-                                            replace("__emergencyNumber__", emergencyNumber);
+                                        patientFullName).replace("__helplineNumber__", helplineNumber)
+                                        .replace("__emergencyNumber__", emergencyNumber)
+                                        .replace("__ref__", interpretation.getHistory().getRefNo());
                                     String ccEmail = null;
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();
@@ -186,8 +186,8 @@ InterpretationService {
                                 String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
                                 if (templateSms != null) {
                                     String smsMessage = smsTemplate.getTemplate().replace("__name__",
-                                            patientFullName).replace("__helplineNumber__", helplineNumber).
-                                            replace("__emergencyNumber__", emergencyNumber);
+                                        patientFullName).replace("__helplineNumber__", helplineNumber).
+                                        replace("__emergencyNumber__", emergencyNumber);
 
                                     smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
                                 }
