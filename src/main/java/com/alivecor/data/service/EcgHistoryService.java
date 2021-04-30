@@ -1,7 +1,18 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.AlertsConfig;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.AlertsConfigRepo;
+import com.alivecor.data.db.repo.EcgHistoryRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
@@ -18,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -114,8 +126,9 @@ public class EcgHistoryService {
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
-                //   ecgHistory.setDeviceSerial("test-device");
-                ecgHistory.setCreationDate(new Date());
+                //ecgHistory.setDeviceSerial("test-device");
+                Date date = new Date();
+                ecgHistory.setCreationDate(date);
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
                 ecgHistory.setPatientConnection(patientConnection.get());
@@ -125,6 +138,9 @@ public class EcgHistoryService {
                 if (connectionPlan != null) {
                     ecgHistory.setPlan(connectionPlan);
                 }
+                SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmmss");
+                ecgHistory.setRefNo(sdf.format(date));
+
                 logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
 
                 try {
@@ -195,7 +211,8 @@ public class EcgHistoryService {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
                                 String message = content.replace("__name__", patientFullName)
                                     .replace("__helplineNumber__", helplineNumber)
-                                    .replace("__emergencyNumber__", emergencyNumber);
+                                    .replace("__emergencyNumber__", emergencyNumber)
+                                    .replace("__ref__", ecgHistory.getRefNo());
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);

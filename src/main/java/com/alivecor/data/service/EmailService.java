@@ -32,8 +32,8 @@ public class EmailService {
     @Value("${alivecor.email.fromName}")
     String fromName;
 
-    //    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
-    MandrillApi mandrillApi = new MandrillApi(mandrillApiKey);
+    MandrillApi mandrillApi = new MandrillApi("1WYLoqKCJOlZSUhwssXsxg");
+//    MandrillApi mandrillApi = new MandrillApi(mandrillApiKey);
 
     /**
      * This function is used for sending email
@@ -44,8 +44,10 @@ public class EmailService {
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
-        message.setFromEmail(fromEmail);
-        message.setFromName(fromName);
+//        message.setFromEmail(fromEmail);
+//        message.setFromName(fromName);
+        message.setFromEmail("HomeECG@medanta.org");
+        message.setFromName("HomeECG");
 
         ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
         String[] receiverMailId = toEmail.split(",");
@@ -54,7 +56,6 @@ public class EmailService {
             MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
             recipient.setType(MandrillMessage.Recipient.Type.TO);
             recipient.setEmail(mailId);
-            // recipient.setName("Gayatri");
             recipients.add(recipient);
         }
         logger.info("To email id:---->{}, Recipients --> {}", toEmail, recipients);
