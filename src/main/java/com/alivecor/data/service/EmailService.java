@@ -22,9 +22,9 @@ public class EmailService {
     private EmailTemplateRepo emailTemplateRepo;
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-
-    @Value("${alivecor.email.apikey}")
-    String mandrillApiKey;
+/*
+    @Value("${email.apikey}")
+    String mandrillApiKey;*/
 
     @Value("${alivecor.email.fromEmail}")
     String fromEmail;
@@ -39,8 +39,12 @@ public class EmailService {
      * This function is used for sending email
      *
      * @param toEmail ,ccEmail ,message,subject
+     * @return
      */
-    public void sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+    public String sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+        //MandrillMessageStatus messageStatusReport= null;
+       logger.info("Value of mandrill ApiKey --{}",mandrillApi);
+        String status = new String();
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
@@ -48,6 +52,7 @@ public class EmailService {
 //        message.setFromName(fromName);
         message.setFromEmail("HomeECG@medanta.org");
         message.setFromName("HomeECG");
+
 
         ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
         String[] receiverMailId = toEmail.split(",");
@@ -67,11 +72,12 @@ public class EmailService {
 
         try {
             logger.info("Sending mail to :-> {}, cc :-> {} with subject :-> {}", receiverMailId.toString(), ccEmail,
-                subject);
+                    subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
-                final String status = messageStatusReport.getStatus();
-                logger.info("Email status Report for user :->{} and status :->{}", receiverMailId.toString(), status);
+                //  status = messageStatusReport.getStatus();
+                logger.info("MessageStatusReports for user -->{} and status-->{}, ", receiverMailId.toString(), status);
+
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
                     logger.error("Could not send email to :->{}, status :-> {}", receiverMailId.toString(), status);
                 }
@@ -81,5 +87,6 @@ public class EmailService {
         } catch (IOException e) {
             logger.error("IOException sending email to :->{} ");
         }
+        return status;
     }
 }
