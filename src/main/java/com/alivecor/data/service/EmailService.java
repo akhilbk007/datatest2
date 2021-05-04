@@ -23,7 +23,7 @@ public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
-    @Value("${alivecor.email.apikey}")
+    @Value("${email.apikey}")
     String mandrillApiKey;
 
     @Value("${alivecor.email.fromEmail}")
@@ -43,12 +43,14 @@ public class EmailService {
      */
     public String sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
         //MandrillMessageStatus messageStatusReport= null;
-         String status=null;
+       logger.info("Value of mandrill ApiKey --{}",mandrillApi);
+        String status = null;
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
         message.setFromEmail(fromEmail);
         message.setFromName(fromName);
+
 
         ArrayList<MandrillMessage.Recipient> recipients = new ArrayList<>();
         String[] receiverMailId = toEmail.split(",");
@@ -69,10 +71,10 @@ public class EmailService {
 
         try {
             logger.info("Sending mail to :-> {}, cc :-> {} with subject :-> {}", receiverMailId.toString(), ccEmail,
-                subject);
+                    subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
-              //  status = messageStatusReport.getStatus();
+                //  status = messageStatusReport.getStatus();
                 logger.info("MessageStatusReports for user -->{} and status-->{}, ", receiverMailId.toString(), status);
 
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {
