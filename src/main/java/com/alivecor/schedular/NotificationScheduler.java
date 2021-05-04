@@ -121,6 +121,7 @@ public class NotificationScheduler {
                             replace("__helplineNumber__", helplineNumber).
                             replace("__emergencyNumber__", emergencyNumber);
                         smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+
                     }
                 }
             }

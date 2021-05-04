@@ -1,8 +1,12 @@
 package com.alivecor.utils;
 
+import com.alivecor.data.db.model.NotificationLogs;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.repo.NotificationLogsRepo;
 import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.BufferedReader;
@@ -53,13 +57,25 @@ public class Utils {
         String content = "";
         try {
             InputStream resource = new ClassPathResource(
-                fileName).getInputStream();
+                    fileName).getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(resource));
             content = reader.lines()
-                .collect(Collectors.joining("\n"));
+                    .collect(Collectors.joining("\n"));
         } catch (IOException e) {
             e.printStackTrace();
         }
         return content;
+    }
+
+    public void notificationLogs(PatientProfile patientProfile,
+                                 String ecgRecording,
+                                 String status,
+                                 Notification notification ,NotificationLogsRepo notificationLogsRepo) {
+        NotificationLogs notificationLogs= new NotificationLogs();
+        notificationLogs.setPatientProfile(patientProfile);
+        notificationLogs.setRecordingId(ecgRecording);
+        notificationLogs.setStatus(status);
+        notificationLogs.setNotification(notification);
+        notificationLogsRepo.save(notificationLogs);
     }
 }
