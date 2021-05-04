@@ -22,9 +22,9 @@ public class EmailService {
     private EmailTemplateRepo emailTemplateRepo;
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
-
+/*
     @Value("${email.apikey}")
-    String mandrillApiKey;
+    String mandrillApiKey;*/
 
     @Value("${alivecor.email.fromEmail}")
     String fromEmail;
@@ -44,7 +44,7 @@ public class EmailService {
     public String sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
         //MandrillMessageStatus messageStatusReport= null;
        logger.info("Value of mandrill ApiKey --{}",mandrillApi);
-        String status = null;
+        String status = new String();
         message.setSubject(subject);
         message.setHtml(message.getHtml());
         message.setAutoText(true);
