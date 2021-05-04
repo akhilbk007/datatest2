@@ -162,10 +162,10 @@ InterpretationService {
 
                                 if (emailTempFile != null && subject != null) {
                                     String content = Utils.readFile("emailTemplate/" + emailTempFile);
-                                    String message = content.replace("__name__",
-                                            patientFullName).
+                                    String message = content.replace("__name__", patientFullName).
                                             replace("__helplineNumber__", helplineNumber).
-                                            replace("__emergencyNumber__", emergencyNumber);
+                                            replace("__emergencyNumber__", emergencyNumber)
+                                            .replace("__ref__", interpretation.getHistory().getRefNo());
                                     String ccEmail = null;
 
                                     MandrillMessage mandrillMessage = new MandrillMessage();

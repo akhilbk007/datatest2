@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -120,8 +121,9 @@ public class EcgHistoryService {
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
-                //   ecgHistory.setDeviceSerial("test-device");
-                ecgHistory.setCreationDate(new Date());
+                //ecgHistory.setDeviceSerial("test-device");
+                Date date = new Date();
+                ecgHistory.setCreationDate(date);
                 ecgHistory.setPatientId(patientId);
                 ecgHistory.setRecordingId(recordingId);
                 ecgHistory.setPatientConnection(patientConnection.get());
@@ -131,6 +133,9 @@ public class EcgHistoryService {
                 if (connectionPlan != null) {
                     ecgHistory.setPlan(connectionPlan);
                 }
+                SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmmss");
+                ecgHistory.setRefNo(sdf.format(date));
+
                 logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
 
                 try {
@@ -204,7 +209,8 @@ public class EcgHistoryService {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
                                 String message = content.replace("__name__", patientFullName)
                                         .replace("__helplineNumber__", helplineNumber)
-                                        .replace("__emergencyNumber__", emergencyNumber);
+                                        .replace("__emergencyNumber__", emergencyNumber)
+                                        .replace("__ref__", ecgHistory.getRefNo());
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
