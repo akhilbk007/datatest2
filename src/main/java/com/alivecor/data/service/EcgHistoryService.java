@@ -118,10 +118,10 @@ public class EcgHistoryService {
                 DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
                 EcgHistory ecgHistory = new EcgHistory();
 
-                if (deviceInfoDto != null) {
+               if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                 }
-                //ecgHistory.setDeviceSerial("test-device");
+               // ecgHistory.setDeviceSerial("test-device12");
                 Date date = new Date();
                 ecgHistory.setCreationDate(date);
                 ecgHistory.setPatientId(patientId);
