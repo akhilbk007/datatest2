@@ -26,10 +26,8 @@ public class AuthService {
     private PasswordEncoder passwordEncoder;
 
     public ApiKeyDto getApiKey(String userName, String password) {
-        logger.info("auth service getApiKey method called with params user : {}, and pwd : {}", userName, password);
         try {
             ApiKeyDto apiKey = getClient.postAuth(userName, password);
-            logger.info("in auth service apikey : {},{}", apiKey, apiKey.getApiKey());
 
             /*
             Store Api key in database table corresponding to a email
