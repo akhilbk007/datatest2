@@ -24,7 +24,6 @@ public class LoginApi {
         produces = MediaType.APPLICATION_JSON_VALUE)
     @CrossOrigin
     public ApiKeyDto login(@RequestBody LoginDto loginDto) {
-        logger.info("Entered parameters username : {} and password : {}", loginDto.getUsername(), loginDto.getPassword());
         if (loginDto.getUsername() != null && loginDto.getPassword() != null) {
             ApiKeyDto apiKey = authService.getApiKey(loginDto.getUsername(), loginDto.getPassword());
             if (apiKey != null && apiKey.getApiKey() != null) {
