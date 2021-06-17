@@ -187,7 +187,6 @@ public class GetClient {
             if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
             }
-            logger.debug("Post data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());

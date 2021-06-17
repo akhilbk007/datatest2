@@ -24,14 +24,13 @@ public class LoginApi {
         produces = MediaType.APPLICATION_JSON_VALUE)
     @CrossOrigin
     public ApiKeyDto login(@RequestBody LoginDto loginDto) {
-        logger.info("Entered parameters username : {} and password : {}", loginDto.getUsername(), loginDto.getPassword());
         if (loginDto.getUsername() != null && loginDto.getPassword() != null) {
             ApiKeyDto apiKey = authService.getApiKey(loginDto.getUsername(), loginDto.getPassword());
             if (apiKey != null && apiKey.getApiKey() != null) {
-                logger.info("if block executed");
+                logger.info("Valid Credentials for user ---> {}", loginDto.getUsername());
                 return apiKey;
             } else {
-                logger.info("else block executed");
+                logger.info("Invalid Credentials for user ---> {}", loginDto.getUsername());
                 throw new AlivecorException(AlivecorException.Reason.Unauthorized, "Invalid credentials",
                     "Invalid credentials : " + loginDto.getUsername());
             }
