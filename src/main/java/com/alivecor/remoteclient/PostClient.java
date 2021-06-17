@@ -75,7 +75,6 @@ public class PostClient {
                 data = EntityUtils.toString(entity);
                 data = StringUtils.hasLength(data) ? data : "Success";
             }
-            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());
