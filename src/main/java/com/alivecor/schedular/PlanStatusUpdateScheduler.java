@@ -1,4 +1,7 @@
-
+/**
+ * This Scheduler is used to mark the status of the
+ * plan as Active & Expire based upon the plan startDate and endDate
+ */
 package com.alivecor.schedular;
 
 import com.alivecor.data.db.model.PatientConnection;
@@ -11,9 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import java.time.Duration;
-import java.util.Calendar;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -22,29 +24,26 @@ public class PlanStatusUpdateScheduler {
 
     Logger logger = LoggerFactory.getLogger(PlanStatusUpdateScheduler.class);
 
-    private Calendar calendar;
-
     @Autowired
     private PatientConnectionRepo patientConnectionRepo;
 
-    private Date date;
-
-
-    @Scheduled(cron = "0 0 0 * * ?")
+    @Scheduled(cron = "0 0 0 * * ?", zone = "Asia/Kolkata")
     public void start() {
-        calendar = Utils.getCalendar();
-        logger.info(" Scheduler Started At -->{}", calendar.getTime());
+        DateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy HH:mm:ss:SSS Z");
+        logger.info(" Scheduler Started At -->{}", dateFormat.format(new Date()));
 
         findAndUpdateActivePlan();
         findAndUpdateFuturePlan();
 
-        logger.info(" Scheduler Ended At -->{}", calendar.getTime());
+        logger.info(" Scheduler Ended At -->{}", dateFormat.format(new Date()));
     }
 
+    /**
+     * Mark the plan status as expire if the plan endDate is one day less then the currentDate
+     */
     public void findAndUpdateActivePlan() {
-        Date currentDate = calendar.getTime();
-        Date endDate = new Date(currentDate.getTime() - Duration.ofDays(1).toMillis());
-        endDate = Utils.getDayStartTime(endDate, 0);
+        Date currentDate = Utils.getDayStartTime(new Date(), 0);
+        Date endDate = Utils.getDayStartTime(new Date(), -1);
         logger.info("EndDate --{}", endDate);
         List<PatientConnection> activePlan = patientConnectionRepo.findByEndDateTimestamp(endDate, currentDate);
         logger.info("Active Plan -->{}", activePlan);
@@ -66,20 +65,21 @@ public class PlanStatusUpdateScheduler {
     }
 
     public void markPlanStatusActive(PatientConnection patientConnection) {
-        long currentDate = calendar.getTimeInMillis();
-        long startDate = patientConnection.getStartDate();
         patientConnection.setStatus(PlanStatus.Active);
         patientConnectionRepo.save(patientConnection);
         logger.info("Making Future plan as Active");
     }
 
+    /**
+     * Mark the plan status as Active if the startDate of the future plan is same as the currentDate
+     */
     public void findAndUpdateFuturePlan() {
 
-        Date startDate = calendar.getTime();
+        Date startDate = Utils.getDayStartTime(new Date(), 0);
         Date nextDate = Utils.getDayStartTime(startDate, 1);
-        logger.info("StartDate --{}", startDate);
+        logger.info("StartDate --> {}", startDate);
         List<PatientConnection> futurePlan = patientConnectionRepo.findByStartDateTimestamp(startDate, nextDate);
-        logger.info("Future Plans--{}", futurePlan);
+        logger.info("Future Plans --> {}", futurePlan);
 
         if (futurePlan != null && !futurePlan.isEmpty()) {
             for (PatientConnection patient : futurePlan) {

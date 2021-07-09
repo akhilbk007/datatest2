@@ -10,7 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.reflect.Type;
 import java.util.List;
@@ -33,17 +36,6 @@ public class ConnectionPlanApi {
             ConnectionDto::setConnectionTemplateId);
     }
 
-    @GetMapping(value = "/plan")
-    @CrossOrigin
-    public List<ConnectionPlan> getplandata(@RequestParam(value = "planCode", required = false) String planCode) {
-        if (planCode != null && !planCode.isEmpty()) {
-            return connectionPlanService.findByPlanCode(planCode);
-        } else {
-            logger.info("All plan code called....");
-            return connectionPlanService.findAll();
-        }
-    }
-
     @GetMapping(value = "/test")
     @CrossOrigin
     public ResponseEntity getTest() {
@@ -51,13 +43,18 @@ public class ConnectionPlanApi {
         return ResponseEntity.accepted().build();
     }
 
+    /**
+     * list of all connection plan
+     *
+     * @return - List<ConnectionDto>
+     */
     @GetMapping(value = "/all-plan")
     public List<ConnectionDto> getAllPlan() {
         List<ConnectionPlan> connectionPlan = connectionPlanService.findAll();
         logger.info("Connection plan --->" + connectionPlan);
-        Type listType = new TypeToken<List<ConnectionDto>>() {}.getType();
+        Type listType = new TypeToken<List<ConnectionDto>>() {
+        }.getType();
         List<ConnectionDto> connectionDto = modelMapper.map(connectionPlan, listType);
         return connectionDto;
     }
-
 }

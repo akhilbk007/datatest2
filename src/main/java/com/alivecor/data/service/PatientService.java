@@ -1,7 +1,17 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.PatientTopupHistory;
+import com.alivecor.data.db.model.TopupPlan;
+import com.alivecor.data.db.model.User;
+import com.alivecor.data.db.repo.ConnectionPlanRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
+import com.alivecor.data.db.repo.TopupPlanRepo;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.data.dto.request.AddPlanRequest;
@@ -27,9 +37,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.text.ParseException;
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PatientService {
@@ -57,25 +69,19 @@ public class PatientService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private TopupPlanRepo topupPlanRepo;
+
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
     public PatientDto getPatient(String patientId) {
-    /* PatientDto patientDto = new PatientDto();
-        patientDto.setPatientId("test-1");
-        patientDto.setSex(0);
-        patientDto.setMobileNo("9500608917");
-        patientDto.setPlanId("MED-001");
-        patientDto.setPatientId(patientId);
-        patientDto.setEmail("gayathri.rajan@unthinkable.co");
-        patientDto.setFirstName("Gayathri");
-        patientDto.setLastName("Rajan");
-        patientDto.setMrn("test-001");
-        return patientDto;*/
         return getClient.getPatient(patientId);
     }
 
     /**
-     * Fetch patient from Medanta based upon the given uhid
+     * @param patientUhid
+     * @return - Fetch patient from Medanta based upon the given uhid
+     * @throws IOException
      */
     public MedantaPatientInfoDto searchPatient(String patientUhid) throws IOException {
         if (patientUhid.length() == 10) {
@@ -88,9 +94,10 @@ public class PatientService {
 
     }
 
-
     /**
-     * Fetch existing patient from Daffodil DB
+     * @param mrn
+     * @return - Fetch existing patient from Daffodil DB
+     * @throws ParseException
      */
     public PatientResource fetchPatient(String mrn) throws ParseException {
 
@@ -138,6 +145,7 @@ public class PatientService {
 
     /**
      * Deactivate patient and marks the current plan expire
+     * @param uhid
      */
     @Transactional
     public void disconnectPatient(String uhid) {
@@ -191,9 +199,10 @@ public class PatientService {
         }
     }
 
-
-    /*
+    /**
      * Create patient in Kpro, mobile , Daffodil DB
+     * @param patientRequest
+     * @throws ParseException
      */
     @Transactional
     public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
@@ -251,10 +260,10 @@ public class PatientService {
                         if (connectionPlan != null) {
                             PatientConnection patientConnection = new PatientConnection();
                             patientConnection.setPatientId(patientId);
-                            //patientConnection.setStartDate(patientRequest.getStartDate());
-                            //patientConnection.setEndDate(patientRequest.getEndDate());
-                            patientConnection.setStartDateTimestamp(Utils.convertUtcToIst(patientRequest.getStartDateTimestamp()));
-                            patientConnection.setEndDateTimestamp(Utils.convertUtcToIst(patientRequest.getEndDateTimestamp()));
+                            patientConnection.setStartDateTimestamp(patientRequest.getStartDateTimestamp());
+                            if (connectionPlan.getDuration() != -1) {
+                                patientConnection.setEndDateTimestamp(patientRequest.getEndDateTimestamp());
+                            }
                             patientConnection.setPlan(connectionPlan);
 
                             if (patientRequest.getEcgConsumed() != null) {
@@ -312,8 +321,9 @@ public class PatientService {
         }
     }
 
-    /*
-     * Update Daffodil DB with the added plan
+    /**
+     * @param planRequest
+     * @throws ParseException Update Daffodil DB with the added plan
      */
     @Transactional
     public void addPlan(AddPlanRequest planRequest) throws ParseException {
@@ -339,8 +349,10 @@ public class PatientService {
                             if (connectionPlan != null) {
                                 patConnCurrent = new PatientConnection();
                                 patConnCurrent.setPatientId(patientProfile.getPatientId());
-                                patConnCurrent.setStartDateTimestamp(Utils.convertUtcToIst(planRequest.getStartDateTimestamp()));
-                                patConnCurrent.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                patConnCurrent.setStartDateTimestamp(planRequest.getStartDateTimestamp());
+                                if (connectionPlan.getDuration() != -1) {
+                                    patConnCurrent.setEndDateTimestamp(planRequest.getEndDateTimestamp());
+                                }
                                 patConnCurrent.setEcgConsumed(planRequest.getEcgConsumed());
                                 patConnCurrent.setEcgLeft(planRequest.getEcgLeft());
                                 patConnCurrent.setPlan(connectionPlan);
@@ -378,7 +390,7 @@ public class PatientService {
                     } else {
                         Optional<PatientConnection> patientConnection = patientConnectionRepo.findLatestPatientConnection(planRequest.getMrn());
                         if (patientConnection.isPresent()) {
-                            Date latestPlanEndDate = Utils.convertUtcToIst(patientConnection.get().getEndDateTimestamp());
+                            Date latestPlanEndDate = patientConnection.get().getEndDateTimestamp();
                             logger.info("Lastest Plan end Date ---> {}", Utils.getDayStartTime(patientConnection.get().getEndDateTimestamp(), 0));
                             logger.info("Valid start Date ----> {}", Utils.getDayStartTime(patientConnection.get().getEndDateTimestamp(), 1));
                             if (Utils.getDayStartTime(planRequest.getStartDateTimestamp(), 0)
@@ -388,8 +400,10 @@ public class PatientService {
                                 if (connectionPlan != null) {
                                     PatientConnection patConn = new PatientConnection();
                                     patConn.setPatientId(patientProfile.getPatientId());
-                                    patConn.setStartDateTimestamp(Utils.convertUtcToIst(planRequest.getStartDateTimestamp()));
-                                    patConn.setEndDateTimestamp(Utils.convertUtcToIst(planRequest.getEndDateTimestamp()));
+                                    patConn.setStartDateTimestamp(planRequest.getStartDateTimestamp());
+                                    if (connectionPlan.getDuration() != -1) {
+                                        patConn.setEndDateTimestamp(planRequest.getEndDateTimestamp());
+                                    }
                                     patConn.setEcgConsumed(planRequest.getEcgConsumed());
                                     patConn.setEcgLeft(planRequest.getEcgLeft());
                                     patConn.setPlan(connectionPlan);
@@ -429,9 +443,10 @@ public class PatientService {
         }
     }
 
-
     /**
-     * Updates the patient details , plans & topup
+     * @param mrn
+     * @param patient
+     * @throws ParseException Updates the patient details , plans & topup
      */
     public void updatePatient(String mrn, UpdatePatientRequest patient) throws ParseException {
 
@@ -477,22 +492,26 @@ public class PatientService {
                     PatientTopupHistory patientTopupHistory = new PatientTopupHistory();
                     patientTopupHistory.setPatientConnection(patientConnection);
                     patientTopupHistory.setEcgTopup(patient.getEcgTopup());
-                    patientTopupHistory.setTopupTimestamp(Utils.convertUtcToIst(currentDate));
-                    Date planEndDateTimestamp = Utils.convertUtcToIst(patientConnection.getEndDateTimestamp());
+                    patientTopupHistory.setTopupTimestamp(currentDate);
+                    Date planEndDateTimestamp = patientConnection.getEndDateTimestamp();
                     patientTopupHistory.setUser(user);
                     logger.info(" current date : {}, Plan end date : {}", currentDate, planEndDateTimestamp);
 
+                    Date dt = updateDate(currentDate, 30);
+                    logger.info("CurrentDate ---{}", currentDate);
+                    logger.info("top up expiry date with addition of 30 days : {}", dt);
+
                     if (planEndDateTimestamp != null) {
-                        Date dt = updateDate(currentDate, 30);
-                        logger.info("CurrentDate ---{}", currentDate);
-                        logger.info("top up expiry date with addition of 30 days : {}", dt);
                         if (planEndDateTimestamp.before(dt)) {
                             logger.info("plan expiry date is less then top up date");
-                            patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(planEndDateTimestamp));
+                            patientTopupHistory.setExpireTimestamp(planEndDateTimestamp);
                         } else {
                             logger.info("plan expiry date is greater then top up date");
-                            patientTopupHistory.setExpireTimestamp(Utils.convertUtcToIst(dt));
+                            patientTopupHistory.setExpireTimestamp(dt);
                         }
+                    } else {
+                        logger.info("Adding topup to an Outright sale plan");
+                        patientTopupHistory.setExpireTimestamp(dt);
                     }
                     logger.info("Final top up expiry date---------> : {}", patientTopupHistory.getExpireTimestamp());
 
@@ -538,8 +557,8 @@ public class PatientService {
                             logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);
                             PatientConnection patientPlan = new PatientConnection();
                             patientPlan.setPlan(connectionPlan);
-                            patientPlan.setStartDateTimestamp(Utils.convertUtcToIst(patient.getStartDate()));
-                            patientPlan.setEndDateTimestamp(Utils.convertUtcToIst(patient.getEndDate()));
+                            patientPlan.setStartDateTimestamp(patient.getStartDate());
+                            patientPlan.setEndDateTimestamp(patient.getEndDate());
                             patientPlan.setStatus(PlanStatus.Active);
                             patientPlan.setConnectionStatus(true);
                             patientPlan.setPatientProfile(patientProfile);
@@ -582,8 +601,8 @@ public class PatientService {
                 logger.info("Patient profile for saving patient in patient connection---{}", patientProfile);
                 PatientConnection patientPlan = new PatientConnection();
                 patientPlan.setPlan(connectionPlan);
-                patientPlan.setStartDateTimestamp(Utils.convertUtcToIst(patient.getStartDate()));
-                patientPlan.setEndDateTimestamp(Utils.convertUtcToIst(patient.getEndDate()));
+                patientPlan.setStartDateTimestamp(patient.getStartDate());
+                patientPlan.setEndDateTimestamp(patient.getEndDate());
                 patientPlan.setStatus(PlanStatus.Active);
                 patientPlan.setConnectionStatus(true);
                 patientPlan.setPatientProfile(patientProfile);
@@ -615,6 +634,9 @@ public class PatientService {
         return date;
     }
 
+    /**
+     * @return - returns details of the currently logged in user
+     */
     private User getUser() {
         String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         logger.info("Details inside user object-->{} ", email);
@@ -696,24 +718,13 @@ public class PatientService {
         if (!StringUtils.hasLength(patientRequest.getCountryCode())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Country code can't be null or empty");
         }
-        if (!StringUtils.hasLength(patientRequest.getStartDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
-        }
-        if (!StringUtils.hasLength(patientRequest.getEndDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
-        }
         if (!StringUtils.hasLength(patientRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
         }
-        if (!isValid(patientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
+        if (patientRequest.getEndDateTimestamp() == null || patientRequest.getStartDateTimestamp() == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                "Date parameters are mandatory for creating patient");
         }
-    }
-
-    private static boolean isValid(String value, String regex) {
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(value);
-        return matcher.matches();
     }
 
     private void validateAddPlanRequest(AddPlanRequest planRequest) {
@@ -721,14 +732,12 @@ public class PatientService {
         if (!StringUtils.hasLength(planRequest.getMrn())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "MRN can't be null or empty");
         }
-        if (!StringUtils.hasLength(planRequest.getStartDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Start Date can't be null or empty");
-        }
-        if (!StringUtils.hasLength(planRequest.getEndDateTimestamp().toString())) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "End Date can't be null or empty");
-        }
         if (!StringUtils.hasLength(planRequest.getConnectionTemplateId())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Connection Template Id can't be null or empty");
+        }
+        if (planRequest.getStartDateTimestamp() == null || planRequest.getEndDateTimestamp() == null) {
+            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Required parameter missing",
+                "Date parameters are mandatory for adding plan");
         }
     }
 
@@ -742,8 +751,7 @@ public class PatientService {
         if (!StringUtils.hasLength(updatePatientRequest.getPhone())) {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Phone no can't be null or empty");
         }
-        if (!isValid(updatePatientRequest.getEmail(), "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$")) {
-            throw new AlivecorException(AlivecorException.Reason.BadRequest, "Invalid Email Format", "Invalid Email Format");
-        }
     }
+
+
 }

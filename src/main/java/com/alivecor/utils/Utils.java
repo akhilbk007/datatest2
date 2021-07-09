@@ -1,79 +1,28 @@
 package com.alivecor.utils;
 
+import com.alivecor.data.db.model.NotificationLogs;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.repo.NotificationLogsRepo;
 import com.alivecor.data.service.PatientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 
-import java.text.ParseException;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.stream.Collectors;
 
 public class Utils {
 
     static Logger logger = LoggerFactory.getLogger(PatientService.class);
 
-    @Deprecated
-    public static String encodeMessage(String message) {
-        return (message.replaceAll(" ", "%20"));
-    }
-
-    public static String getTenDigitMobileNo(String mobileNo) {
-        if (mobileNo.length() < 10) {
-            return mobileNo;
-        } else {
-            return mobileNo.substring(mobileNo.length() - 10);
-        }
-    }
-
-    public static Calendar getCalendar() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        return calendar;
-    }
-
-    public static Date getISTDate() {
-        LocalDateTime localDateTime = LocalDateTime.now();
-        ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Kolkata"));
-        return Date.from(zonedDateTime.toInstant());
-    }
-
-
-    public static long getISTTimeStamp(LocalDateTime localDateTime, long day, long hour, long minute, boolean isToPlus) {
-        if (isToPlus) {
-            localDateTime = localDateTime.plusDays(day).plusHours(hour).plusMinutes(minute);
-        } else {
-            localDateTime = localDateTime.minusDays(day).minusHours(hour).minusMinutes(minute);
-        }
-        ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Kolkata"));
-        return zonedDateTime.toInstant().toEpochMilli();
-
-    }
-
-    public static Date getDate(int plusDays) {
-
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        calendar.add(Calendar.DATE, plusDays); //minus number would decrement the days
-        return calendar.getTime();
-    }
-
-    public static Date addDays(Date d, int days) {
-        Date d2 = new Date();
-        d2.setTime(d.getTime() + days * 1000 * 60 * 60 * 24);
-        return d2;
-    }
-
     public static Date getDayStartTime(Date dt, int days) {
-        Date date = new Date();
+        Date date;
         Calendar c = Calendar.getInstance();
         c.setTime(dt);
         c.set(Calendar.HOUR_OF_DAY, 0);
@@ -86,24 +35,47 @@ public class Utils {
         return date;
     }
 
-    public static Date convertUtcToIst(Date utcDate) throws ParseException {
-
-//        SimpleDateFormat utcFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-//        utcFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-//        String utcTime = utcFormatter.format(utcDate);
-//        logger.info("utcTime: ---> {} ", utcTime);
-//
-//        Date utcTimeInstance = utcFormatter.parse(utcTime);
-//        SimpleDateFormat indianFormatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-//        indianFormatter.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-//        String indianTime = indianFormatter.format(utcTimeInstance);
-//        logger.info("indianTime: ---> {}", indianTime);
-//
-//        logger.info("IST Date object ---> {}", indianFormatter.parse(indianTime));
-//        return indianFormatter.parse(indianTime);
-        return utcDate;
+    public static int getAge(Date dateOfBirth) {
+        int age = 0;
+        Calendar born = Calendar.getInstance();
+        Calendar now = Calendar.getInstance();
+        if (dateOfBirth != null) {
+            now.setTime(new Date());
+            born.setTime(dateOfBirth);
+            if (born.after(now)) {
+                throw new IllegalArgumentException("Can't be born in the future");
+            }
+            age = now.get(Calendar.YEAR) - born.get(Calendar.YEAR);
+            if (now.get(Calendar.DAY_OF_YEAR) < born.get(Calendar.DAY_OF_YEAR)) {
+                age -= 1;
+            }
+        }
+        return age;
     }
-//    private Utils() {
-//
-//    }
+
+    public static String readFile(String fileName) {
+        String content = "";
+        try {
+            InputStream resource = new ClassPathResource(
+                    fileName).getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(resource));
+            content = reader.lines()
+                    .collect(Collectors.joining("\n"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return content;
+    }
+
+    public void notificationLogs(PatientProfile patientProfile,
+                                 String ecgRecording,
+                                 String status,
+                                 Notification notification ,NotificationLogsRepo notificationLogsRepo) {
+        NotificationLogs notificationLogs= new NotificationLogs();
+        notificationLogs.setPatientProfile(patientProfile);
+        notificationLogs.setRecordingId(ecgRecording);
+        notificationLogs.setStatus(status);
+        notificationLogs.setNotification(notification);
+        notificationLogsRepo.save(notificationLogs);
+    }
 }

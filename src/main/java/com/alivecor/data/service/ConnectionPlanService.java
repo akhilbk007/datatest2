@@ -20,6 +20,11 @@ public class ConnectionPlanService {
     @Autowired
     private ModelMapper modelMapper;
 
+    /**
+     * list all the connection plan which are active
+     *
+     * @return - List<ConnectionPlan>
+     */
     public List<ConnectionPlan> findAll() {
         return connectionPlanRepo.findByIsActive(true);
 
@@ -28,14 +33,5 @@ public class ConnectionPlanService {
     public List<ConnectionPlan> findByPlanCode(String code) {
         return connectionPlanRepo.findByconnectionCode(code);
     }
-
-  /*  @GetMapping(value = "/all-plan")
-    public List<ConnectionDto> getAllPlan() {
-        List<ConnectionPlan> connectionPlan = connectionPlanService.findAll();
-        logger.info("Connection plan --->" + connectionPlan);
-        Type listType = new TypeToken<List<ConnectionDto>>() {}.getType();
-        List<ConnectionDto> connectionDto = modelMapper.map(connectionPlan, listType);
-        return connectionDto;
-    }*/
 
 }

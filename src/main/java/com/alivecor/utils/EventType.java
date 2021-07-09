@@ -1,19 +1,14 @@
 package com.alivecor.utils;
 
 public enum EventType {
-
-
-    PARTICIPANT_CONNECTED, PARTICIPANT_DISCONNECTED, NEW_RECORDING, NEW_INTERPRETATION, OTHER,NEW_VENDORSPECIFICINTERPRETATION;
-
+    PARTICIPANT_CONNECTED, PARTICIPANT_DISCONNECTED, NEW_RECORDING, NEW_INTERPRETATION, OTHER, NEW_VENDORSPECIFICINTERPRETATION;
 
     static {
         PARTICIPANT_CONNECTED.value = "participantConnected";
         PARTICIPANT_DISCONNECTED.value = "participantDisconnected";
         NEW_RECORDING.value = "newRecording";
         NEW_VENDORSPECIFICINTERPRETATION.value = "newVendorSpecificInterpretation";
-
         OTHER.value = "other";
-
     }
 
     private String value;

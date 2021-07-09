@@ -24,18 +24,17 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
     List<PatientConnection> findByStatus(PlanStatus planStatus);
 
     @Query(value = "SELECT patientConnection " +
-            "FROM PatientConnection patientConnection " +
-            "WHERE patientConnection.endDateTimestamp >= :endDate " +
-            "AND patientConnection.endDateTimestamp < :currentDate")
-
-    List<PatientConnection> findByEndDateTimestamp(Date endDate,Date currentDate);
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.endDateTimestamp >= :endDate " +
+        "AND patientConnection.endDateTimestamp < :currentDate")
+    List<PatientConnection> findByEndDateTimestamp(Date endDate, Date currentDate);
 
 
     @Query(value = "SELECT patientConnection " +
-            "FROM PatientConnection patientConnection " +
-            "WHERE patientConnection.startDateTimestamp >= :startDate " +
-            "AND patientConnection.startDateTimestamp < :nextDate")
-    List<PatientConnection> findByStartDateTimestamp(Date startDate,Date nextDate);
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.startDateTimestamp >= :startDate " +
+        "AND patientConnection.startDateTimestamp < :nextDate")
+    List<PatientConnection> findByStartDateTimestamp(Date startDate, Date nextDate);
 
     PatientConnection findByPatientProfileAndConnectionStatus(PatientProfile patientProfile, boolean connectionstatus);
 
@@ -87,5 +86,19 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "WHERE patientConnection.patientProfile = :patientProfile " +
         "AND patientConnection.status = :planStatus")
     List<PatientConnection> findByProfileAndStatus(PatientProfile patientProfile, PlanStatus planStatus);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.status = :planStatus " +
+        "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
+    List<PatientConnection> findActivePlans(PlanStatus planStatus, String mrn);
+
+    @Query(value = "SELECT patientConnection " +
+        "FROM PatientConnection patientConnection " +
+        "WHERE patientConnection.endDateTimestamp >= :fromDate " +
+        "AND patientConnection.endDateTimestamp <=:currentDate " +
+        "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
+    List<PatientConnection> findPlansByEndDate(Date fromDate, Date currentDate, String mrn);
+
 }
 

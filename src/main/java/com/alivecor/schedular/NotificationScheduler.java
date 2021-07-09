@@ -10,7 +10,7 @@ import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.service.EmailService;
 import com.alivecor.data.service.SmsService;
-import com.alivecor.utils.NotificationEvent;
+import com.alivecor.utils.Constants;
 import com.alivecor.utils.PlanStatus;
 import com.alivecor.utils.Utils;
 import com.microtripit.mandrillapp.lutung.view.MandrillMessage;
@@ -25,7 +25,6 @@ import org.springframework.util.CollectionUtils;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -56,18 +55,18 @@ public class NotificationScheduler {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
+    @Value("${template.helpline}")
+    private String helplineNumber;
+
+    @Value("${template.emergency}")
+    private String emergencyNumber;
+
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
-    @Scheduled(cron = "0 30 20 * * ?")
+    @Scheduled(cron = "0 30 20 * * ?", zone = "Asia/Kolkata")
     public void fetchPatientConnectionsAndAlert() throws IOException {
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, 0);
-        calendar.set(Calendar.MINUTE, 0);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-
-        Date currentDayStartTime = calendar.getTime();
+        Date currentDayStartTime = Utils.getDayStartTime(new Date(), 0);
 
         DateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy HH:mm:ss:SSS Z");
 
@@ -79,17 +78,17 @@ public class NotificationScheduler {
 
         if (!CollectionUtils.isEmpty(alertsConfigList)) {
 
-            List<String> patientIds = patientConnectionRepo.findPatientsWithQueuedPlans(Utils.addDays(currentDayStartTime, 1));
+            List<String> patientIds = patientConnectionRepo.findPatientsWithQueuedPlans(Utils.getDayStartTime(currentDayStartTime, 1));
 
             logger.info("Patients with plan queued --> {}", patientIds.toString());
 
             int noOfAlertDays = alertsConfigList.get(0).getNoDayLeft();
 
             logger.info("From Date ---> {}", currentDayStartTime);
-            logger.info("To Date ---> {}", Utils.addDays(currentDayStartTime, noOfAlertDays - 1));
+            logger.info("To Date ---> {}", Utils.getDayStartTime(currentDayStartTime, noOfAlertDays - 1));
 
             List<PatientConnection> patientConnections = patientConnectionRepo
-                .findPatientsToSendAlerts(currentDayStartTime, Utils.addDays(currentDayStartTime, noOfAlertDays), patientIds,
+                .findPatientsToSendAlerts(currentDayStartTime, Utils.getDayStartTime(currentDayStartTime, noOfAlertDays), patientIds,
                     patientIds.size(), PlanStatus.Active);
 
             logger.info("Patients to send Alerts --> {}", patientConnections);
@@ -106,38 +105,46 @@ public class NotificationScheduler {
 
         if (patConnection.getPatientProfile() != null) {
 
-            String mobileNo = patConnection.getPatientProfile().getPhone() != null ? Utils.
-                getTenDigitMobileNo(patConnection.getPatientProfile().getPhone()) :
-                patConnection.getPatientProfile().getPhone();
+            String mobileNo = patConnection.getPatientProfile().getPhone();
             String email = patConnection.getPatientProfile().getEmail();
             String firstName = patConnection.getPatientProfile().getFirstName() != null ? patConnection.getPatientProfile().getFirstName() : "";
             String lastName = patConnection.getPatientProfile().getLastName() != null ? patConnection.getPatientProfile().getLastName() : "";
             String patientFullName = firstName + " " + lastName;
             String ccEmail = "";
+            String alertCode = Constants.ALERT_CODE;
 
             if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsSms())) {
                 if (mobileNo != null) {
-                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
+                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(alertCode);
                     if (smsTemplate != null) {
-                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName);
+                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
+                            replace("__helplineNumber__", helplineNumber).
+                            replace("__emergencyNumber__", emergencyNumber);
                         smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+
                     }
                 }
             }
 
             if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
                 if (email != null) {
-                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(NotificationEvent.ALERT.getCode());
-                    String template = emailTemplate.getTemplate();
-                    if (template != null) {
-                        String message = emailTemplate.getTemplate().replace("__name__", patientFullName);
+                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
+                    String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
+                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                    String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
+                        : null;
+
+                    if (templateFile != null && subject != null) {
+                        String content = Utils.readFile("emailTemplate/" + templateFile);
+                        String message = content.replace("__name__", patientFullName).
+                            replace("__helplineNumber__", helplineNumber).
+                            replace("__emergencyNumber__", emergencyNumber);
+
                         MandrillMessage mandrillMessage = new MandrillMessage();
                         mandrillMessage.setHtml(message);
-                        emailService.sendEmail(email, ccEmail, mandrillMessage, NotificationEvent.ALERT
-                            .getMailSubject());
+                        emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
                         if (isEnableForOps) {
-                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, NotificationEvent.
-                                ALERT.getMailSubject());
+                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
                         }
                     }
                 }

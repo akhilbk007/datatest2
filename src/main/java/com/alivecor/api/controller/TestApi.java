@@ -1,7 +1,11 @@
+/**
+ * This is class is used for testing purpose
+ */
 package com.alivecor.api.controller;
 
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.PatientDto;
+import com.alivecor.data.service.EcgHistoryService;
 import com.alivecor.data.service.PatientService;
 import com.alivecor.data.service.SmsService;
 import com.alivecor.remoteclient.GetClient;
@@ -28,9 +32,10 @@ public class TestApi {
     private GetClient getClient;
     @Autowired
     private PostClient postClient;
-
     @Autowired
     private PatientService patientService;
+    @Autowired
+    private EcgHistoryService ecgHistoryService;
 
     @GetMapping(value = "/")
     public void sendSms() throws IOException {
@@ -57,6 +62,10 @@ public class TestApi {
         patientService.updatePatient();
     }
 
+    @GetMapping(value = "/deviceserial")
+    public void updateDevice() {
+        ecgHistoryService.updateDeviceSerial();
+    }
 
 
 }

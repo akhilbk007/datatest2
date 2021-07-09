@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/alivecor?user=postgres&password=postgres
+    url: jdbc:postgresql://localhost:5432/alivecor_service?user=postgres&password=postgres
 flyway:
   enabled: true
 jpa:
@@ -29,12 +29,14 @@ alivecor:
     source: MEDNTA
   email:
     apikey: 1WYLoqKCJOlZSUhwssXsxg
+    fromEmail: HomeECG@medanta.org
+    fromName: HomeECG
   ops:
     isEnable: true
     emailids: harpreet.singh@unthinkable.co,harpreets669@gmail.com
   fetch:
     url: https://api-staging.kardia.com/v1/
-  isFixieUsed: true
+  isFixieUsed: false
   timeZone: Asia/Kolkata
 medanta:
   url: http://ot.medanta.org/MedHISAPIDEV/api
