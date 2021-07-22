@@ -4,7 +4,6 @@ import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.model.PatientTopupHistory;
-import com.alivecor.data.db.model.TopupPlan;
 import com.alivecor.data.db.model.User;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
@@ -29,7 +28,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -145,6 +143,7 @@ public class PatientService {
 
     /**
      * Deactivate patient and marks the current plan expire
+     *
      * @param uhid
      */
     @Transactional
@@ -201,6 +200,7 @@ public class PatientService {
 
     /**
      * Create patient in Kpro, mobile , Daffodil DB
+     *
      * @param patientRequest
      * @throws ParseException
      */
@@ -452,13 +452,11 @@ public class PatientService {
 
         validateUpdatePlan(patient);
         logger.info("updatePatient method called mrn : {}, patient data : {}", mrn, patient.toString());
-        User user = getUser();
+        User user = Utils.getUser(userRepository);
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         logger.info("user : {}, Patient profile -->{}", user, patientProfile);
 
         if (patientProfile != null) {
-            String dob = patientProfile.getDob();
-            //postClient.createKardiaPatient(patient.getMrn(), patient.getPhone(), patient.getEmail(), dob);
             patientProfile.setPhone(patient.getPhone());
             patientProfile.setEmail(patient.getEmail());
             patientProfile.setIsSms(patient.isSms());
@@ -626,27 +624,12 @@ public class PatientService {
     }
 
     private Date updateDate(Date dt, int days) {
-        Date date = new Date();
+        Date date;
         Calendar c = Calendar.getInstance();
         c.setTime(dt);
         c.add(Calendar.DATE, days);
         date = c.getTime();
         return date;
-    }
-
-    /**
-     * @return - returns details of the currently logged in user
-     */
-    private User getUser() {
-        String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        logger.info("Details inside user object-->{} ", email);
-        Optional<User> loggedInUser = userRepository.findByEmail(email);
-        User user = new User();
-        if (loggedInUser.isPresent()) {
-            user = loggedInUser.get();
-            logger.info("User details --{}", user);
-        }
-        return user;
     }
 
     @Transactional
@@ -752,6 +735,4 @@ public class PatientService {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Phone no can't be null or empty");
         }
     }
-
-
 }
