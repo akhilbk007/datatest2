@@ -1,8 +1,8 @@
 package com.alivecor.remoteclient;
 
-import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.ApiKeyDto;
 import com.alivecor.data.dto.DeviceInfoDto;
+import com.alivecor.data.dto.EcgDto;
 import com.alivecor.data.dto.PatientDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -70,14 +70,14 @@ public class GetClient {
 
 
     public DeviceInfoDto getDeviceInfo(String recordingId) {
-        Type type = new TypeToken<UserRepository.Ecg>() {
+        Type type = new TypeToken<EcgDto>() {
         }.getType();
         Gson gson = new Gson();
         String uri = "recordings/" + recordingId;
         String ecgData = getData(uri);
 
         if (StringUtils.hasLength(ecgData)) {
-            UserRepository.Ecg ecgDto = gson.fromJson(ecgData, type);
+            EcgDto ecgDto = gson.fromJson(ecgData, type);
             if (ecgDto != null) {
                 return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
