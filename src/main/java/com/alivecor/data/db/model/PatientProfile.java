@@ -4,6 +4,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
@@ -25,11 +26,15 @@ public class PatientProfile {
     private boolean isSms;
     private boolean isEmail;
 
+    @ManyToOne
+    private Practice practice;
+
     public PatientProfile() {
     }
 
     public PatientProfile(Long id, String patientId, String mrn, String dob, String email,
-                          String phone, String firstName, String lastName, Integer sex, boolean isSms, boolean isEmail) {
+                          String phone, String firstName, String lastName, Integer sex,
+                          boolean isSms, boolean isEmail, Practice practice) {
         this.id = id;
         this.patientId = patientId;
         this.mrn = mrn;
@@ -41,6 +46,7 @@ public class PatientProfile {
         this.sex = sex;
         this.isSms = isSms;
         this.isEmail = isEmail;
+        this.practice = practice;
     }
 
     public Long getId() {
@@ -131,6 +137,13 @@ public class PatientProfile {
         isEmail = email;
     }
 
+    public Practice getPractice() {
+        return practice;
+    }
+
+    public void setPractice(Practice practice) {
+        this.practice = practice;
+    }
 
     @Override
     public String toString() {
@@ -146,6 +159,7 @@ public class PatientProfile {
             ", sex=" + sex +
             ", isSms=" + isSms +
             ", isEmail=" + isEmail +
+            ", practice=" + practice +
             '}';
     }
 }
