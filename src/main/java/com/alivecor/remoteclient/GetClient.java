@@ -43,7 +43,7 @@ public class GetClient {
     @Value("${alivecor.http.connectionTimeOut:7000}")
     private Integer connectionTimeOut;
     @Value("${alivecor.apikey}")
-    private String apiKey;
+    private String apiKeyGgn;
     @Value("${alivecor.fetch.url}")
     private String url;
 
@@ -53,7 +53,7 @@ public class GetClient {
     public PatientDto getPatient(String patientId) {
         Gson gson = new Gson();
         String uri = "patients/" + patientId;
-        String patientData = getData(uri);
+        String patientData = getData(uri, apiKeyGgn);
 
         if (StringUtils.hasLength(patientData)) {
             PatientDto patientDto = gson.fromJson(patientData, type);
@@ -69,12 +69,12 @@ public class GetClient {
     }
 
 
-    public DeviceInfoDto getDeviceInfo(String recordingId) {
+    public DeviceInfoDto getDeviceInfo(String recordingId, String apiKey) {
         Type type = new TypeToken<EcgDto>() {
         }.getType();
         Gson gson = new Gson();
         String uri = "recordings/" + recordingId;
-        String ecgData = getData(uri);
+        String ecgData = getData(uri, apiKey);
 
         if (StringUtils.hasLength(ecgData)) {
             EcgDto ecgDto = gson.fromJson(ecgData, type);
@@ -89,7 +89,7 @@ public class GetClient {
         }
     }
 
-    public String getData(String uri) {
+    public String getData(String uri, String apiKey) {
         String data = null;
         try (CloseableHttpClient client = HttpClients.createDefault()) {
 
@@ -114,7 +114,6 @@ public class GetClient {
             if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
             }
-//            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());

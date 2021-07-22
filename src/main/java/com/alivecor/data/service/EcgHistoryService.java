@@ -1,9 +1,20 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.AlertsConfig;
+import com.alivecor.data.db.model.ConnectionPlan;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.AlertsConfigRepo;
+import com.alivecor.data.db.repo.EcgHistoryRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.NotificationLogsRepo;
+import com.alivecor.data.db.repo.PatientConnectionRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.DeviceInfoDto;
-import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.Constants;
 import com.alivecor.utils.Notification;
@@ -88,7 +99,6 @@ public class EcgHistoryService {
     @Transactional
     public void saveEcgHistory(Map<String, String> request) throws IOException {
         Utils utils = new Utils();
-        //  MandrillMessageStatus messageStatusReport = null;
         String patientId = request.get("patientId");
         String recordingId = request.get("recordingId");
 
@@ -100,7 +110,7 @@ public class EcgHistoryService {
             List<AlertsConfig> alertsConfigList = alertsConfigRepo.findAll();
 
             Optional<PatientConnection> patientConnection = patientConnectionRepo.findByPatientIdAndStatus(patientId,
-                    PlanStatus.Active);
+                PlanStatus.Active);
             if (patientConnection.isPresent()) {
                 int ecgConsumed = patientConnection.get().getEcgConsumed() + 1;
                 int ecgLeft = patientConnection.get().getEcgLeft() - 1;
@@ -113,70 +123,46 @@ public class EcgHistoryService {
                     patientConnectionRepo.save(patientConnection.get());
                 } catch (DataIntegrityViolationException e) {
                     throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in saving patientConnection");
+                        "database constraint violation", "database constraint violation in saving patientConnection");
                 }
-                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId);
-                EcgHistory ecgHistory = new EcgHistory();
-
-               if (deviceInfoDto != null) {
-                    ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
-                }
-               // ecgHistory.setDeviceSerial("test-device12");
-                Date date = new Date();
-                ecgHistory.setCreationDate(date);
-                ecgHistory.setPatientId(patientId);
-                ecgHistory.setRecordingId(recordingId);
-                ecgHistory.setPatientConnection(patientConnection.get());
-                logger.info("Ecg has values has been set");
-
-                ConnectionPlan connectionPlan = patientConnection.get().getPlan();
-                if (connectionPlan != null) {
-                    ecgHistory.setPlan(connectionPlan);
-                }
-                SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmmss");
-                ecgHistory.setRefNo(sdf.format(date));
-
-                logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
-
-                try {
-                    ecgHistoryRepo.save(ecgHistory);
-                } catch (DataIntegrityViolationException e) {
-                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                            "database constraint violation", "database constraint violation in saving ecgHistory");
-                }
-
-                Optional<PatientProfile> patient = patientProfileRepo.findByPatientId(patientId);
-                PatientProfile patientProfile;
-                if (patient.isPresent()) {
-                    logger.info("Patient present");
-                    patientProfile = patient.get();
-                } else {
-                    logger.info("Patient not present");
-                    PatientDto patientDto = patientService.getPatient(patientId);
-                    patientProfile = new PatientProfile();
-                    patientProfile.setPatientId(patientDto.getPatientId());
-                    patientProfile.setMrn(patientDto.getMrn());
-                    patientProfile.setDob(patientDto.getDob());
-                    patientProfile.setEmail(patientDto.getEmail());
-                    patientProfile.setPhone(patientDto.getMobileNo());
-                    patientProfile.setFirstName(patientDto.getFirstName());
-                    patientProfile.setLastName(patientDto.getLastName());
-                    patientProfile.setSex(patientDto.getSex());
-                    patientProfile.setIsEmail(true);
-                    patientProfile.setIsSms(true);
-                    patientProfileRepo.save(patientProfile);
-                }
-                patientConnection.get().setPatientProfile(patientProfile);
-                patientConnectionRepo.save(patientConnection.get());
-
-                /**
-                 * Send sms and email for acknowledgement of ecg
-                 */
+                PatientProfile patientProfile = patientConnection.get().getPatientProfile();
                 if (patientProfile != null) {
+                    String apiKey = patientProfile.getPractice().getApiKey();
+                    DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(recordingId, apiKey);
+                    EcgHistory ecgHistory = new EcgHistory();
+
+                    if (deviceInfoDto != null) {
+                        ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
+                    }
+                    Date date = new Date();
+                    ecgHistory.setCreationDate(date);
+                    ecgHistory.setPatientId(patientId);
+                    ecgHistory.setRecordingId(recordingId);
+                    ecgHistory.setPatientConnection(patientConnection.get());
+                    logger.info("Ecg has values has been set");
+
+                    ConnectionPlan connectionPlan = patientConnection.get().getPlan();
+                    if (connectionPlan != null) {
+                        ecgHistory.setPlan(connectionPlan);
+                    }
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyMMddHHmmss");
+                    ecgHistory.setRefNo(sdf.format(date));
+
+                    logger.info("In EcgHistoryService saving Ecg History" + ecgHistory);
+
+                    try {
+                        ecgHistoryRepo.save(ecgHistory);
+                    } catch (DataIntegrityViolationException e) {
+                        throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                            "database constraint violation", "database constraint violation in saving ecgHistory");
+                    }
+
+                    /**
+                     * Send sms and email for acknowledgement of ecg
+                     */
                     /**
                      * Fetch patient data and set it in variables for further use
                      */
-
                     String mobileNo = patientProfile.getPhone();
                     String email = patientProfile.getEmail();
                     String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
@@ -188,13 +174,13 @@ public class EcgHistoryService {
                         SmsTemplate smsTemplate = smsTemplateRepo.findByCode(newRecordingCode);
                         if (smsTemplate != null) {
                             String message = smsTemplate.getTemplate()
-                                    .replace("__name__", patientFullName)
-                                    .replace("__helplineNumber__", helplineNumber)
-                                    .replace("__emergencyNumber__", emergencyNumber);
+                                .replace("__name__", patientFullName)
+                                .replace("__helplineNumber__", helplineNumber)
+                                .replace("__emergencyNumber__", emergencyNumber);
                             String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
                             logger.info("Response of sms before saving into db--{}", smsStatus);
                             utils.notificationLogs(patientProfile, recordingId, smsStatus,
-                                    Notification.SMS, notificationLogsRepo);
+                                Notification.SMS, notificationLogsRepo);
 
                         }
                     }
@@ -202,23 +188,23 @@ public class EcgHistoryService {
                         EmailTemplate emailTemplate = emailTemplateRepo.findByCode(newRecordingCode);
                         if (emailTemplate != null) {
                             String templateFile = emailTemplate.getTemplate() != null && emailTemplate.getTemplate()
-                                    .endsWith(".html") ? emailTemplate.getTemplate() : null;
+                                .endsWith(".html") ? emailTemplate.getTemplate() : null;
                             String subject = emailTemplate.getSubject() != null ? emailTemplate.getSubject() : null;
 
                             if (templateFile != null && subject != null) {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
                                 String message = content.replace("__name__", patientFullName)
-                                        .replace("__helplineNumber__", helplineNumber)
-                                        .replace("__emergencyNumber__", emergencyNumber)
-                                        .replace("__ref__", ecgHistory.getRefNo());
+                                    .replace("__helplineNumber__", helplineNumber)
+                                    .replace("__emergencyNumber__", emergencyNumber)
+                                    .replace("__ref__", ecgHistory.getRefNo());
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
                                 logger.info("Status of Email before saving into db ---{}", emailStatus);
                                 utils.notificationLogs(patientProfile, recordingId, emailStatus,
-                                        Notification.EMAIL,
-                                        notificationLogsRepo);
+                                    Notification.EMAIL,
+                                    notificationLogsRepo);
                                 if (isEnableForOps) {
                                     emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
                                 }
@@ -234,9 +220,9 @@ public class EcgHistoryService {
                             SmsTemplate alertSmsTemplate = smsTemplateRepo.findByCode(alertCode);
                             if (mobileNo != null && alertSmsTemplate != null) {
                                 String alertMessage = alertSmsTemplate.getTemplate()
-                                        .replace("__name__", patientFullName)
-                                        .replace("__helplineNumber__", helplineNumber)
-                                        .replace("__emergencyNumber__", emergencyNumber);
+                                    .replace("__name__", patientFullName)
+                                    .replace("__helplineNumber__", helplineNumber)
+                                    .replace("__emergencyNumber__", emergencyNumber);
 
                                 String smsStatus = smsService.sendSms(alertSmsTemplate.getTemplateId(), alertMessage, mobileNo);
                                 utils.notificationLogs(patientProfile, recordingId, smsStatus, Notification.SMS, notificationLogsRepo);
@@ -247,29 +233,33 @@ public class EcgHistoryService {
                         if (email != null && patientProfile.getIsEmail()) {
                             EmailTemplate alertEmailTemplate = emailTemplateRepo.findByCode(alertCode);
                             String templateFile = alertEmailTemplate != null && alertEmailTemplate.getTemplate() != null
-                                    && alertEmailTemplate.getTemplate().endsWith(".html") ? alertEmailTemplate.getTemplate() : null;
+                                && alertEmailTemplate.getTemplate().endsWith(".html") ? alertEmailTemplate.getTemplate() : null;
                             String subject = alertEmailTemplate != null && alertEmailTemplate.getSubject() != null
-                                    ? alertEmailTemplate.getSubject() : null;
+                                ? alertEmailTemplate.getSubject() : null;
 
                             if (templateFile != null && subject != null) {
                                 String content = Utils.readFile("emailTemplate/" + templateFile);
                                 String message = content.replace("__name__", patientFullName).
-                                        replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
+                                    replace("__helplineNumber__", helplineNumber).replace("__emergencyNumber__", emergencyNumber);
 
                                 MandrillMessage mandrillMessage = new MandrillMessage();
                                 mandrillMessage.setHtml(message);
                                 String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
                                 utils.notificationLogs(patientProfile, recordingId, emailStatus,
-                                        Notification.EMAIL, notificationLogsRepo);
+                                    Notification.EMAIL, notificationLogsRepo);
                                 logger.info("Ops team emails --->{}", opsTeamEmails);
                                 if (isEnableForOps) {
                                     String status = emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
                                     utils.notificationLogs(patientProfile, recordingId, status,
-                                            Notification.EMAIL, notificationLogsRepo);
+                                        Notification.EMAIL, notificationLogsRepo);
                                 }
                             }
                         }
                     }
+                } else {
+                    logger.error("Couldn't find patient profile details");
+                    throw new AlivecorException(AlivecorException.Reason.BadRequest, "Couldn't find patient profile details",
+                        "Couldn't find patient profile details");
                 }
             }
         }
@@ -279,7 +269,9 @@ public class EcgHistoryService {
         List<EcgHistory> ecgHistoryList = ecgHistoryRepo.findAll();
         for (EcgHistory ecgHistory : ecgHistoryList) {
             if (ecgHistory.getDeviceSerial().contains("test-device")) {
-                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(ecgHistory.getRecordingId());
+                PatientProfile patientProfile = ecgHistory.getPatientConnection().getPatientProfile();
+                String apiKey = patientProfile.getPractice().getApiKey();
+                DeviceInfoDto deviceInfoDto = deviceInfoService.getDeviceInfoDto(ecgHistory.getRecordingId(), apiKey);
                 if (deviceInfoDto != null) {
                     ecgHistory.setDeviceSerial(deviceInfoDto.getSerialNumber());
                     ecgHistoryRepo.save(ecgHistory);

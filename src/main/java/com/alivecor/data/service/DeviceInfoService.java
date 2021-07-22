@@ -16,8 +16,8 @@ public class DeviceInfoService {
      * @param recordingId
      * @return - returns the device serial number
      */
-    public DeviceInfoDto getDeviceInfoDto(String recordingId) {
+    public DeviceInfoDto getDeviceInfoDto(String recordingId, String apiKey) {
 
-        return getClient.getDeviceInfo(recordingId);
+        return getClient.getDeviceInfo(recordingId, apiKey);
     }
 }
