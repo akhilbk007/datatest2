@@ -3,9 +3,11 @@ package com.alivecor.data.service;
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.Practice;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.PracticeRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.PlanStatus;
@@ -37,6 +39,9 @@ public class PatientConnectionService {
 
     @Autowired
     private PatientProfileRepo patientProfileRepo;
+
+    @Autowired
+    private PracticeRepo practiceRepo;
 
     public List<PatientConnection> findAll() {
         return patientConnectionRepo.findAll();
@@ -89,6 +94,8 @@ public class PatientConnectionService {
                                 patientProfile.setSex(patientDto.getSex());
                                 patientProfile.setIsEmail(true);
                                 patientProfile.setIsSms(true);
+                                Practice practice = practiceRepo.findByMrnPrefix(patientDto.getMrn().substring(0, 2));
+                                patientProfile.setPractice(practice);
 
                                 try {
                                     patientProfileRepo.save(patientProfile);
