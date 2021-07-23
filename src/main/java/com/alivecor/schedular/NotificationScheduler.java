@@ -3,6 +3,7 @@ package com.alivecor.schedular;
 import com.alivecor.data.db.model.AlertsConfig;
 import com.alivecor.data.db.model.EmailTemplate;
 import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.Practice;
 import com.alivecor.data.db.model.SmsTemplate;
 import com.alivecor.data.db.repo.AlertsConfigRepo;
 import com.alivecor.data.db.repo.EmailTemplateRepo;
@@ -55,12 +56,6 @@ public class NotificationScheduler {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
-    @Value("${template.helpline}")
-    private String helplineNumber;
-
-    @Value("${template.emergency}")
-    private String emergencyNumber;
-
     private Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
 
     @Scheduled(cron = "0 30 20 * * ?", zone = "Asia/Kolkata")
@@ -111,43 +106,55 @@ public class NotificationScheduler {
             String lastName = patConnection.getPatientProfile().getLastName() != null ? patConnection.getPatientProfile().getLastName() : "";
             String patientFullName = firstName + " " + lastName;
             String ccEmail = "";
+            String bccEmail = null;
             String alertCode = Constants.ALERT_CODE;
+            Practice practice = patConnection.getPatientProfile().getPractice();
 
-            if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsSms())) {
-                if (mobileNo != null) {
-                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(alertCode);
-                    if (smsTemplate != null) {
-                        String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
-                            replace("__helplineNumber__", helplineNumber).
-                            replace("__emergencyNumber__", emergencyNumber);
-                        smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
+            if (practice != null) {
+                String helplineNumber = practice.getHelplineNumber();
+                String emergencyNumber = practice.getEmergencyNumber();
 
-                    }
-                }
-            }
+                /**
+                 * Send sms and email to alert him/her that plan is about to end
+                 */
+                if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsSms())) {
+                    if (mobileNo != null) {
+                        SmsTemplate smsTemplate = smsTemplateRepo.findByCode(alertCode);
+                        if (smsTemplate != null) {
+                            String message = smsTemplate.getTemplate().replace("__name__", patientFullName).
+                                replace("__helplineNumber__", helplineNumber).
+                                replace("__emergencyNumber__", emergencyNumber);
+                            smsService.sendSms(smsTemplate.getTemplateId(), message, mobileNo);
 
-            if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
-                if (email != null) {
-                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
-                    String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
-                        && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
-                    String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
-                        : null;
-
-                    if (templateFile != null && subject != null) {
-                        String content = Utils.readFile("emailTemplate/" + templateFile);
-                        String message = content.replace("__name__", patientFullName).
-                            replace("__helplineNumber__", helplineNumber).
-                            replace("__emergencyNumber__", emergencyNumber);
-
-                        MandrillMessage mandrillMessage = new MandrillMessage();
-                        mandrillMessage.setHtml(message);
-                        emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
-                        if (isEnableForOps) {
-                            emailService.sendEmail(opsTeamEmails, ccEmail, mandrillMessage, subject);
                         }
                     }
                 }
+
+                if (Boolean.TRUE.equals(patConnection.getPatientProfile().getIsEmail())) {
+                    if (email != null) {
+                        EmailTemplate emailTemplate = emailTemplateRepo.findByCode(alertCode);
+                        String templateFile = emailTemplate != null && emailTemplate.getTemplate() != null
+                            && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
+                        String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
+                            : null;
+
+                        if (templateFile != null && subject != null) {
+                            String content = Utils.readFile("emailTemplate/" + templateFile);
+                            String message = content.replace("__name__", patientFullName).
+                                replace("__helplineNumber__", helplineNumber).
+                                replace("__emergencyNumber__", emergencyNumber);
+
+                            MandrillMessage mandrillMessage = new MandrillMessage();
+                            mandrillMessage.setHtml(message);
+                            emailService.sendEmail(email, ccEmail, bccEmail, mandrillMessage, subject);
+                            if (isEnableForOps) {
+                                emailService.sendEmail(opsTeamEmails, ccEmail, bccEmail, mandrillMessage, subject);
+                            }
+                        }
+                    }
+                }
+            } else {
+                logger.error("Not any practice associated with patient");
             }
         }
     }
