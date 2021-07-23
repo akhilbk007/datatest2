@@ -209,7 +209,6 @@ public class PatientService {
      * @param patientRequest
      * @throws ParseException
      */
-    @Transactional
     public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
 
         validateCreatePatientRequest(patientRequest);
