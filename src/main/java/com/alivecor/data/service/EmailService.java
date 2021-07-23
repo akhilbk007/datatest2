@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -41,9 +42,9 @@ public class EmailService {
      * @param toEmail ,ccEmail ,message,subject
      * @return
      */
-    public String sendEmail(String toEmail, String ccEmail, MandrillMessage message, String subject) {
+    public String sendEmail(String toEmail, String ccEmail, String bccEmail, MandrillMessage message, String subject) {
         //MandrillMessageStatus messageStatusReport= null;
-       logger.info("Value of mandrill ApiKey --{}",mandrillApi);
+        logger.info("Value of mandrill ApiKey --{}", mandrillApi);
         String status = null;
         message.setSubject(subject);
         message.setHtml(message.getHtml());
@@ -63,19 +64,27 @@ public class EmailService {
             recipient.setEmail(mailId);
             recipients.add(recipient);
         }
-        logger.info("To email id:---->{}, Recipients --> {}", toEmail, recipients);
+        if (StringUtils.hasLength(bccEmail)) {
+            String[] bccEmailIds = bccEmail.split(",");
+            for (String bccEmailId : bccEmailIds) {
+                MandrillMessage.Recipient recipient = new MandrillMessage.Recipient();
+                recipient.setType(MandrillMessage.Recipient.Type.BCC);
+                recipient.setEmail(bccEmailId);
+                recipients.add(recipient);
+            }
+        }
+
+        logger.info("To email id:---->{}, Bcc email id:----->{}, Recipients --> {}", toEmail, bccEmail, recipients);
         message.setPreserveRecipients(true);
         message.setTo(recipients);
         message.setPreserveRecipients(true);
 
-        //        to do -- cc mail id functionality missing
-
         try {
             logger.info("Sending mail to :-> {}, cc :-> {} with subject :-> {}", receiverMailId.toString(), ccEmail,
-                    subject);
+                subject);
             MandrillMessageStatus[] messageStatusReports = mandrillApi.messages().send(message, false);
             for (MandrillMessageStatus messageStatusReport : messageStatusReports) {
-                 status = messageStatusReport.getStatus();
+                status = messageStatusReport.getStatus();
                 logger.info("MessageStatusReports for user -->{} and status-->{}, ", receiverMailId.toString(), status);
 
                 if (status.equalsIgnoreCase("rejected") || status.equalsIgnoreCase("invalid")) {

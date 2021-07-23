@@ -37,9 +37,9 @@ public class PostClient {
 
     private final Logger logger = LoggerFactory.getLogger(PostClient.class);
 
-    @Value("${alivecor.http.socketTimeOut:6000}")
+    @Value("${alivecor.http.socketTimeOut:10000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:7000}")
+    @Value("${alivecor.http.connectionTimeOut:11000}")
     private Integer connectionTimeOut;
     @Value("${alivecor.fetch.url}")
     private String url;

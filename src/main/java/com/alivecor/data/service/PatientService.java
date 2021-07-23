@@ -226,95 +226,96 @@ public class PatientService {
 
                 if (patientId != null) {
                     logger.info("Create Patient in Kpro ---> Success");
+
                     /*
-                     * Calling Kpro's create Kardia Mobile User
+                     * Storing Data in patient_profile table
                      */
-                    String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
-                        patientRequest.getPassword(), patientRequest.getCountryCode(),
-                        patientId);
+                    PatientProfile patient = new PatientProfile();
+                    patient.setPatientId(patientId);
+                    patient.setMrn(patientRequest.getMrn());
+                    patient.setDob(patientRequest.getDob());
+                    patient.setEmail(patientRequest.getEmail());
+                    patient.setPhone(patientRequest.getPhone());
+                    patient.setFirstName(patientRequest.getFirstName());
+                    patient.setLastName(patientRequest.getLastName());
+                    patient.setSex(patientRequest.getSex());
+                    patient.setIsSms(patientRequest.getIsSms());
+                    patient.setIsEmail(patientRequest.getIsEmail());
 
-                    if (StringUtils.hasLength(response)) {
-                        logger.info("Kpro's create mobile user --> {}", response);
+                    Practice practice = practiceRepo.findByMrnPrefix(patientRequest.getMrn().substring(0, 2));
+                    if (practice != null) {
+                        patient.setPractice(practice);
+                        try {
+                            patientProfileRepo.save(patient);
+                        } catch (DataIntegrityViolationException e) {
+                            throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                                "database constraint violation", "database constraint violation in " +
+                                "saving PatientProfile");
+                        }
                         /*
-                         * Storing Data in patient_profile table
+                         * Storing Data in patient_connection table
                          */
-                        PatientProfile patient = new PatientProfile();
-                        patient.setPatientId(patientId);
-                        patient.setMrn(patientRequest.getMrn());
-                        patient.setDob(patientRequest.getDob());
-                        patient.setEmail(patientRequest.getEmail());
-                        patient.setPhone(patientRequest.getPhone());
-                        patient.setFirstName(patientRequest.getFirstName());
-                        patient.setLastName(patientRequest.getLastName());
-                        patient.setSex(patientRequest.getSex());
-                        patient.setIsSms(patientRequest.getIsSms());
-                        patient.setIsEmail(patientRequest.getIsEmail());
+                        ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientRequest.getConnectionTemplateId());
 
-                        Practice practice = practiceRepo.findByMrnPrefix(patientRequest.getMrn().substring(0, 2));
-                        if (practice != null) {
-                            patient.setPractice(practice);
+                        if (connectionPlan != null) {
+                            PatientConnection patientConnection = new PatientConnection();
+                            patientConnection.setPatientId(patientId);
+                            patientConnection.setStartDateTimestamp(patientRequest.getStartDateTimestamp());
+                            if (connectionPlan.getDuration() != -1) {
+                                patientConnection.setEndDateTimestamp(patientRequest.getEndDateTimestamp());
+                            }
+                            patientConnection.setPlan(connectionPlan);
+
+                            if (patientRequest.getEcgConsumed() != null) {
+                                patientConnection.setEcgConsumed(patientRequest.getEcgConsumed());
+                            } else {
+                                patientConnection.setEcgConsumed(0);
+                            }
+
+                            if (patientRequest.getEcgLeft() != null) {
+                                patientConnection.setEcgLeft(patientRequest.getEcgLeft());
+                            } else {
+                                patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
+                            }
+
+                            if (patientRequest.getEcgAllowed() != null) {
+                                patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
+                            } else {
+                                patientConnection.setEcgFromPlan(connectionPlan.getMaxEcg());
+                            }
+
+                            patientConnection.setConnectionStatus(Boolean.TRUE);
+                            patientConnection.setStatus(PlanStatus.Active);
+                            patientConnection.setPatientProfile(patient);
                             try {
-                                patientProfileRepo.save(patient);
+                                patientConnectionRepo.save(patientConnection);
                             } catch (DataIntegrityViolationException e) {
                                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                                     "database constraint violation", "database constraint violation in " +
-                                    "saving PatientProfile");
+                                    "saving patientConnection");
                             }
+
                             /*
-                             * Storing Data in patient_connection table
+                             * Calling Kpro's create Kardia Mobile User
                              */
-                            ConnectionPlan connectionPlan = connectionPlanRepo.findByConnectionCode(patientRequest.getConnectionTemplateId());
-
-                            if (connectionPlan != null) {
-                                PatientConnection patientConnection = new PatientConnection();
-                                patientConnection.setPatientId(patientId);
-                                patientConnection.setStartDateTimestamp(patientRequest.getStartDateTimestamp());
-                                if (connectionPlan.getDuration() != -1) {
-                                    patientConnection.setEndDateTimestamp(patientRequest.getEndDateTimestamp());
-                                }
-                                patientConnection.setPlan(connectionPlan);
-
-                                if (patientRequest.getEcgConsumed() != null) {
-                                    patientConnection.setEcgConsumed(patientRequest.getEcgConsumed());
-                                } else {
-                                    patientConnection.setEcgConsumed(0);
-                                }
-
-                                if (patientRequest.getEcgLeft() != null) {
-                                    patientConnection.setEcgLeft(patientRequest.getEcgLeft());
-                                } else {
-                                    patientConnection.setEcgLeft(connectionPlan.getMaxEcg());
-                                }
-
-                                if (patientRequest.getEcgAllowed() != null) {
-                                    patientConnection.setEcgFromPlan(patientRequest.getEcgAllowed());
-                                } else {
-                                    patientConnection.setEcgFromPlan(connectionPlan.getMaxEcg());
-                                }
-
-                                patientConnection.setConnectionStatus(Boolean.TRUE);
-                                patientConnection.setStatus(PlanStatus.Active);
-                                patientConnection.setPatientProfile(patient);
-                                try {
-                                    patientConnectionRepo.save(patientConnection);
-                                } catch (DataIntegrityViolationException e) {
-                                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                        "database constraint violation", "database constraint violation in " +
-                                        "saving patientConnection");
-                                }
+                            String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
+                                patientRequest.getPassword(), patientRequest.getCountryCode(),
+                                patientId);
+                            if (StringUtils.hasLength(response)) {
+                                logger.info("Create mobile user Response ----> {}", response);
                             } else {
-                                throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
-                                    "No plan Found with this connectionTemplateId");
+                                logger.error("Error in KPro's create mobile user");
+                                throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
+                                    "Error while calling Kpro's Create Mobile User");
                             }
                         } else {
-                            logger.error("MRN Prefix does not match with any practice");
-                            throw new AlivecorException(AlivecorException.Reason.BadRequest,
-                                "MRN Prefix does not match with any practice", "MRN Prefix does not match with any practice");
+                            throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
+                                "No plan Found with this connectionTemplateId");
                         }
                     } else {
-                        logger.error("Error in Kpro's create mobile user");
-                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
-                            "Error while calling Kpro's Create Mobile User");
+                        logger.error("MRN Prefix does not match with any practice");
+                        throw new AlivecorException(AlivecorException.Reason.BadRequest,
+                            "MRN Prefix does not match with any practice", "MRN Prefix does not match with any practice");
                     }
                 } else {
                     logger.error("Error in KPro's create patient");
