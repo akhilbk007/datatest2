@@ -3,9 +3,11 @@ package com.alivecor.data.service;
 import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.Practice;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.PracticeRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.PlanStatus;
@@ -38,6 +40,9 @@ public class PatientConnectionService {
     @Autowired
     private PatientProfileRepo patientProfileRepo;
 
+    @Autowired
+    private PracticeRepo practiceRepo;
+
     public List<PatientConnection> findAll() {
         return patientConnectionRepo.findAll();
     }
@@ -64,79 +69,69 @@ public class PatientConnectionService {
                             patientId, PlanStatus.Active);
 
                         if (patientConnection.isPresent()) {
-                            logger.info("Active Plan ---> Expired Plan And New Plan ---> Current Plan");
-
-                            ConnectionPlan connectionPlanOld = patientConnection.get().getPlan();
-
-                            if (connectionPlanNew.equals(connectionPlanOld)) {
-                                logger.info("Patient wants same plan again");
-                            } else {
-                                logger.info("Patient wants new plan this time");
-                            }
-                            patientConnection.get().setStatus(PlanStatus.Expire);
-                            patientConnection.get().setConnectionStatus(false);
-
-                            patientConnectionRepo.save(patientConnection.get());
+                            logger.info("Already an active plan found");
                         } else {
                             logger.info("No active plan found");
-                        }
-                        PatientConnection patConn = new PatientConnection();
+                            PatientConnection patConn = new PatientConnection();
 
-                        /*
-                         ** Storing data in Patient Profile table if not present already
-                         */
-                        PatientProfile patientProfile;
-                        Optional<PatientProfile> patProfile = patientProfileRepo.findByPatientId(patientId);
+                            /*
+                             ** Storing data in Patient Profile table if not present already
+                             */
+                            PatientProfile patientProfile;
+                            Optional<PatientProfile> patProfile = patientProfileRepo.findByPatientId(patientId);
 
-                        if (patProfile.isPresent()) {
-                            patientProfile = patProfile.get();
-                        } else {
-                            patientProfile = new PatientProfile();
-                            patientProfile.setPatientId(patientId);
-                            patientProfile.setFirstName(patientDto.getFirstName());
-                            patientProfile.setLastName(patientDto.getLastName());
-                            patientProfile.setMrn(patientDto.getMrn());
-                            patientProfile.setPhone(patientDto.getMobileNo());
-                            patientProfile.setEmail(patientDto.getEmail());
-                            patientProfile.setDob(patientDto.getDob());
-                            patientProfile.setSex(patientDto.getSex());
-                            patientProfile.setIsEmail(true);
-                            patientProfile.setIsSms(true);
+                            if (patProfile.isPresent()) {
+                                patientProfile = patProfile.get();
+                            } else {
+                                patientProfile = new PatientProfile();
+                                patientProfile.setPatientId(patientId);
+                                patientProfile.setFirstName(patientDto.getFirstName());
+                                patientProfile.setLastName(patientDto.getLastName());
+                                patientProfile.setMrn(patientDto.getMrn());
+                                patientProfile.setPhone(patientDto.getMobileNo());
+                                patientProfile.setEmail(patientDto.getEmail());
+                                patientProfile.setDob(patientDto.getDob());
+                                patientProfile.setSex(patientDto.getSex());
+                                patientProfile.setIsEmail(true);
+                                patientProfile.setIsSms(true);
+                                Practice practice = practiceRepo.findByMrnPrefix(patientDto.getMrn().substring(0, 2));
+                                patientProfile.setPractice(practice);
+
+                                try {
+                                    patientProfileRepo.save(patientProfile);
+                                } catch (DataIntegrityViolationException e) {
+                                    throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
+                                        "database constraint violation", "database constraint violation while " +
+                                        "saving patient profile");
+                                }
+                            }
+
+                            /*
+                             ** Storing data in Patient Connection Table
+                             */
+                            patConn.setPatientId(patientId);
+                            patConn.setPlan(connectionPlanNew);
+                            patConn.setEcgConsumed(0);
+                            patConn.setEcgLeft(connectionPlanNew.getMaxEcg());
+                            patConn.setStartDateTimestamp(Utils.getDayStartTime(new Date(), 0));
+                            if (connectionPlanNew.getDuration() != -1) {
+                                patConn.setEndDateTimestamp(Utils.getDayStartTime(new Date(), connectionPlanNew.getDuration()));
+                            }
+                            patConn.setConnectionStatus(Boolean.TRUE);
+                            patConn.setStatus(PlanStatus.Active);
+                            patConn.setEcgFromPlan(connectionPlanNew.getMaxEcg());
+                            patConn.setPatientProfile(patientProfile);
 
                             try {
-                                patientProfileRepo.save(patientProfile);
+                                patientConnectionRepo.save(patConn);
                             } catch (DataIntegrityViolationException e) {
                                 throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
                                     "database constraint violation", "database constraint violation while " +
-                                    "saving patient profile");
+                                    "saving patient connection");
                             }
-                        }
 
-                        /*
-                         ** Storing data in Patient Connection Table
-                         */
-                        patConn.setPatientId(patientId);
-                        patConn.setPlan(connectionPlanNew);
-                        patConn.setEcgConsumed(0);
-                        patConn.setEcgLeft(connectionPlanNew.getMaxEcg());
-                        patConn.setStartDateTimestamp(Utils.getDayStartTime(new Date(), 0));
-                        if (connectionPlanNew.getDuration() != -1) {
-                            patConn.setEndDateTimestamp(Utils.getDayStartTime(new Date(), connectionPlanNew.getDuration()));
+                            logger.info("Saved " + patientId);
                         }
-                        patConn.setConnectionStatus(Boolean.TRUE);
-                        patConn.setStatus(PlanStatus.Active);
-                        patConn.setEcgFromPlan(connectionPlanNew.getMaxEcg());
-                        patConn.setPatientProfile(patientProfile);
-
-                        try {
-                            patientConnectionRepo.save(patConn);
-                        } catch (DataIntegrityViolationException e) {
-                            throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation while " +
-                                "saving patient connection");
-                        }
-
-                        logger.info("Saved " + patientId);
                     }
                 } else {
                     throw new AlivecorException(AlivecorException.Reason.NotFound, "Invalid Patient Id", "Patient not found with this Patient Id");

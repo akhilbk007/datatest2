@@ -49,14 +49,6 @@ public class TestApi {
         return patient;
     }
 
-    @GetMapping(value = "/recordings/{recordingId}")
-    public void getDeviceInfo(@PathVariable("recordingId") String recordingId) {
-        DeviceInfoDto deviceInfoDto = getClient.getDeviceInfo(recordingId);
-        logger.info("Device info object : {}", deviceInfoDto.toString());
-        logger.info(deviceInfoDto.getSerialNumber());
-    }
-
-
     @GetMapping(value = "/patient/update")
     public void updatePatient() throws IOException {
         patientService.updatePatient();
@@ -66,6 +58,4 @@ public class TestApi {
     public void updateDevice() {
         ecgHistoryService.updateDeviceSerial();
     }
-
-
 }

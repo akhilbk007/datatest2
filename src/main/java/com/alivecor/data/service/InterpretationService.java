@@ -1,7 +1,19 @@
 package com.alivecor.data.service;
 
-import com.alivecor.data.db.model.*;
-import com.alivecor.data.db.repo.*;
+import com.alivecor.data.db.model.EcgHistory;
+import com.alivecor.data.db.model.EmailTemplate;
+import com.alivecor.data.db.model.Interpretation;
+import com.alivecor.data.db.model.InterpretationEvent;
+import com.alivecor.data.db.model.PatientProfile;
+import com.alivecor.data.db.model.Practice;
+import com.alivecor.data.db.model.SmsTemplate;
+import com.alivecor.data.db.repo.EcgHistoryRepo;
+import com.alivecor.data.db.repo.EmailTemplateRepo;
+import com.alivecor.data.db.repo.InterpretationEventRepo;
+import com.alivecor.data.db.repo.InterpretationRepo;
+import com.alivecor.data.db.repo.NotificationLogsRepo;
+import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.SmsTemplateRepo;
 import com.alivecor.data.dto.PatientDto;
 import com.alivecor.exception.AlivecorException;
 import com.alivecor.utils.Notification;
@@ -56,12 +68,6 @@ InterpretationService {
     @Value("${alivecor.ops.isEnable}")
     private Boolean isEnableForOps;
 
-    @Value("${template.helpline}")
-    private String helplineNumber;
-
-    @Value("${template.emergency}")
-    private String emergencyNumber;
-
     @Autowired
     private InterpretationEventRepo interpretationEventRepo;
 
@@ -109,8 +115,8 @@ InterpretationService {
                         interpretationRepo.save(interpretation);
                     } catch (DataIntegrityViolationException e) {
                         throw new AlivecorException(AlivecorException.Reason.NotAcceptable,
-                                "database constraint violation", "database constraint violation in " +
-                                "saving interpretation");
+                            "database constraint violation", "database constraint violation in " +
+                            "saving interpretation");
                     }
 
                     logger.info("New Interpretation Saved " + interpretation);
@@ -151,53 +157,66 @@ InterpretationService {
                             String firstName = patientProfile.getFirstName() != null ? patientProfile.getFirstName() : "";
                             String lastName = patientProfile.getLastName() != null ? patientProfile.getLastName() : "";
                             String patientFullName = firstName + " " + lastName;
-                            if (email != null && patientProfile.getIsEmail()) {
+                            Practice practice = patientProfile.getPractice();
 
-                                EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
+                            if (practice != null) {
+                                String helplineNumber = practice.getHelplineNumber();
+                                String emergencyNumber = practice.getEmergencyNumber();
 
-                                String emailTempFile = emailTemplate != null && emailTemplate.getTemplate() != null
+                                /**
+                                 * Send sms and email for interpretation of ecg
+                                 */
+                                if (email != null && patientProfile.getIsEmail()) {
+                                    EmailTemplate emailTemplate = emailTemplateRepo.findByCode(eventCode);
+                                    String emailTempFile = emailTemplate != null && emailTemplate.getTemplate() != null
                                         && emailTemplate.getTemplate().endsWith(".html") ? emailTemplate.getTemplate() : null;
-                                String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
+                                    String subject = emailTemplate != null && emailTemplate.getSubject() != null ? emailTemplate.getSubject()
                                         : null;
 
-                                if (emailTempFile != null && subject != null) {
-                                    String content = Utils.readFile("emailTemplate/" + emailTempFile);
-                                    String message = content.replace("__name__", patientFullName).
+                                    if (emailTempFile != null && subject != null) {
+                                        String content = Utils.readFile("emailTemplate/" + emailTempFile);
+                                        String message = content.replace("__name__", patientFullName).
                                             replace("__helplineNumber__", helplineNumber).
                                             replace("__emergencyNumber__", emergencyNumber)
                                             .replace("__ref__", interpretation.getHistory().getRefNo());
-                                    String ccEmail = null;
+                                        String ccEmail = null;
+                                        String bccEmail = null;
 
-                                    MandrillMessage mandrillMessage = new MandrillMessage();
-                                    mandrillMessage.setHtml(message);
-                                    String emailStatus = emailService.sendEmail(email, ccEmail, mandrillMessage, subject);
-                                    logger.info("Patient profile object before saving into notification logs --{}", patientProfile);
-                                    logger.info("Recording id of patient --{}", recordingId);
-                                    logger.info("Email status --{}", emailStatus);
-                                    utils.notificationLogs(patientProfile, recordingId, emailStatus,
+                                        MandrillMessage mandrillMessage = new MandrillMessage();
+                                        mandrillMessage.setHtml(message);
+                                        String emailStatus = emailService.sendEmail(email, ccEmail, bccEmail, mandrillMessage, subject);
+                                        logger.info("Patient profile object before saving into notification logs --{}", patientProfile);
+                                        logger.info("Recording id of patient --{}", recordingId);
+                                        logger.info("Email status --{}", emailStatus);
+                                        utils.notificationLogs(patientProfile, recordingId, emailStatus,
                                             Notification.EMAIL,
                                             notificationLogsRepo);
-                                    if (isEnableForOps) {
-                                        String status = emailService.sendEmail(opsTeam, ccEmail, mandrillMessage, subject);
-                                        utils.notificationLogs(patientProfile, recordingId, status,
+                                        if (isEnableForOps) {
+                                            String status = emailService.sendEmail(opsTeam, ccEmail, bccEmail, mandrillMessage, subject);
+                                            utils.notificationLogs(patientProfile, recordingId, status,
                                                 Notification.EMAIL, notificationLogsRepo);
 
+                                        }
                                     }
                                 }
-                            }
 
-                            if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
-                                SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
-                                String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
-                                if (templateSms != null) {
-                                    String smsMessage = smsTemplate.getTemplate().
+                                if (patientProfile.getPhone() != null && patientProfile.getIsSms()) {
+                                    SmsTemplate smsTemplate = smsTemplateRepo.findByCode(eventCode);
+                                    String templateSms = smsTemplate != null ? smsTemplate.getTemplate() : null;
+                                    if (templateSms != null) {
+                                        String smsMessage = smsTemplate.getTemplate().
                                             replace("__name__", patientFullName).
                                             replace("__helplineNumber__", helplineNumber).
                                             replace("__emergencyNumber__", emergencyNumber);
-                                    String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
-                                    utils.notificationLogs(patientProfile, recordingId, smsStatus,
+                                        String smsStatus = smsService.sendSms(smsTemplate.getTemplateId(), smsMessage, mobileNo);
+                                        utils.notificationLogs(patientProfile, recordingId, smsStatus,
                                             Notification.SMS, notificationLogsRepo);
+                                    }
                                 }
+                            } else {
+                                logger.error("Not any practice associated with patient");
+                                throw new AlivecorException(AlivecorException.Reason.BadRequest, "Not any practice associated with patient",
+                                    "Not any practice associated with patient");
                             }
                         }
                     }

@@ -1,6 +1,9 @@
 package com.alivecor.remoteclient;
 
+import com.alivecor.data.db.model.User;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.PatientDto;
+import com.alivecor.utils.Utils;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
@@ -16,6 +19,7 @@ import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.Base64Utils;
@@ -33,14 +37,15 @@ public class PostClient {
 
     private final Logger logger = LoggerFactory.getLogger(PostClient.class);
 
-    @Value("${alivecor.http.socketTimeOut:6000}")
+    @Value("${alivecor.http.socketTimeOut:10000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:7000}")
+    @Value("${alivecor.http.connectionTimeOut:11000}")
     private Integer connectionTimeOut;
-    @Value("${alivecor.apikey}")
-    private String apiKey;
     @Value("${alivecor.fetch.url}")
     private String url;
+
+    @Autowired
+    private UserRepository userRepository;
 
     public String postData(String uri, List<NameValuePair> paramList) {
         String data = null;
@@ -54,6 +59,9 @@ public class PostClient {
             httpPost.setConfig(requestConfig);
             httpPost.setHeader("Accept-Charset", "utf-8");
             httpPost.setHeader("Accept", "application/json;charset=UTF-8");
+
+            User user = Utils.getUser(userRepository);
+            String apiKey = user.getApiKey();
             httpPost.setHeader("Authorization", "Basic " + Base64Utils.encodeToString((apiKey + ":")
                 .getBytes(UTF_8)));
 

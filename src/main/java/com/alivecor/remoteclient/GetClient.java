@@ -1,8 +1,8 @@
 package com.alivecor.remoteclient;
 
-import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.ApiKeyDto;
 import com.alivecor.data.dto.DeviceInfoDto;
+import com.alivecor.data.dto.EcgDto;
 import com.alivecor.data.dto.PatientDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -38,12 +38,12 @@ public class GetClient {
 
     private final Logger logger = LoggerFactory.getLogger(GetClient.class);
 
-    @Value("${alivecor.http.socketTimeOut:6000}")
+    @Value("${alivecor.http.socketTimeOut:10000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:7000}")
+    @Value("${alivecor.http.connectionTimeOut:11000}")
     private Integer connectionTimeOut;
     @Value("${alivecor.apikey}")
-    private String apiKey;
+    private String apiKeyGgn;
     @Value("${alivecor.fetch.url}")
     private String url;
 
@@ -53,7 +53,7 @@ public class GetClient {
     public PatientDto getPatient(String patientId) {
         Gson gson = new Gson();
         String uri = "patients/" + patientId;
-        String patientData = getData(uri);
+        String patientData = getData(uri, apiKeyGgn);
 
         if (StringUtils.hasLength(patientData)) {
             PatientDto patientDto = gson.fromJson(patientData, type);
@@ -69,15 +69,15 @@ public class GetClient {
     }
 
 
-    public DeviceInfoDto getDeviceInfo(String recordingId) {
-        Type type = new TypeToken<UserRepository.Ecg>() {
+    public DeviceInfoDto getDeviceInfo(String recordingId, String apiKey) {
+        Type type = new TypeToken<EcgDto>() {
         }.getType();
         Gson gson = new Gson();
         String uri = "recordings/" + recordingId;
-        String ecgData = getData(uri);
+        String ecgData = getData(uri, apiKey);
 
         if (StringUtils.hasLength(ecgData)) {
-            UserRepository.Ecg ecgDto = gson.fromJson(ecgData, type);
+            EcgDto ecgDto = gson.fromJson(ecgData, type);
             if (ecgDto != null) {
                 return ecgDto.getDeviceInfo() != null ? ecgDto.getDeviceInfo() : null;
             }
@@ -89,7 +89,7 @@ public class GetClient {
         }
     }
 
-    public String getData(String uri) {
+    public String getData(String uri, String apiKey) {
         String data = null;
         try (CloseableHttpClient client = HttpClients.createDefault()) {
 
@@ -114,7 +114,6 @@ public class GetClient {
             if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
                 data = EntityUtils.toString(entity);
             }
-//            logger.debug("data----->{}", data);
             return data;
         } catch (SocketTimeoutException ex) {
             logger.warn("Remote server could not respond in {} milliseconds, Error Message:{}", socketTimeOut, ex.getMessage());

@@ -32,9 +32,9 @@ public class MedantaGetClient {
 
     private final Logger logger = LoggerFactory.getLogger(MedantaGetClient.class);
 
-    @Value("${alivecor.http.socketTimeOut:6000}")
+    @Value("${alivecor.http.socketTimeOut:10000}")
     private Integer socketTimeOut;
-    @Value("${alivecor.http.connectionTimeOut:7000}")
+    @Value("${alivecor.http.connectionTimeOut:11000}")
     private Integer connectionTimeOut;
     @Value("${medanta.userid}")
     private String userId;

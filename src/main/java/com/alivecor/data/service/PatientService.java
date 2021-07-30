@@ -4,12 +4,13 @@ import com.alivecor.data.db.model.ConnectionPlan;
 import com.alivecor.data.db.model.PatientConnection;
 import com.alivecor.data.db.model.PatientProfile;
 import com.alivecor.data.db.model.PatientTopupHistory;
-import com.alivecor.data.db.model.TopupPlan;
+import com.alivecor.data.db.model.Practice;
 import com.alivecor.data.db.model.User;
 import com.alivecor.data.db.repo.ConnectionPlanRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
 import com.alivecor.data.db.repo.PatientTopupHistoryRepo;
+import com.alivecor.data.db.repo.PracticeRepo;
 import com.alivecor.data.db.repo.TopupPlanRepo;
 import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.MedantaPatientInfoDto;
@@ -29,7 +30,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -71,6 +71,9 @@ public class PatientService {
 
     @Autowired
     private TopupPlanRepo topupPlanRepo;
+
+    @Autowired
+    private PracticeRepo practiceRepo;
 
     Logger logger = LoggerFactory.getLogger(PatientService.class);
 
@@ -145,6 +148,7 @@ public class PatientService {
 
     /**
      * Deactivate patient and marks the current plan expire
+     *
      * @param uhid
      */
     @Transactional
@@ -201,10 +205,10 @@ public class PatientService {
 
     /**
      * Create patient in Kpro, mobile , Daffodil DB
+     *
      * @param patientRequest
      * @throws ParseException
      */
-    @Transactional
     public void createPatient(CreatePatientRequest patientRequest) throws ParseException {
 
         validateCreatePatientRequest(patientRequest);
@@ -221,30 +225,25 @@ public class PatientService {
 
                 if (patientId != null) {
                     logger.info("Create Patient in Kpro ---> Success");
+
                     /*
-                     * Calling Kpro's create Kardia Mobile User
+                     * Storing Data in patient_profile table
                      */
-                    String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
-                        patientRequest.getPassword(), patientRequest.getCountryCode(),
-                        patientId);
+                    PatientProfile patient = new PatientProfile();
+                    patient.setPatientId(patientId);
+                    patient.setMrn(patientRequest.getMrn());
+                    patient.setDob(patientRequest.getDob());
+                    patient.setEmail(patientRequest.getEmail());
+                    patient.setPhone(patientRequest.getPhone());
+                    patient.setFirstName(patientRequest.getFirstName());
+                    patient.setLastName(patientRequest.getLastName());
+                    patient.setSex(patientRequest.getSex());
+                    patient.setIsSms(patientRequest.getIsSms());
+                    patient.setIsEmail(patientRequest.getIsEmail());
 
-                    if (StringUtils.hasLength(response)) {
-                        logger.info("Kpro's create mobile user --> {}", response);
-                        /*
-                         * Storing Data in patient_profile table
-                         */
-                        PatientProfile patient = new PatientProfile();
-                        patient.setPatientId(patientId);
-                        patient.setMrn(patientRequest.getMrn());
-                        patient.setDob(patientRequest.getDob());
-                        patient.setEmail(patientRequest.getEmail());
-                        patient.setPhone(patientRequest.getPhone());
-                        patient.setFirstName(patientRequest.getFirstName());
-                        patient.setLastName(patientRequest.getLastName());
-                        patient.setSex(patientRequest.getSex());
-                        patient.setIsSms(patientRequest.getIsSms());
-                        patient.setIsEmail(patientRequest.getIsEmail());
-
+                    Practice practice = practiceRepo.findByMrnPrefix(patientRequest.getMrn().substring(0, 2));
+                    if (practice != null) {
+                        patient.setPractice(practice);
                         try {
                             patientProfileRepo.save(patient);
                         } catch (DataIntegrityViolationException e) {
@@ -294,14 +293,28 @@ public class PatientService {
                                     "database constraint violation", "database constraint violation in " +
                                     "saving patientConnection");
                             }
+
+                            /*
+                             * Calling Kpro's create Kardia Mobile User
+                             */
+                            String response = postClient.createKardiaMobileUser(patientRequest.getEmail(),
+                                patientRequest.getPassword(), patientRequest.getCountryCode(),
+                                patientId);
+                            if (StringUtils.hasLength(response)) {
+                                logger.info("Create mobile user Response ----> {}", response);
+                            } else {
+                                logger.error("Error in KPro's create mobile user");
+                                throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
+                                    "Error while calling Kpro's Create Mobile User");
+                            }
                         } else {
                             throw new AlivecorException(AlivecorException.Reason.NotFound, "No Plan Found",
                                 "No plan Found with this connectionTemplateId");
                         }
                     } else {
-                        logger.error("Error in Kpro's create mobile user");
-                        throw new AlivecorException(AlivecorException.Reason.BadRequest, "Error while calling Kpro's Create Mobile User",
-                            "Error while calling Kpro's Create Mobile User");
+                        logger.error("MRN Prefix does not match with any practice");
+                        throw new AlivecorException(AlivecorException.Reason.BadRequest,
+                            "MRN Prefix does not match with any practice", "MRN Prefix does not match with any practice");
                     }
                 } else {
                     logger.error("Error in KPro's create patient");
@@ -452,13 +465,11 @@ public class PatientService {
 
         validateUpdatePlan(patient);
         logger.info("updatePatient method called mrn : {}, patient data : {}", mrn, patient.toString());
-        User user = getUser();
+        User user = Utils.getUser(userRepository);
         PatientProfile patientProfile = patientProfileRepo.findByMrn(mrn);
         logger.info("user : {}, Patient profile -->{}", user, patientProfile);
 
         if (patientProfile != null) {
-            String dob = patientProfile.getDob();
-            //postClient.createKardiaPatient(patient.getMrn(), patient.getPhone(), patient.getEmail(), dob);
             patientProfile.setPhone(patient.getPhone());
             patientProfile.setEmail(patient.getEmail());
             patientProfile.setIsSms(patient.isSms());
@@ -626,27 +637,12 @@ public class PatientService {
     }
 
     private Date updateDate(Date dt, int days) {
-        Date date = new Date();
+        Date date;
         Calendar c = Calendar.getInstance();
         c.setTime(dt);
         c.add(Calendar.DATE, days);
         date = c.getTime();
         return date;
-    }
-
-    /**
-     * @return - returns details of the currently logged in user
-     */
-    private User getUser() {
-        String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        logger.info("Details inside user object-->{} ", email);
-        Optional<User> loggedInUser = userRepository.findByEmail(email);
-        User user = new User();
-        if (loggedInUser.isPresent()) {
-            user = loggedInUser.get();
-            logger.info("User details --{}", user);
-        }
-        return user;
     }
 
     @Transactional
@@ -752,6 +748,4 @@ public class PatientService {
             throw new AlivecorException(AlivecorException.Reason.BadRequest, "Empty/null Field", "Phone no can't be null or empty");
         }
     }
-
-
 }
