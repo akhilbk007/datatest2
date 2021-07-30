@@ -12,4 +12,6 @@ public interface PracticeRepo extends JpaRepository<Practice, Long> {
         "FROM Practice p " +
         "WHERE LOWER(p.mrnPrefix) = LOWER(:mrnPrefix)")
     Practice findByMrnPrefix(String mrnPrefix);
+
+    Practice findByTeamId(String teamId);
 }
