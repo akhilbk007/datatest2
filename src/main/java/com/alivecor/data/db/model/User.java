@@ -42,6 +42,7 @@ public class User {
     @Temporal(TemporalType.TIMESTAMP)
     private Date createdAt;
 
+    @ManyToOne
     private Practice practice;
 
     public User() {
