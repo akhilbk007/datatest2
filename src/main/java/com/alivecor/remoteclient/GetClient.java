@@ -4,6 +4,7 @@ import com.alivecor.data.dto.ApiKeyDto;
 import com.alivecor.data.dto.DeviceInfoDto;
 import com.alivecor.data.dto.EcgDto;
 import com.alivecor.data.dto.PatientDto;
+import com.alivecor.data.dto.TeamDto;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.http.HttpEntity;
@@ -85,6 +86,24 @@ public class GetClient {
             return null;
         } else {
             logger.warn("recordingId not found in.....{}", recordingId);
+            return null;
+        }
+    }
+
+    public TeamDto getTeam(String apiKey) {
+        Gson gson = new Gson();
+        String uri = "teamInfo";
+        String teamData = getData(uri, apiKey);
+
+        if (StringUtils.hasLength(teamData)) {
+            TeamDto teamDto = gson.fromJson(teamData, TeamDto.class);
+            if (teamDto != null) {
+                logger.info("teamDto : {}", teamDto.toString());
+                return teamDto;
+            }
+            return null;
+        } else {
+            logger.warn("teamId not found");
             return null;
         }
     }

@@ -97,8 +97,9 @@ public interface PatientConnectionRepo extends JpaRepository<PatientConnection, 
         "FROM PatientConnection patientConnection " +
         "WHERE patientConnection.endDateTimestamp >= :fromDate " +
         "AND patientConnection.endDateTimestamp <=:currentDate " +
-        "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn)")
-    List<PatientConnection> findPlansByEndDate(Date fromDate, Date currentDate, String mrn);
+        "AND (:mrn is null OR patientConnection.patientProfile.mrn = :mrn) " +
+        "AND patientConnection.patientProfile.practice.id = :practiceId")
+    List<PatientConnection> findPlansByEndDate(Date fromDate, Date currentDate, String mrn, Long practiceId);
 
 }
 

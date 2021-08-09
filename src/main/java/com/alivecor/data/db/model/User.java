@@ -42,11 +42,14 @@ public class User {
     @Temporal(TemporalType.TIMESTAMP)
     private Date createdAt;
 
+    @ManyToOne
+    private Practice practice;
+
     public User() {
     }
 
     public User(@NotEmpty @Email String email, String password, @NotNull Role role, boolean isActive, String mobileNo,
-                String apiKey, Date createdAt) {
+                String apiKey, Date createdAt, Practice practice) {
         this.email = email;
         this.password = password;
         this.role = role;
@@ -54,9 +57,95 @@ public class User {
         this.mobileNo = mobileNo;
         this.apiKey = apiKey;
         this.createdAt = createdAt;
+        this.practice = practice;
     }
 
+    public Long getId() {
+        return id;
+    }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        isActive = active;
+    }
+
+    public String getMobileNo() {
+        return mobileNo;
+    }
+
+    public void setMobileNo(String mobileNo) {
+        this.mobileNo = mobileNo;
+    }
+
+    public String getApiKey() {
+        return apiKey;
+    }
+
+    public void setApiKey(String apiKey) {
+        this.apiKey = apiKey;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Practice getPractice() {
+        return practice;
+    }
+
+    public void setPractice(Practice practice) {
+        this.practice = practice;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+            "id=" + id +
+            ", email='" + email + '\'' +
+            ", password='" + password + '\'' +
+            ", role=" + role +
+            ", isActive=" + isActive +
+            ", mobileNo='" + mobileNo + '\'' +
+            ", apiKey='" + apiKey + '\'' +
+            ", createdAt=" + createdAt +
+            ", practice=" + practice +
+            '}';
+    }
 }
 
 

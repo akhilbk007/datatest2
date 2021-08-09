@@ -2,10 +2,13 @@ package com.alivecor.data.service;
 
 import com.alivecor.data.db.model.AlertsConfig;
 import com.alivecor.data.db.model.PatientConnection;
+import com.alivecor.data.db.model.Practice;
+import com.alivecor.data.db.model.User;
 import com.alivecor.data.db.repo.AlertsConfigRepo;
 import com.alivecor.data.db.repo.EcgHistoryRepo;
 import com.alivecor.data.db.repo.PatientConnectionRepo;
 import com.alivecor.data.db.repo.PatientProfileRepo;
+import com.alivecor.data.db.repo.UserRepository;
 import com.alivecor.data.dto.InterpretationDto;
 import com.alivecor.data.dto.response.EcgLimitDto;
 import com.alivecor.data.dto.response.EcgReportDto;
@@ -51,6 +54,9 @@ public class ReportService {
     @Autowired
     private AlertsConfigRepo alertsConfigRepo;
 
+    @Autowired
+    private UserRepository userRepository;
+
     /**
      * It is used to generate Ecg report of single or multiple patient
      * and sort them based upon the creation date of ecg
@@ -68,11 +74,14 @@ public class ReportService {
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
 
+        User user = Utils.getUser(userRepository);
+        Practice practice = user.getPractice();
+
         List<Object[]> data;
         if (StringUtils.hasLength(mrn)) {
-            data = ecgHistoryRepo.fetchEcgReportByMrn(fromDate, toDate, mrn);
+            data = ecgHistoryRepo.fetchEcgReportByMrn(fromDate, toDate, mrn, practice.getId());
         } else {
-            data = ecgHistoryRepo.fetchEcgReport(fromDate, toDate);
+            data = ecgHistoryRepo.fetchEcgReport(fromDate, toDate, practice.getId());
         }
 
         logger.info("EcgReport -->{}", data.toString());
@@ -143,7 +152,10 @@ public class ReportService {
         List<PlanExpiryDto> planExpiryList = new ArrayList<>();
         logger.info("FromDate ---{}", fromDate);
         logger.info("ToDate  --{}", toDate);
-        List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
+
+        User user = Utils.getUser(userRepository);
+        Practice practice = user.getPractice();
+        List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn, practice.getId());
         planExpiryList = patientConnection.stream().map(patConn -> {
             return new PlanExpiryDto(patConn);
         }).sorted(Comparator.comparing(PlanExpiryDto::getPlanEndDate)).collect(Collectors.toList());
@@ -186,7 +198,10 @@ public class ReportService {
         if (!CollectionUtils.isEmpty(alertsConfigs) && alertsConfigs.get(0) != null) {
             logger.info("FromDate ---> {}", fromDate);
             logger.info("ToDate ---> {}", toDate);
-            List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn);
+
+            User user = Utils.getUser(userRepository);
+            Practice practice = user.getPractice();
+            List<PatientConnection> patientConnection = patientConnectionRepo.findPlansByEndDate(fromDate, toDate, mrn, practice.getId());
             expiryReportList = patientConnection.stream().map(patConn -> {
                 return new ExpiryReportDto(patConn, alertsConfigs.get(0).getNoEcgLeft(), alertsConfigs.get(0).getNoDayLeft());
             }).sorted(Comparator.comparing(ExpiryReportDto::getExpiryStatus)).collect(Collectors.toList());
