@@ -2,38 +2,38 @@ package com.alivecor.data.dto;
 
 public class TeamDto {
 
-    private String id;
-    private String name;
+    private String teamID;
+    private String teamName;
 
     public TeamDto() {
     }
 
-    public TeamDto(String id, String name) {
-        this.id = id;
-        this.name = name;
+    public TeamDto(String teamID, String teamName) {
+        this.teamID = teamID;
+        this.teamName = teamName;
     }
 
-    public String getId() {
-        return id;
+    public String getTeamID() {
+        return teamID;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setTeamID(String teamID) {
+        this.teamID = teamID;
     }
 
-    public String getName() {
-        return name;
+    public String getTeamName() {
+        return teamName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setTeamName(String teamName) {
+        this.teamName = teamName;
     }
 
     @Override
     public String toString() {
         return "TeamDto{" +
-            "id=" + id +
-            ", name='" + name + '\'' +
+            "id=" + teamID +
+            ", name='" + teamName + '\'' +
             '}';
     }
 }

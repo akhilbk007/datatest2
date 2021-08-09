@@ -15,8 +15,6 @@ public interface EcgHistoryRepo extends JpaRepository<EcgHistory, String> {
 
     @Override
     List<EcgHistory> findAll();
-    // Optional<EcgHistory> findByPatientId(String patientId);
-    //EcgHistory findByPatientId(String patientId);
 
     Optional<EcgHistory> findByRecordingId(String recordingId);
 

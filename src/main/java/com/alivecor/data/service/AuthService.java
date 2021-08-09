@@ -44,13 +44,13 @@ public class AuthService {
                 /*
                 Get details of team with which the user is associated
                  */
-                if (teamDto != null && teamDto.getId() != null) {
+                if (teamDto != null && teamDto.getTeamID() != null) {
                     logger.info("User belongs to team ----> {}", teamDto.toString());
 
                     /*
                     Check if User belongs to any Medanta Practice
                      */
-                    Practice practice = practiceRepo.findByTeamId(teamDto.getId());
+                    Practice practice = practiceRepo.findByTeamId(teamDto.getTeamID());
                     if (practice != null) {
                         Boolean isExist = userRepository.existsByEmail(userName);
                         /*

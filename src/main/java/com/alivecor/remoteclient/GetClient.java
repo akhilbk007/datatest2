@@ -91,22 +91,21 @@ public class GetClient {
     }
 
     public TeamDto getTeam(String apiKey) {
-//        Gson gson = new Gson();
-//        String uri = "team";
-//        String teamData = getData(uri, apiKey);
-//
-//        if (StringUtils.hasLength(teamData)) {
-//            TeamDto teamDto = gson.fromJson(teamData, type);
-//            if (teamDto != null) {
-//                logger.info("teamDto : {}", teamDto.toString());
-//                return teamDto;
-//            }
-//            return null;
-//        } else {
-//            logger.warn("teamId not found");
-//            return null;
-//        }
-        return new TeamDto("dGekKZt9C3CvysIjuhC7c8t7j6edux9o", "Medanta");
+        Gson gson = new Gson();
+        String uri = "teamInfo";
+        String teamData = getData(uri, apiKey);
+
+        if (StringUtils.hasLength(teamData)) {
+            TeamDto teamDto = gson.fromJson(teamData, TeamDto.class);
+            if (teamDto != null) {
+                logger.info("teamDto : {}", teamDto.toString());
+                return teamDto;
+            }
+            return null;
+        } else {
+            logger.warn("teamId not found");
+            return null;
+        }
     }
 
     public String getData(String uri, String apiKey) {
