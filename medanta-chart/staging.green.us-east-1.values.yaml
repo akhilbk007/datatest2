@@ -9,7 +9,7 @@ image:
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   # tag: "hwm-migration-latest"
-  tag: "hwm-migration-33a96b41"
+  tag: "hwm-migration-bf2c6315"
 
 
 imagePullSecrets: []
@@ -108,11 +108,11 @@ affinity: {}
 container:
   arguments:
     - -Dspring.profiles.active=staging
-    - -Dlogging.level.com.alivecore=DEBUG
+    - -Dlogging.level.com.alivecor=DEBUG
     - -Dserver.port=8080
     - -jar
-    - /app/alivecore-0.0.1-SNAPSHOT.jar
-    - com.alivecore.service.AlivecoreApplication
+    - /app/alivecor-0.0.1-SNAPSHOT.jar
+    - com.alivecor.service.AlivecorApplication
 
 # ------ Alivecor Non Secret Application Config Variables
 alivecor:

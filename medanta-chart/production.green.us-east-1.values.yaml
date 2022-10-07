@@ -8,7 +8,8 @@ image:
   repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "hwm-migration-latest"
+  # tag: "hwm-migration-latest"
+  tag: "hwm-migration-bf2c6315"
 
 
 imagePullSecrets: []
@@ -107,17 +108,17 @@ affinity: {}
 container:
   arguments:
     - -Dspring.profiles.active=production
-    - -Dlogging.level.com.alivecore=DEBUG
+    - -Dlogging.level.com.alivecor=DEBUG
     - -Dserver.port=8080
     - -jar
-    - /app/alivecore-0.0.1-SNAPSHOT.jar
-    - com.alivecore.service.AlivecoreApplication
+    - /app/alivecor-0.0.1-SNAPSHOT.jar
+    - com.alivecor.service.AlivecorApplication
 
 # ------ Alivecor Non Secret Application Config Variables
 alivecor:
   env:
     # Heroku Info
-    SPRING_DATASOURCE_URL: jdbc:postgresql://ec2-52-72-165-18.compute-1.amazonaws.com:5432/d6kmorej9qhbal
+    SPRING_DATASOURCE_URL: jdbc:postgresql://vpce-05420c6e0d34a133a-rt0yuclg.vpce-svc-0a29c9403a1fc42d7.us-east-1.vpce.amazonaws.com:5432/d6kmorej9qhbal
     SPRING_DATASOURCE_USERNAME: u2ci6b170qjs8o
     JDBC_DATABASE_USERNAME: u2ci6b170qjs8o
     # AWS Info (after dbflip)
