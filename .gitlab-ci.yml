@@ -1,0 +1,19 @@
+---
+include:
+  project: 'AlivecorBackend/devops-ci'
+  ref: devops-sast-etc
+  file:
+    - '/templates/alivecor-apps.yaml'
+    - '/templates/alivecor-repo-based-charts.yaml'
+
+variables:
+  SERVICE_NAME: medanta-service
+  CI_APPLICATION_REPOSITORY: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
+  DOCKERFILE: Dockerfile
+  DOCKER_TARGET: .
+  BUILD_LOCATION: .
+  DEFAULT_REGION: us-east-1
+  DOMAIN: alivecor.net
+  CHART_DIRECTORY: medanta-chart
+  DEVELOP_AUTO_DEPLOY: "none"
+  DEVOPS_CI_COMMIT_REF: devops-sast-etc
