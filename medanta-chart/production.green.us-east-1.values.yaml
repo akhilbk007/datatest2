@@ -9,7 +9,7 @@ image:
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   # tag: "hwm-migration-latest"
-  tag: "hwm-migration-bf2c6315"
+  tag: "hwm-migration-7928effc" # As of 10/11
 
 
 imagePullSecrets: []
@@ -118,10 +118,10 @@ container:
 alivecor:
   env:
     # Heroku Info
-    SPRING_DATASOURCE_URL: jdbc:postgresql://vpce-05420c6e0d34a133a-rt0yuclg.vpce-svc-0a29c9403a1fc42d7.us-east-1.vpce.amazonaws.com:5432/d6kmorej9qhbal
-    SPRING_DATASOURCE_USERNAME: u2ci6b170qjs8o
-    JDBC_DATABASE_USERNAME: u2ci6b170qjs8o
+    # SPRING_DATASOURCE_URL: jdbc:postgresql://vpce-05420c6e0d34a133a-rt0yuclg.vpce-svc-0a29c9403a1fc42d7.us-east-1.vpce.amazonaws.com:5432/d6kmorej9qhbal
+    # SPRING_DATASOURCE_USERNAME: u2ci6b170qjs8o
+    # JDBC_DATABASE_USERNAME: u2ci6b170qjs8o
     # AWS Info (after dbflip)
-    # SPRING_DATASOURCE_URL: jdbc:postgresql://alivecor-production-aurora-postgresql.cluster-ce5bf2y1xwyz.us-east-1.rds.amazonaws.com/alivecor_production
-    # SPRING_DATASOURCE_USERNAME: medanta_service
-    # JDBC_DATABASE_USERNAME: medanta_service
+    SPRING_DATASOURCE_URL: jdbc:postgresql://alivecor-production-aurora-postgresql.cluster-ce5bf2y1xwyz.us-east-1.rds.amazonaws.com/alivecor_production
+    SPRING_DATASOURCE_USERNAME: medanta_service
+    JDBC_DATABASE_USERNAME: medanta_service
