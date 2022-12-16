@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.jwt.crypto.sign.MacSigner;
+import org.springframework.security.oauth2.common.util.RandomValueStringGenerator;
 import org.springframework.security.oauth2.config.annotation.configurers.ClientDetailsServiceConfigurer;
 import org.springframework.security.oauth2.config.annotation.web.configuration.AuthorizationServerConfigurerAdapter;
 import org.springframework.security.oauth2.config.annotation.web.configuration.EnableAuthorizationServer;
@@ -66,6 +68,13 @@ public class OAuthConfiguration extends AuthorizationServerConfigurerAdapter {
     @Bean
     JwtAccessTokenConverter accessTokenConverter() {
         JwtAccessTokenConverter converter = new JwtAccessTokenConverter();
+
+        // TODO: Make key length configurable
+        RandomValueStringGenerator r = new RandomValueStringGenerator(32);
+        String key = r.generate();
+        converter.setSigner(new MacSigner(key));
+        converter.setSigningKey(key);
+
         return converter;
     }
 
