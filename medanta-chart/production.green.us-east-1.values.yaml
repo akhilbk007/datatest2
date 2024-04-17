@@ -7,10 +7,8 @@ replicaCount: 1
 image:
   repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
-  # tag: "hwm-migration-latest"
-  tag: "hwm-migration-7928effc" # As of 10/11
-
+  # IMPORTANT: This tag is useful for manual deploys only
+  tag: "master-latest"
 
 imagePullSecrets: []
 nameOverride: ""
