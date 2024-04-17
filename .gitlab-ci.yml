@@ -12,6 +12,7 @@ variables:
   DOCKERFILE: Dockerfile
   DOCKER_TARGET: .
   BUILD_LOCATION: .
+  BUILD_ARCH: linux/amd64    # Handle arm64 some other time
   DEFAULT_REGION: us-east-1
   DOMAIN: alivecor.net
   CHART_DIRECTORY: medanta-chart
