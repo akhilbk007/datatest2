@@ -21,13 +21,23 @@ export CLUSTER_TYPE=$2
 export REGION=$3
 export TAG=$4
 export APP=medanta-service
+export CLUSTER_SUFFIX=
+
+case $REGION in
+  ap-south-1)
+    CLUSTER_SUFFIX=-$CLUSTER_TYPE
+    ;;
+  us-west-2)
+    CLUSTER_SUFFIX=-$CLUSTER_TYPE
+    ;;
+esac
 
 case $2 in
   blue)
-    CLUSTER_NAME=alivecor-$ENVIRONMENT-$REGION
+    CLUSTER_SUFFIX=
     ;;
   green)
-    CLUSTER_NAME=alivecor-$ENVIRONMENT-$REGION-cluster
+    CLUSTER_SUFFIX=$CLUSTER_SUFFIX-cluster
     ;;
   *)
     echo "Usage: " $0 " <environment> <blue/green> <region>"
@@ -36,14 +46,17 @@ case $2 in
     echo "NOTICE!\t MALFORMED - No configuration change was applied!"
     exit 0
 esac
-
+CLUSTER_NAME=alivecor-$ENVIRONMENT-$REGION$CLUSTER_SUFFIX
 NAMESPACE="alivecor-"$ENVIRONMENT-$REGION
 CHART_LOCATION=.
-# helm secrets upgrade --dry-run staging-kardia --install --namespace alivecor-staging-us-east-1 -f staging.green.us-east-1.values.yaml -f secrets.staging.green.us-east-1.values.yaml .
 
 # this is temp to handle and test team/feature branch env's
 if [ $# -gt 3 ]; then
-  TAG=$TAG-
+  RELEASE_NAME=$TAG-$APP
+  VALUES_FILE_PREFIX=$TAG-$ENVIRONMENT.$CLUSTER_TYPE.$REGION.
+else
+  RELEASE_NAME=$ENVIRONMENT-$APP
+  VALUES_FILE_PREFIX=$ENVIRONMENT.$CLUSTER_TYPE.$REGION.
 fi
 
 
@@ -53,15 +66,14 @@ aws eks --region $REGION update-kubeconfig --name $CLUSTER_NAME
 kubectl config set-context --current --namespace=alivecor-$ENVIRONMENT-$REGION
 
 unset DRY_RUN
-# export DRY_RUN=--dry-run
+#export DRY_RUN=--dry-run
 
 # Install / upgrade
 helm secrets upgrade $DRY_RUN \
-    $TAG$ENVIRONMENT-$APP \
+    $RELEASE_NAME \
     --install \
     --reset-values \
     --namespace $NAMESPACE \
-    --set-string image.pullPolicy=Always \
-    -f $ENVIRONMENT.$CLUSTER_TYPE.$REGION.${TAG}values.yaml \
-    -f secrets.$ENVIRONMENT.$CLUSTER_TYPE.$REGION.${TAG}values.yaml \
+    -f ${VALUES_FILE_PREFIX}values.yaml \
+    -f secrets.${VALUES_FILE_PREFIX}values.yaml \
     $CHART_LOCATION

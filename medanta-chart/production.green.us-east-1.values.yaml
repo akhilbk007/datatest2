@@ -8,7 +8,7 @@ image:
   repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
   pullPolicy: IfNotPresent
   # IMPORTANT: This tag is useful for manual deploys only
-  tag: "master-latest"
+  tag: "prod-latest"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -53,10 +53,6 @@ ingress:
       paths:
         - path: /
           pathType: ImplementationSpecific
-    - host: medanta-k8s-green.us-production.alivecor.com
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
     - host: medanta-k8s.us-production.alivecor.com
       paths:
         - path: /
@@ -70,7 +66,6 @@ ingress:
     - secretName: medanta-k8s-us-production-alivecor-com-tls
       hosts:
         - medanta-k8s-green-us-east-1.us-production.alivecor.com
-        - medanta-k8s-green.us-production.alivecor.com
         - medanta-k8s.us-production.alivecor.com
     - secretName: us-medanta-production-alivecor-com-tls
       hosts:
@@ -97,7 +92,6 @@ autoscaling:
 
 nodeSelector:
   kubernetes.io/os: linux
-  kubernetes.io/arch: amd64
 
 tolerations: []
 
@@ -115,11 +109,6 @@ container:
 # ------ Alivecor Non Secret Application Config Variables
 alivecor:
   env:
-    # Heroku Info
-    # SPRING_DATASOURCE_URL: jdbc:postgresql://vpce-05420c6e0d34a133a-rt0yuclg.vpce-svc-0a29c9403a1fc42d7.us-east-1.vpce.amazonaws.com:5432/d6kmorej9qhbal
-    # SPRING_DATASOURCE_USERNAME: u2ci6b170qjs8o
-    # JDBC_DATABASE_USERNAME: u2ci6b170qjs8o
-    # AWS Info (after dbflip)
-    SPRING_DATASOURCE_URL: jdbc:postgresql://alivecor-production-aurora-postgresql.cluster-ce5bf2y1xwyz.us-east-1.rds.amazonaws.com/alivecor_production
+    SPRING_DATASOURCE_URL: jdbc:postgresql://db-rw.us-production.alivecor.com/alivecor_production
     SPRING_DATASOURCE_USERNAME: medanta_service
     JDBC_DATABASE_USERNAME: medanta_service
