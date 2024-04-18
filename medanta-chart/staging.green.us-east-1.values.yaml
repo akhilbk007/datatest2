@@ -8,8 +8,7 @@ image:
   repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  # tag: "hwm-migration-latest"
-  tag: "hwm-migration-bf2c6315"
+  tag: "staging-latest"
 
 
 imagePullSecrets: []
@@ -55,10 +54,6 @@ ingress:
       paths:
         - path: /
           pathType: ImplementationSpecific
-    - host: medanta-k8s-green.us-staging.alivecor.com
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
     - host: medanta-k8s.us-staging.alivecor.com
       paths:
         - path: /
@@ -72,7 +67,6 @@ ingress:
     - secretName: medanta-k8s-us-staging-alivecor-com-tls
       hosts:
         - medanta-k8s-green-us-east-1.us-staging.alivecor.com
-        - medanta-k8s-green.us-staging.alivecor.com
         - medanta-k8s.us-staging.alivecor.com
     - secretName: us-medanta-staging-alivecor-com-tls
       hosts:
@@ -99,7 +93,6 @@ autoscaling:
 
 nodeSelector:
   kubernetes.io/os: linux
-  kubernetes.io/arch: amd64
 
 tolerations: []
 
@@ -118,11 +111,6 @@ container:
 alivecor:
   env:
     ALLOWED_CORS_URLS: https://us-medanta-staging.alivecor.com;https://staging-operations.kardiapro.com;https://medanta-k8s.us-staging.alivecor.com;https://medanta-k8s-green.us-staging.alivecor.com;https://medanta-k8s-green-us-east-1.us-staging.alivecor.com
-    # Heroku Info
-    # SPRING_DATASOURCE_URL: jdbc:postgresql://ec2-54-166-250-47.compute-1.amazonaws.com/d8gqggfaich5td
-    # SPRING_DATASOURCE_USERNAME: u20ssj9ll66j93
-    # JDBC_DATABASE_USERNAME: u20ssj9ll66j93
-    # AWS Info (after dbflip)
-    SPRING_DATASOURCE_URL: jdbc:postgresql://alivecor-staging-aurora-postgresql.cluster-cmjv9vjnwr0r.us-east-1.rds.amazonaws.com/alivecor_staging
+    SPRING_DATASOURCE_URL: jdbc:postgresql://db-rw.us-staging.alivecor.com/alivecor_staging
     SPRING_DATASOURCE_USERNAME: medanta_service
     JDBC_DATABASE_USERNAME: medanta_service
