@@ -93,7 +93,6 @@ autoscaling:
 
 nodeSelector:
   kubernetes.io/os: linux
-#  kubernetes.io/arch: arm64
 
 tolerations: []
 
