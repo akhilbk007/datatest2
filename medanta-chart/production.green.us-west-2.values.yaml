@@ -8,7 +8,7 @@ image:
   repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
   pullPolicy: IfNotPresent
   # IMPORTANT: This tag is useful for manual deploys only
-  tag: "prod-latest"
+  tag: "production.green.us-east-1-e8f1d1bc"
 
 imagePullSecrets: []
 nameOverride: ""
