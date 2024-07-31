@@ -1,6 +1,4 @@
-# Author: Shawn Motley
-# Date: Aug  2, 2021
-# This is a basic deploy script for all alivecor apps in k8s
+# This is a basic deploy script template for deploying app manually
 # This is NOT intended to be a production level script and should be used with caution
 
 set -e
@@ -30,9 +28,21 @@ case $REGION in
   us-west-2)
     CLUSTER_SUFFIX=-$CLUSTER_TYPE
     ;;
+  eu-west-1)
+    CLUSTER_SUFFIX=-$CLUSTER_TYPE
+    ;;
+  cn-northwest-1)
+    CLUSTER_SUFFIX=-$CLUSTER_TYPE
+    ;;
 esac
 
-case $2 in
+case $ENVIRONMENT in
+  development)
+    CLUSTER_SUFFIX=-$CLUSTER_TYPE
+    ;;
+esac
+
+case $CLUSTER_TYPE in
   blue)
     CLUSTER_SUFFIX=
     ;;
@@ -47,9 +57,9 @@ case $2 in
     exit 0
 esac
 CLUSTER_NAME=alivecor-$ENVIRONMENT-$REGION$CLUSTER_SUFFIX
+
 NAMESPACE="alivecor-"$ENVIRONMENT-$REGION
 CHART_LOCATION=.
-
 # this is temp to handle and test team/feature branch env's
 if [ $# -gt 3 ]; then
   RELEASE_NAME=$TAG-$APP
