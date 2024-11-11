@@ -5,7 +5,8 @@
 replicaCount: 1
 
 image:
-  repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
+  registry: 487102893358.dkr.ecr.us-east-1.amazonaws.com
+  image: medanta-service
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: "staging-latest"
@@ -43,11 +44,11 @@ service:
 
 ingress:
   enabled: true
-  className: nginx-linux
+  className: nginx-linux-nlb
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prd"
     external-dns.alpha.kubernetes.io/ingress-hostname-source: annotation-only
-    external-dns.alpha.kubernetes.io/hostname: medanta-k8s-green-us-east-1.us-staging.alivecor.com
+#    external-dns.alpha.kubernetes.io/hostname: medanta-k8s-green-us-east-1.us-staging.alivecor.com
     nginx.ingress.kubernetes.io/proxy-body-size: "60m"
   hosts:
     - host: medanta-k8s-green-us-east-1.us-staging.alivecor.com

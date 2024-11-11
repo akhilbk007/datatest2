@@ -78,3 +78,14 @@ Environment variables
       key: {{ $key }}
 {{- end }}
 {{- end }}
+
+{{/*
+Image repository/tag helper variables
+*/}}
+{{- define "helpers.image" -}}
+{{- if .Values.image.repository }}
+{{- print .Values.image.repository ":" .Values.image.tag }}
+{{- else }}
+{{- print .Values.image.registry "/" .Values.image.image ":" .Values.image.tag }}
+{{- end }}
+{{- end }}

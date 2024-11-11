@@ -5,7 +5,8 @@
 replicaCount: 1
 
 image:
-  repository: 487102893358.dkr.ecr.us-east-1.amazonaws.com/medanta-service
+  registry: 487102893358.dkr.ecr.us-east-1.amazonaws.com
+  image: medanta-service
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
   tag: "staging-latest"

@@ -11,6 +11,7 @@ COPY . /app
 RUN mvn clean package -Dmaven.test.skip
 
 FROM public.ecr.aws/docker/library/amazoncorretto:11-alpine-jdk
+RUN apk update && apk upgrade
 COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /app/target/alivecor-0.0.1-SNAPSHOT.jar /app/
 
