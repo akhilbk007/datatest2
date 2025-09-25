@@ -1,7 +1,7 @@
 ---
 include:
-  project: 'AlivecorBackend/devops-ci'
-  ref: v1.3.3
+  project: 'Alivecor/Devops/alivecor-ci'
+  ref: v1.4.6
   file:
   - '/templates/alivecor-kaniko-build.yaml'
   - '/templates/alivecor-repo-based-charts.yaml'
@@ -19,4 +19,4 @@ variables:
   AUTO_DEPLOY_BRANCHES: "prod,staging"
   STAGING_AUTO_DEPLOY: "staging.green.us-west-2,staging.green.us-east-1"
   PROD_AUTO_DEPLOY: "production.green.us-east-1,production.green.us-west-2"
-  DEVOPS_CI_COMMIT_REF: v1.3.3
+  DEVOPS_CI_COMMIT_REF: v1.4.6
